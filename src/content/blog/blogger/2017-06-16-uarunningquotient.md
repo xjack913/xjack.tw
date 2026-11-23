@@ -32,7 +32,7 @@ RunningQuotient為一個專注於跑步科學化訓練的服務，希望能夠�
 
 ![競賽跑力檢測結果](./images/b-201706-uarunningquotient/02.png)
 
-*[競賽跑力檢測](https://www.runningquotient.com/tools/estimate)結果*
+*[競賽跑力檢測](https://www.runningquotient.com/tools/estimate?utm_source=xjack.tw&utm_medium=referral)結果*
 
 **精算您的訓練質量**
 
@@ -60,6 +60,6 @@ RunningQuotient為一個專注於跑步科學化訓練的服務，希望能夠�
 
 當然，除了上述四點之外，RunningQuotient還提供各種強大的進階分析，舉凡透過訓練紀錄了解身體的體能、疲勞與狀況指數變化，各個配速強度下的技術指標評估，進階區段分析功能，避免過量訓練的警告通知等等功能，都等著身為跑者的你前來體驗。
 
-一起加入跑步科學訓練吧 → [http://www.runningquotient.com/](http://www.runningquotient.com/)
+一起加入跑步科學訓練吧 → [http://www.runningquotient.com/](http://www.runningquotient.com/?utm_source=xjack.tw&utm_medium=referral)
 
 也歡迎各位跑友一起加入[RunningQuotient - 跑步科學交流社團](https://www.facebook.com/groups/RunningQuotient/) 一起聊跑步科學喔！

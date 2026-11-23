@@ -2010,7 +2010,14 @@
     "alt": "插畫：標題「田中馬後半程變慢，先別急著怪體能」，穿 RQ 背心的跑者在稻田旁的田中馬補給站拿著一碗麵說「這站不吃，好像很失禮～」；下方是 RQ 前後半程分析，依距離對半看配速、心率、步頻，提醒也要看坡度、天氣、補給停留，比較數據也要記得當時的情境",
     "dropFirstLine": true,
     "cut": [],
-    "replace": []
+    "replace": [],
+    "link": [
+      {
+        "line": 24,
+        "text": "https://www.runningquotient.com/article/single/299",
+        "url": "https://www.runningquotient.com/article/single/299?utm_source=xjack.tw&utm_medium=referral"
+      }
+    ]
   },
   {
     "id": "104140774603169_1633181542156397",
