@@ -1,5 +1,5 @@
 ---
-import { links, person } from '../data/site';
+import { links, person, trackRq } from '../data/site';
 import Mark from './Mark.astro';
 
 const year = new Date().getFullYear();
@@ -20,7 +20,7 @@ const list = [links.facebook, links.instagram, links.youtube, links.medium, link
         {
           list.map((l) => (
             <li>
-              <a href={l.url} rel="me noopener" target="_blank">
+              <a href={trackRq(l.url)} rel="me noopener" target="_blank">
                 {l.label}
               </a>
             </li>

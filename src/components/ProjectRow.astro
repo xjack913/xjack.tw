@@ -1,6 +1,7 @@
 ---
 // 裝備卡：像魔獸世界的物品說明框（品質標籤、取得時間、說明、最底下一行小字）
 import { qualityLabel, type Project } from '../data/projects';
+import { trackRq } from '../data/site';
 
 interface Props {
   project: Project;
@@ -18,7 +19,7 @@ const external = p.url && !p.url.startsWith('/');
     p.image && (
       <a
         class="shot"
-        href={p.url}
+        href={trackRq(p.url)}
         target={external ? '_blank' : undefined}
         rel={external ? 'noopener' : undefined}
         tabindex="-1"
@@ -40,7 +41,7 @@ const external = p.url && !p.url.startsWith('/');
     {
       p.url && (
         <p class="go">
-          <a href={p.url} target={external ? '_blank' : undefined} rel={external ? 'noopener' : undefined}>
+          <a href={trackRq(p.url)} target={external ? '_blank' : undefined} rel={external ? 'noopener' : undefined}>
             {p.urlLabel ?? '看看'}
           </a>
         </p>

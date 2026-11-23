@@ -1,7 +1,7 @@
 ---
 // 角色檔案（關於我）：本名只在這一頁出現
 import Base from '../layouts/Base.astro';
-import { person, links } from '../data/site';
+import { person, links, trackRq } from '../data/site';
 import { getPosts, postUrl, tagUrl, topicTags } from '../lib/blog';
 import { profile, story, beliefs, english } from '../data/about';
 import { media } from '../data/media';
@@ -166,7 +166,7 @@ const chapters = story.map((s) => ({ ...s, links: s.reading.map(readingLink) }))
                   <span class="num yrs">{p.year}</span>
                   <span>
                     {p.url ? (
-                      <a href={p.url} target="_blank" rel="noopener" lang="en">
+                      <a href={trackRq(p.url)} target="_blank" rel="noopener" lang="en">
                         {p.title}
                       </a>
                     ) : (
@@ -196,7 +196,7 @@ const chapters = story.map((s) => ({ ...s, links: s.reading.map(readingLink) }))
                 <span class="kind">{m.kind}</span>
                 <span class="what">
                   {m.url ? (
-                    <a href={m.url} target="_blank" rel="noopener">
+                    <a href={trackRq(m.url)} target="_blank" rel="noopener">
                       {m.title}
                     </a>
                   ) : (

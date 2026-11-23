@@ -53,6 +53,14 @@ export const links = {
   rq: { label: 'RQ 跑力', url: 'https://www.runningquotient.com/' },
 };
 
+// 連到 RQ 官網的連結在畫面上加 UTM，讓 RQ 的 GA 看得出是從個人網站來的（2026-11-23 XJack 定）。
+// 只在輸出 <a href> 時用；資料檔和結構化資料（JSON-LD、llms.txt）維持乾淨網址，別把參數寫進去
+export const trackRq = <T extends string | undefined>(url: T): T => {
+  if (!url || !/^https?:\/\/(www\.)?runningquotient\.com/.test(url) || /[?&]utm_source=/.test(url)) return url;
+  const [base, hash] = url.split('#');
+  return (base + (base.includes('?') ? '&' : '?') + 'utm_source=xjack.tw&utm_medium=referral' + (hash !== undefined ? '#' + hash : '')) as T;
+};
+
 // GA4：XJack 個人 Google 帳號下獨立的「叉傑克 XJack 個人網站」資源（2026-10-29 建，跟貓貓島分開）
 export const analyticsId = 'G-5XDRZB704V';
 

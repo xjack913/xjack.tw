@@ -5,7 +5,7 @@ import AchIcon from '../components/AchIcon.astro';
 import { achievementStats, byYear, categories, formatMilestoneDate, pointsOf } from '../lib/milestones';
 import type { MilestoneCategory } from '../data/milestones';
 import { legacyLinkMap } from '../lib/blog';
-import { pageDescriptions } from '../data/site';
+import { pageDescriptions, trackRq } from '../data/site';
 
 const years = [...byYear().entries()];
 const stats = achievementStats();
@@ -50,7 +50,7 @@ const resolve = await legacyLinkMap();
             </h2>
             <ol class="achs">
               {list.map((m) => {
-                const href = m.link ? resolve(m.link)! : undefined;
+                const href = m.link ? trackRq(resolve(m.link)!) : undefined;
                 const external = href && !href.startsWith('/');
                 return (
                   <li class:list={['ach', { major: m.major }]} data-cat={m.cat}>
