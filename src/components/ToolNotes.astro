@@ -1,0 +1,126 @@
+---
+// 小工具頁下半部：怎麼用、常見問題、其他小工具。工具本身在上面，這裡是給第一次來的人和搜尋引擎看的說明。
+import type { Faq } from '../lib/tools';
+import { tools, toolUrl } from '../data/tools';
+
+interface Props {
+  steps: string[];
+  faq: Faq[];
+  current: string;
+}
+
+const { steps, faq, current } = Astro.props;
+const others = tools.filter((t) => t.slug !== current);
+---
+
+<section class="notes section band">
+  <div class="wrap cols">
+    <div class="read">
+      <h2>怎麼用</h2>
+      <ol class="steps">
+        {steps.map((s) => <li set:html={s} />)}
+      </ol>
+      <slot />
+    </div>
+    <div class="read">
+      <h2>常見問題</h2>
+      <div class="faq">
+        {
+          faq.map((f) => (
+            <details>
+              <summary>{f.q}</summary>
+              <p>{f.a}</p>
+            </details>
+          ))
+        }
+      </div>
+      {
+        others.length > 0 && (
+          <>
+            <h2 class="others-head">其他小工具</h2>
+            <ul class="others">
+              {others.map((t) => (
+                <li>
+                  <a href={toolUrl(t)}>{t.name}</a>
+                  <span class="muted">{t.blurb}</span>
+                </li>
+              ))}
+            </ul>
+          </>
+        )
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .cols {
+    display: grid;
+    gap: 2.5rem 4rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    align-items: start;
+  }
+
+  h2 {
+    font-size: var(--step-2);
+    margin-bottom: 1rem;
+  }
+
+  .steps {
+    margin: 0 0 1.5rem;
+    padding-left: 1.4em;
+  }
+
+  .steps li + li {
+    margin-top: 0.5em;
+  }
+
+  .faq {
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  details {
+    background: var(--paper);
+    border: 2px solid var(--rule);
+    border-radius: 10px;
+    padding: 0.2rem 1rem;
+  }
+
+  details[open] {
+    border-color: var(--navy);
+  }
+
+  summary {
+    cursor: pointer;
+    font-weight: 700;
+    color: var(--navy);
+    padding-block: 0.55rem;
+    list-style-position: outside;
+    margin-left: 1rem;
+  }
+
+  details p {
+    margin: 0 0 0.8rem;
+  }
+
+  .others-head {
+    margin-top: 2.5rem;
+  }
+
+  .others {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  .others li {
+    display: grid;
+  }
+
+  .others a {
+    font-weight: 700;
+  }
+</style>

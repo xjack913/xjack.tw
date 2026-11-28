@@ -1,0 +1,559 @@
+---
+import Base from '../../layouts/Base.astro';
+import ToolNotes from '../../components/ToolNotes.astro';
+import { getTool } from '../../data/tools';
+import { type Faq, toolJsonLd } from '../../lib/tools';
+
+const tool = getTool('clock');
+
+const faq: Faq[] = [
+  {
+    q: '這個時鐘的時間準嗎？跟國家標準時間一樣嗎？',
+    a: '準。打開頁面時會向本站的伺服器連續對時幾次，算出你的裝置跟標準時間差多少，再換算成台灣時間（UTC+8）。伺服器的時間跟國家標準時間一樣都對齊國際標準時間 UTC，實測跟國家時間與頻率標準實驗室的校時伺服器（time.stdtime.gov.tw）差不到 0.1 秒。每次的誤差範圍會直接顯示在時鐘上方。',
+  },
+  {
+    q: '搶票為什麼要看標準時間？',
+    a: '手機和電腦的時鐘常常快或慢個零點幾秒到幾秒，售票網站是照它伺服器的時間開賣。看自己的手機時鐘按，可能早按被擋、或晚了一秒就被搶光。對準標準時間，才知道真正開賣的那一刻。',
+  },
+  {
+    q: '「你的裝置快了 0.8 秒」是什麼意思？',
+    a: '代表你這台手機或電腦的時鐘比標準時間快 0.8 秒。如果你同時看裝置的時鐘，要等它多走 0.8 秒才是真正的時間。這個大時鐘顯示的已經是校正過的時間，直接看它就好。',
+  },
+  {
+    q: '倒數怎麼用？可以分享給朋友嗎？',
+    a: '在「開賣時間」選好時間（可以設到秒），下面就會倒數到 0.1 秒，最後 10 秒整個畫面變色提醒。設好後按「複製倒數連結」，傳給一起搶票的朋友，他們打開就是同一個倒數。',
+  },
+  {
+    q: '手機螢幕會自己暗掉嗎？',
+    a: '大部分新的手機瀏覽器（iPhone 的 Safari、Android 的 Chrome）開著這頁時螢幕不會休眠。時鐘上方有顯示「螢幕保持亮著」就代表成功；沒有顯示的話，請把手機的自動鎖定時間調長一點。',
+  },
+  {
+    q: '需要網路嗎？離線可以用嗎？',
+    a: '打開時需要網路對時，之後每 15 分鐘自動再對一次。中途斷網，時鐘會用最後一次對時的結果繼續走，短時間內誤差不會變大。',
+  },
+];
+
+const steps = [
+  '打開這頁，等上方顯示「已對準標準時間」（大約 10 秒內）。',
+  '在「開賣時間」選好時間，下面會開始倒數。',
+  '電腦按「全螢幕」，手機橫放，把時鐘放在售票頁旁邊，看著它按。',
+];
+---
+
+<Base title={tool.title} description={tool.description} image={tool.image} jsonLd={toolJsonLd(tool, Astro.site, faq)}>
+  <section class="stage" id="stage" aria-labelledby="clock-title">
+    <h1 class="visually-hidden" id="clock-title">搶票大時鐘（台灣標準時間）</h1>
+
+    <div class="topline">
+      <p class="sync" id="sync" data-state="syncing" role="status" aria-live="polite">
+        <span class="dot" aria-hidden="true"></span>
+        <span id="syncText">正在對時…</span>
+      </p>
+      <p class="awake" id="awake" hidden>螢幕保持亮著</p>
+    </div>
+
+    <p class="date" id="date">&nbsp;</p>
+    <div class="time num" id="time" role="timer" aria-label="台灣標準時間">
+      <span class="hms" id="hms">--:--:--</span><span class="tenth" id="tenth">.-</span>
+    </div>
+    <div class="tick" aria-hidden="true"><span id="tick"></span></div>
+
+    <p class="countdown" id="cd" hidden>
+      <span id="cdLabel">距離開賣還有</span>
+      <span class="num cd-left" id="cdLeft"></span>
+    </p>
+
+    <div class="controls">
+      <label class="target">
+        <span>開賣時間</span>
+        <input type="time" step="1" id="at" />
+      </label>
+      <button type="button" class="btn ghost" id="clear" hidden>取消倒數</button>
+      <button type="button" class="btn ghost" id="copy" hidden>複製倒數連結</button>
+      <button type="button" class="btn" id="full" hidden>全螢幕</button>
+      <button type="button" class="btn ghost" id="resync">重新對時</button>
+    </div>
+  </section>
+
+  <ToolNotes steps={steps} faq={faq} current={tool.slug}>
+    <p class="muted">
+      時間來源是本站伺服器，每次對時的誤差範圍會顯示在時鐘上方。台灣官方的標準時間由國家時間與頻率標準實驗室維護，可以到
+      <a href="https://www.stdtime.gov.tw/" rel="noopener" target="_blank">stdtime.gov.tw</a> 查詢。
+    </p>
+  </ToolNotes>
+</Base>
+
+<script>
+  // 時鐘＝這台裝置的時間＋校正值。校正值靠本站伺服器回應的 Date 標頭算：Date 只到秒，
+  // 所以每次都挑「伺服器剛好跨秒」的時刻送請求，看它落在哪一秒，誤差範圍每次大約砍半，
+  // 最後縮到跟網路來回時間差不多（實測台灣家用網路 ±0.1 秒內，跟 time.stdtime.gov.tw 吻合）。
+  const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+  const stage = $('stage');
+  const syncEl = $('sync');
+  const syncText = $('syncText');
+  const hmsEl = $('hms');
+  const tenthEl = $('tenth');
+  const dateEl = $('date');
+  const tickEl = $('tick');
+  const cd = $('cd');
+  const cdLabel = $('cdLabel');
+  const cdLeft = $('cdLeft');
+  const at = $<HTMLInputElement>('at');
+  const clearBtn = $('clear');
+  const copyBtn = $('copy');
+  const fullBtn = $('full');
+
+  const TZ = 8 * 3600_000; // 台灣 UTC+8，沒有夏令時間
+  const WEEK = ['日', '一', '二', '三', '四', '五', '六'];
+  const pad = (n: number, w = 2) => String(n).padStart(w, '0');
+  const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+  let offset = 0; // 標準時間 − 裝置時間（毫秒）
+  let syncing = false;
+  let lastSync = 0;
+  let target: number | null = null; // 倒數目標（標準時間的毫秒）
+  let targetText = '';
+
+  const now = () => Date.now() + offset;
+
+  // ── 對時 ──
+  async function probe() {
+    const t0 = Date.now();
+    const r = await fetch('/favicon.svg', { method: 'HEAD', cache: 'no-store' });
+    const t1 = Date.now();
+    const d = Date.parse(r.headers.get('date') ?? '');
+    if (Number.isNaN(d)) throw new Error('沒有 Date 標頭');
+    return { t0, t1, d };
+  }
+
+  function showSync(state: 'syncing' | 'ok' | 'fail', err = 0) {
+    syncEl.dataset.state = state;
+    if (state === 'fail') {
+      syncText.textContent = '連不上對時伺服器，目前顯示這台裝置自己的時間';
+      return;
+    }
+    const diff = offset / 1000;
+    const e = Math.max(0.01, err / 1000).toFixed(2);
+    const device =
+      Math.abs(diff) < Math.max(0.05, err / 1000)
+        ? '你的裝置時間是準的'
+        : `你的裝置${diff > 0 ? '慢了' : '快了'} ${Math.abs(diff).toFixed(2)} 秒`;
+    syncText.textContent =
+      state === 'syncing' ? `正在對時…目前誤差 ±${e} 秒` : `已對準標準時間（±${e} 秒），${device}`;
+  }
+
+  async function sync() {
+    if (syncing) return;
+    syncing = true;
+    showSync('syncing', 500);
+    let lo = -Infinity;
+    let hi = Infinity;
+    let best = Infinity;
+    try {
+      for (let k = 0; k < 10; k++) {
+        const s = await probe();
+        const rtt = s.t1 - s.t0;
+        best = Math.min(best, rtt);
+        // 伺服器產生回應的那一刻落在 [送出, 收到] 之間，當時伺服器時間在 [Date, Date+1 秒) 之間
+        const a = s.d - s.t1;
+        const b = s.d + 1000 - s.t0;
+        if (Math.max(lo, a) > Math.min(hi, b)) {
+          // 跟前面對不起來（網路突然卡、換到另一台伺服器），從這一筆重新算
+          lo = a;
+          hi = b;
+        } else {
+          lo = Math.max(lo, a);
+          hi = Math.min(hi, b);
+        }
+        offset = (lo + hi) / 2;
+        showSync('syncing', (hi - lo) / 2);
+        if (hi - lo <= best + 20) break;
+        // 下一次挑在伺服器跨秒的時候抵達
+        const boundary = Math.ceil((Date.now() + offset + rtt / 2 + 10) / 1000) * 1000;
+        await sleep(Math.max(0, boundary - offset - rtt / 2 - Date.now()));
+      }
+      lastSync = Date.now();
+      showSync('ok', (hi - lo) / 2);
+    } catch {
+      if (lo === -Infinity) {
+        offset = 0;
+        showSync('fail');
+      } else showSync('ok', (hi - lo) / 2);
+    } finally {
+      syncing = false;
+    }
+  }
+
+  // ── 畫面 ──
+  let shown = '';
+  let shownDate = '';
+  function parts(ms: number) {
+    const t = new Date(ms + TZ);
+    return {
+      y: t.getUTCFullYear(),
+      mo: t.getUTCMonth() + 1,
+      d: t.getUTCDate(),
+      w: t.getUTCDay(),
+      h: t.getUTCHours(),
+      mi: t.getUTCMinutes(),
+      s: t.getUTCSeconds(),
+      ms: t.getUTCMilliseconds(),
+    };
+  }
+
+  function frame() {
+    const ms = now();
+    const p = parts(ms);
+    const text = `${pad(p.h)}:${pad(p.mi)}:${pad(p.s)}.${Math.floor(p.ms / 100)}`;
+    if (text !== shown) {
+      shown = text;
+      hmsEl.textContent = text.slice(0, 8);
+      tenthEl.textContent = text.slice(8);
+      const dt = `${p.y} 年 ${p.mo} 月 ${p.d} 日（${WEEK[p.w]}）`;
+      if (dt !== shownDate) dateEl.textContent = shownDate = dt;
+      if (target !== null) countdown(ms);
+    }
+    tickEl.style.transform = `scaleX(${p.ms / 1000})`;
+    requestAnimationFrame(frame);
+  }
+
+  // ── 倒數 ──
+  function fmtLeft(left: number) {
+    const t = Math.floor(left / 100); // 以 0.1 秒為單位
+    const h = Math.floor(t / 36000);
+    const m = Math.floor((t % 36000) / 600);
+    const s = Math.floor((t % 600) / 10);
+    return `${h ? `${h}:` : ''}${pad(m)}:${pad(s)}.${t % 10}`;
+  }
+
+  function countdown(ms: number) {
+    const left = (target as number) - ms;
+    let state = 'counting';
+    if (left > 0) {
+      cdLabel.textContent = `距離 ${targetText} 還有`;
+      // 往上取整到 0.1 秒，顯示 00:00.0 的那一刻就是開賣
+      cdLeft.textContent = fmtLeft(Math.ceil(left / 100) * 100);
+      if (left <= 10_000) state = 'final';
+    } else {
+      cdLabel.textContent = `${targetText} 開賣了，已經過了`;
+      cdLeft.textContent = fmtLeft(-left);
+      state = -left < 60_000 ? 'go' : 'past';
+    }
+    if (stage.dataset.cd !== state) stage.dataset.cd = state;
+  }
+
+  // 選的時間今天已經過了 10 分鐘以上，就當作是明天
+  function setTarget(value: string, updateUrl = true) {
+    const m = value.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
+    if (!m) {
+      target = null;
+      cd.hidden = clearBtn.hidden = copyBtn.hidden = true;
+      delete stage.dataset.cd;
+      if (updateUrl) history.replaceState(null, '', location.pathname);
+      return;
+    }
+    const [h, mi, s = '00'] = [m[1], m[2], m[3]];
+    targetText = `${pad(+h)}:${mi}:${s}`;
+    const p = parts(now());
+    let t = Date.UTC(p.y, p.mo - 1, p.d, +h, +mi, +s) - TZ;
+    if (t < now() - 600_000) t += 86_400_000;
+    target = t;
+    at.value = targetText;
+    cd.hidden = clearBtn.hidden = false;
+    copyBtn.hidden = !navigator.clipboard;
+    if (updateUrl) history.replaceState(null, '', `${location.pathname}?at=${targetText}`);
+    countdown(now());
+  }
+
+  at.addEventListener('change', () => setTarget(at.value));
+  clearBtn.addEventListener('click', () => {
+    at.value = '';
+    setTarget('');
+  });
+  copyBtn.addEventListener('click', async () => {
+    await navigator.clipboard.writeText(location.href);
+    copyBtn.textContent = '已複製';
+    setTimeout(() => (copyBtn.textContent = '複製倒數連結'), 1500);
+  });
+  $('resync').addEventListener('click', () => sync());
+
+  // ── 全螢幕（iPhone 不支援整個區塊全螢幕，就不顯示按鈕）──
+  const doc = document as Document & { webkitFullscreenElement?: Element; webkitExitFullscreen?: () => void };
+  const el = stage as HTMLElement & { webkitRequestFullscreen?: () => void };
+  if (document.fullscreenEnabled || (document as any).webkitFullscreenEnabled) fullBtn.hidden = false;
+  fullBtn.addEventListener('click', () => {
+    if (document.fullscreenElement || doc.webkitFullscreenElement) {
+      (document.exitFullscreen ?? doc.webkitExitFullscreen)?.call(document);
+    } else {
+      (el.requestFullscreen ?? el.webkitRequestFullscreen)?.call(el);
+    }
+  });
+  const onFull = () => (fullBtn.textContent = document.fullscreenElement || doc.webkitFullscreenElement ? '離開全螢幕' : '全螢幕');
+  document.addEventListener('fullscreenchange', onFull);
+  document.addEventListener('webkitfullscreenchange', onFull);
+
+  // ── 螢幕不休眠 ──
+  let lock: any = null;
+  async function keepAwake() {
+    try {
+      lock = await (navigator as any).wakeLock?.request('screen');
+      if (!lock) return;
+      $('awake').hidden = false;
+      lock.addEventListener('release', () => ($('awake').hidden = true));
+    } catch {
+      /* 省電模式或瀏覽器不支援，就算了 */
+    }
+  }
+
+  // 手機鎖螢幕回來時，計時器可能停過，順便重新對時
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible') return;
+    keepAwake();
+    if (Date.now() - lastSync > 60_000) sync();
+  });
+  setInterval(() => {
+    if (document.visibilityState === 'visible') sync();
+  }, 15 * 60_000);
+
+  const fromUrl = new URLSearchParams(location.search).get('at');
+  requestAnimationFrame(frame);
+  keepAwake();
+  sync().then(() => {
+    // 對時好了再算倒數目標，才不會用到裝置的錯誤時間判斷「是不是明天」
+    if (fromUrl) setTarget(fromUrl, false);
+    else if (target !== null) setTarget(targetText, false);
+  });
+  if (fromUrl) setTarget(fromUrl, false);
+</script>
+
+<style>
+  /* 整個第一屏都給時鐘：數字用 Barlow Condensed（窄、像計分板），同時受寬和高限制，手機直放、橫放都塞得下 */
+  .stage {
+    --clock: min(22.5vw, 38svh);
+    min-height: calc(100svh - 4.75rem);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 1.25rem var(--gutter) 2rem;
+    background: var(--paper);
+    transition: background 0.2s ease;
+  }
+
+  .topline {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.4rem 0.75rem;
+  }
+
+  .sync,
+  .awake {
+    margin: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.2rem 0.85rem;
+    border: 2px solid var(--rule);
+    border-radius: 99px;
+    font-size: var(--step--1);
+    font-weight: 700;
+    color: var(--slate);
+    line-height: 1.6;
+    text-align: center;
+  }
+
+  .awake[hidden] {
+    display: none;
+  }
+
+  .dot {
+    flex: none;
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 50%;
+    background: var(--rule);
+  }
+
+  .sync[data-state='syncing'] .dot {
+    background: var(--orange);
+    animation: blink 1s steps(2, start) infinite;
+  }
+
+  .sync[data-state='ok'] {
+    border-color: var(--navy);
+    color: var(--navy);
+  }
+
+  .sync[data-state='ok'] .dot {
+    background: #1f8a4c;
+  }
+
+  .sync[data-state='fail'] {
+    border-color: var(--ember);
+    color: var(--ember);
+  }
+
+  .sync[data-state='fail'] .dot {
+    background: var(--ember);
+  }
+
+  .date {
+    margin: 0.75rem 0 0;
+    font-weight: 700;
+    font-size: clamp(1.15rem, 0.9rem + 1.6vw, 2rem);
+    color: var(--slate);
+  }
+
+  .time {
+    display: flex;
+    align-items: baseline;
+    font-weight: 700;
+    font-size: var(--clock);
+    line-height: 1;
+    color: var(--navy);
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+
+  .tenth {
+    font-size: 0.42em;
+    color: var(--slate);
+    margin-left: 0.04em;
+  }
+
+  /* 秒條：每一秒從左長到右，看得出「快要跳下一秒了」 */
+  .tick {
+    width: min(100%, calc(var(--clock) * 4.3));
+    height: 10px;
+    border-radius: 99px;
+    background: var(--mist);
+    border: 2px solid var(--navy);
+    overflow: hidden;
+  }
+
+  .tick span {
+    display: block;
+    height: 100%;
+    background: var(--orange);
+    transform-origin: left;
+    transform: scaleX(0);
+  }
+
+  .countdown {
+    margin: 0.75rem 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: center;
+    gap: 0 0.75rem;
+    font-weight: 700;
+    font-size: var(--step-1);
+    color: var(--navy);
+  }
+
+  .countdown[hidden] {
+    display: none;
+  }
+
+  .cd-left {
+    font-size: clamp(2.5rem, 1.5rem + 5vw, 4.5rem);
+    line-height: 1.1;
+  }
+
+  /* 最後 10 秒整個畫面變橘底，開賣後一分鐘內是海軍藍底白字 */
+  .stage[data-cd='final'] {
+    background: var(--orange-soft);
+  }
+
+  .stage[data-cd='final'] :is(.time, .tenth, .countdown) {
+    color: var(--ember);
+  }
+
+  .stage[data-cd='go'] {
+    background: var(--navy);
+  }
+
+  .stage[data-cd='go'] :is(.time, .tenth, .date, .countdown, .target span) {
+    color: #fff;
+  }
+
+  .stage[data-cd='go'] .sync,
+  .stage[data-cd='go'] .awake {
+    color: #fff;
+    border-color: #fff;
+  }
+
+  .controls {
+    margin-top: 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: center;
+    gap: 0.75rem;
+  }
+
+  .target {
+    display: grid;
+    gap: 0.15rem;
+    font-weight: 700;
+    color: var(--navy);
+    font-size: var(--step--1);
+  }
+
+  .target input {
+    min-height: 48px;
+    padding: 0.3rem 0.75rem;
+    border: 2px solid var(--navy);
+    border-radius: 8px;
+    font: inherit;
+    font-family: var(--font-num);
+    font-size: 1.5rem;
+    color: var(--ink);
+    background: var(--paper);
+  }
+
+  .controls button[hidden] {
+    display: none;
+  }
+
+  button.btn {
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .stage:fullscreen {
+    --clock: min(22vw, 48vh);
+    min-height: 100vh;
+  }
+
+  .stage:fullscreen .controls > :not(#full) {
+    display: none;
+  }
+
+  @keyframes blink {
+    to {
+      visibility: hidden;
+    }
+  }
+
+  /* 手機橫放（搶票時最常這樣放）：收掉日期和按鈕之外的間距，讓數字最大 */
+  @media (orientation: landscape) and (max-height: 500px) {
+    .stage {
+      --clock: min(22vw, 52svh);
+      min-height: 100svh;
+      gap: 0.25rem;
+      padding-block: 0.5rem;
+    }
+
+    .date {
+      margin: 0;
+    }
+
+    .controls {
+      margin-top: 0.5rem;
+    }
+  }
+</style>

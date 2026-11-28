@@ -70,6 +70,7 @@ export const pageDescriptions = {
   projects: '叉傑克 XJack 做出來的東西：RQ 跑力、跟岳母的十年之約、桐桐貓貓島、桐爸日記與更多。',
   blog: '叉傑克 XJack 十年來寫的訓練日誌、比賽心得、馬拉松數據分析、創業、育兒與投資文章。',
   tongdad: '桐爸日記：叉傑克 XJack 把女兒桐桐的童言童語和家裡的小事畫成漫畫，每週一、四連載。',
+  tools: '叉傑克 XJack 自己常用的免費線上小工具：PDF 轉 PNG 高解析圖片、對準台灣標準時間的搶票大時鐘。免註冊、檔案不上傳。',
 };
 
 // 選單：遊戲角色檔案的說法，第一次來的人也看得懂；桐爸日記是連載名，直接用（2026-11-02 XJack）
@@ -79,4 +80,6 @@ export const nav = [
   { href: '/projects/', label: '裝備' },
   { href: '/blog/', label: '冒險日誌' },
   { href: '/tongdad/', label: '桐爸日記' },
+  // 2026-11-28 加：自己常用的免費工具（PDF 轉圖片、搶票時鐘）
+  { href: '/tools/', label: '小工具' },
 ];

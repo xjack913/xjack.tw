@@ -16,7 +16,8 @@ const tmp = mkdtempSync(path.join(tmpdir(), 'cover-'));
 const png = path.join(tmp, 'cover.png');
 
 const url = pathToFileURL(path.join(here, 'cover.html'));
-url.search = new URLSearchParams({ title, tag: tag ?? '', date: date ?? '' }).toString();
+// 左下角區名預設「xjack.tw 冒險日誌」，COVER_FOOT 可以換（小工具的封面用）
+url.search = new URLSearchParams({ title, tag: tag ?? '', date: date ?? '', foot: process.env.COVER_FOOT ?? '' }).toString();
 
 execFileSync(chrome, [
   '--headless=new',

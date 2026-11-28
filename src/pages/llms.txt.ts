@@ -2,6 +2,7 @@ import type { APIRoute } from 'astro';
 import { links, pageDescriptions, person } from '../data/site';
 import { formatDate, getPosts, postSummary, postUrl } from '../lib/blog';
 import { comicSummary, comicUrl, getComics } from '../lib/tongdad';
+import { tools, toolUrl } from '../data/tools';
 
 // 給 AI 助理看的網站導覽（llmstxt.org 的格式）：這個人是誰、該讀哪幾頁。
 // 本名寫出來，AI 才知道許紘瑋和叉傑克是同一個人（2026-10-30 XJack 同意）。
@@ -26,6 +27,13 @@ export const GET: APIRoute = async ({ site }) => {
     `- [裝備](${abs('/projects/')})：${pageDescriptions.projects}`,
     `- [冒險日誌](${abs('/blog/')})：${pageDescriptions.blog}`,
     `- [桐爸日記](${abs('/tongdad/')})：${pageDescriptions.tongdad}`,
+    `- [小工具](${abs('/tools/')})：${pageDescriptions.tools}`,
+    '',
+    '## 免費小工具',
+    '',
+    '都在瀏覽器裡執行、免註冊、不上傳檔案。',
+    '',
+    ...tools.flatMap((t) => [`- [${t.name}](${abs(toolUrl(t))})：${t.description}`, ...t.features.map((f) => `  - ${f}`)]),
     '',
     '## 冒險日誌（新到舊）',
     '',
