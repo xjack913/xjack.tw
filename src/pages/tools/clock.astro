@@ -21,11 +21,11 @@ const faq: Faq[] = [
   },
   {
     q: '倒數怎麼用？可以分享給朋友嗎？',
-    a: '在「開賣時間」選好時間（可以設到秒），下面就會倒數到 0.1 秒，最後 10 秒整個畫面變色提醒。設好後按「複製倒數連結」，傳給一起搶票的朋友，他們打開就是同一個倒數。',
+    a: '在「開賣倒數」填上開賣時間（可以設到秒，不填就只是時鐘），下面就會倒數到 0.1 秒，最後 10 秒整個畫面變色提醒。設好後按「複製倒數連結」，傳給一起搶票的朋友，他們打開就是同一個倒數。',
   },
   {
     q: '手機螢幕會自己暗掉嗎？',
-    a: '大部分新的手機瀏覽器（iPhone 的 Safari、Android 的 Chrome）開著這頁時螢幕不會休眠。時鐘上方有顯示「螢幕保持亮著」就代表成功；沒有顯示的話，請把手機的自動鎖定時間調長一點。',
+    a: '大部分新的手機瀏覽器（iPhone 的 Safari、Android 的 Chrome）開著這頁時螢幕不會休眠。如果你的手機還是會暗掉（例如開了省電模式），請把手機的自動鎖定時間調長一點。',
   },
   {
     q: '需要網路嗎？離線可以用嗎？',
@@ -33,9 +33,18 @@ const faq: Faq[] = [
   },
 ];
 
+// 錶面：60 格刻度、四個數字
+const ticks = Array.from({ length: 60 }, (_, i) => i);
+const numbers = [
+  { label: '12', x: 100, y: 39 },
+  { label: '3', x: 161, y: 100 },
+  { label: '6', x: 100, y: 161 },
+  { label: '9', x: 39, y: 100 },
+];
+
 const steps = [
   '打開這頁，等上方顯示「已對準標準時間」（大約 10 秒內）。',
-  '在「開賣時間」選好時間，下面會開始倒數。',
+  '在「開賣倒數」填上開賣時間（例如 12:00:00），下面會開始倒數；不填就只是時鐘。',
   '電腦按「全螢幕」，手機橫放，把時鐘放在售票頁旁邊，看著它按。',
 ];
 ---
@@ -49,30 +58,61 @@ const steps = [
         <span class="dot" aria-hidden="true"></span>
         <span id="syncText">正在對時…</span>
       </p>
-      <p class="awake" id="awake" hidden>螢幕保持亮著</p>
+      <p class="device" id="device" hidden></p>
     </div>
 
-    <p class="date" id="date">&nbsp;</p>
-    <div class="time num" id="time" role="timer" aria-label="台灣標準時間">
-      <span class="hms" id="hms">--:--:--</span><span class="tenth" id="tenth">.-</span>
-    </div>
-    <div class="tick" aria-hidden="true"><span id="tick"></span></div>
+    <div class="face">
+      {/* 圓形時鐘：秒針平滑掃過，一眼看出「快到整秒了」 */}
+      <svg class="dial" viewBox="0 0 200 200" aria-hidden="true">
+        <circle cx="104" cy="104" r="94" class="dial-shadow" />
+        <circle cx="100" cy="100" r="94" class="dial-face" />
+        {
+          ticks.map((i) => {
+            const a = (i * Math.PI) / 30;
+            const big = i % 5 === 0;
+            const r1 = big ? 76 : 82;
+            return (
+              <line
+                class={big ? 'mark-h' : 'mark-m'}
+                x1={(100 + r1 * Math.sin(a)).toFixed(2)}
+                y1={(100 - r1 * Math.cos(a)).toFixed(2)}
+                x2={(100 + 87 * Math.sin(a)).toFixed(2)}
+                y2={(100 - 87 * Math.cos(a)).toFixed(2)}
+              />
+            );
+          })
+        }
+        {numbers.map((n) => <text class="dial-num" x={n.x} y={n.y}>{n.label}</text>)}
+        <line class="hand hand-h" id="handH" x1="100" y1="108" x2="100" y2="52" />
+        <line class="hand hand-m" id="handM" x1="100" y1="110" x2="100" y2="30" />
+        <line class="hand hand-s" id="handS" x1="100" y1="118" x2="100" y2="20" />
+        <circle cx="100" cy="100" r="6" class="hub" />
+      </svg>
 
-    <p class="countdown" id="cd" hidden>
-      <span id="cdLabel">距離開賣還有</span>
-      <span class="num cd-left" id="cdLeft"></span>
-    </p>
+      <div class="digital">
+        <p class="date" id="date">&nbsp;</p>
+        <div class="time num" id="time" role="timer" aria-label="台灣標準時間">
+          <span class="hms" id="hms">--:--:--</span><span class="tenth" id="tenth">.-</span>
+        </div>
+        {/* 倒數緊貼在數字下面：手機橫放時也不用捲就看得到 */}
+        <p class="countdown" id="cd" hidden>
+          <span id="cdLabel">距離開賣還有</span>
+          <span class="num cd-left" id="cdLeft"></span>
+        </p>
+      </div>
+    </div>
 
     <div class="controls">
       <label class="target">
-        <span>開賣時間</span>
-        <input type="time" step="1" id="at" />
+        <span>開賣倒數（選填）</span>
+        <input type="time" step="1" id="at" aria-describedby="atHint" />
       </label>
       <button type="button" class="btn ghost" id="clear" hidden>取消倒數</button>
       <button type="button" class="btn ghost" id="copy" hidden>複製倒數連結</button>
       <button type="button" class="btn" id="full" hidden>全螢幕</button>
       <button type="button" class="btn ghost" id="resync">重新對時</button>
     </div>
+    <p class="hint" id="atHint">填上開賣時間（例如 12:00:00），就會倒數到 0.1 秒，最後 10 秒畫面變橘色。</p>
   </section>
 
   <ToolNotes steps={steps} faq={faq} current={tool.slug}>
@@ -91,10 +131,13 @@ const steps = [
   const stage = $('stage');
   const syncEl = $('sync');
   const syncText = $('syncText');
+  const deviceEl = $('device');
   const hmsEl = $('hms');
   const tenthEl = $('tenth');
   const dateEl = $('date');
-  const tickEl = $('tick');
+  const handH = document.getElementById('handH')!;
+  const handM = document.getElementById('handM')!;
+  const handS = document.getElementById('handS')!;
   const cd = $('cd');
   const cdLabel = $('cdLabel');
   const cdLeft = $('cdLeft');
@@ -130,16 +173,19 @@ const steps = [
     syncEl.dataset.state = state;
     if (state === 'fail') {
       syncText.textContent = '連不上對時伺服器，目前顯示這台裝置自己的時間';
+      deviceEl.hidden = true;
       return;
     }
-    const diff = offset / 1000;
     const e = Math.max(0.01, err / 1000).toFixed(2);
-    const device =
+    syncText.textContent = state === 'syncing' ? `正在對時…目前誤差 ±${e} 秒` : `已對準標準時間 ±${e} 秒`;
+    if (state !== 'ok') return;
+    // 裝置快慢另外一顆標籤：搶票最想知道的是「我的手機準不準」
+    const diff = offset / 1000;
+    deviceEl.textContent =
       Math.abs(diff) < Math.max(0.05, err / 1000)
         ? '你的裝置時間是準的'
         : `你的裝置${diff > 0 ? '慢了' : '快了'} ${Math.abs(diff).toFixed(2)} 秒`;
-    syncText.textContent =
-      state === 'syncing' ? `正在對時…目前誤差 ±${e} 秒` : `已對準標準時間（±${e} 秒），${device}`;
+    deviceEl.hidden = false;
   }
 
   async function sync() {
@@ -213,7 +259,12 @@ const steps = [
       if (dt !== shownDate) dateEl.textContent = shownDate = dt;
       if (target !== null) countdown(ms);
     }
-    tickEl.style.transform = `scaleX(${p.ms / 1000})`;
+    // 指針：秒針每一幀都轉一點（平滑掃動），分針、時針跟著連續走
+    const s = p.s + p.ms / 1000;
+    const m = p.mi + s / 60;
+    handS.style.transform = `rotate(${s * 6}deg)`;
+    handM.style.transform = `rotate(${m * 6}deg)`;
+    handH.style.transform = `rotate(${((p.h % 12) + m / 60) * 30}deg)`;
     requestAnimationFrame(frame);
   }
 
@@ -292,14 +343,10 @@ const steps = [
   document.addEventListener('fullscreenchange', onFull);
   document.addEventListener('webkitfullscreenchange', onFull);
 
-  // ── 螢幕不休眠 ──
-  let lock: any = null;
+  // ── 螢幕不休眠（不另外顯示，畫面保持乾淨）──
   async function keepAwake() {
     try {
-      lock = await (navigator as any).wakeLock?.request('screen');
-      if (!lock) return;
-      $('awake').hidden = false;
-      lock.addEventListener('release', () => ($('awake').hidden = true));
+      await (navigator as any).wakeLock?.request('screen');
     } catch {
       /* 省電模式或瀏覽器不支援，就算了 */
     }
@@ -329,7 +376,9 @@ const steps = [
 <style>
   /* 整個第一屏都給時鐘：數字用 Barlow Condensed（窄、像計分板），同時受寬和高限制，手機直放、橫放都塞得下 */
   .stage {
-    --clock: min(22.5vw, 38svh);
+    /* 圓鐘直徑和數字大小一起算：橫的畫面兩個並排，扣掉圓鐘剩下的寬度給數字（約 4.5 個字寬） */
+    --dial: min(28vw, 52svh);
+    --clock: min(calc((100vw - var(--dial) - 7rem) / 4.5), 27svh);
     min-height: calc(100svh - 4.75rem);
     display: flex;
     flex-direction: column;
@@ -349,7 +398,7 @@ const steps = [
   }
 
   .sync,
-  .awake {
+  .device {
     margin: 0;
     display: inline-flex;
     align-items: center;
@@ -364,8 +413,15 @@ const steps = [
     text-align: center;
   }
 
-  .awake[hidden] {
+  .device[hidden] {
     display: none;
+  }
+
+  /* 裝置快慢是搶票最關鍵的資訊：橘底深字 */
+  .device {
+    background: var(--orange-soft);
+    border-color: var(--navy);
+    color: var(--ink);
   }
 
   .dot {
@@ -423,30 +479,107 @@ const steps = [
     margin-left: 0.04em;
   }
 
-  /* 秒條：每一秒從左長到右，看得出「快要跳下一秒了」 */
-  .tick {
-    width: min(100%, calc(var(--clock) * 4.3));
-    height: 10px;
-    border-radius: 99px;
-    background: var(--mist);
-    border: 2px solid var(--navy);
-    overflow: hidden;
+  /* 圓鐘＋數字：電腦和橫放並排（圓鐘在左），手機直放上下疊（圓鐘在上） */
+  .face {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(1.5rem, 4vw, 4rem);
+    margin-top: 0.5rem;
   }
 
-  .tick span {
-    display: block;
-    height: 100%;
-    background: var(--orange);
-    transform-origin: left;
-    transform: scaleX(0);
+  .digital {
+    display: grid;
+    justify-items: start;
+  }
+
+  .digital .date {
+    margin: 0 0 0.25em 0.1em;
+  }
+
+  .dial {
+    flex: none;
+    width: var(--dial);
+    height: var(--dial);
+    overflow: visible;
+  }
+
+  .dial-shadow {
+    fill: var(--navy);
+  }
+
+  .dial-face {
+    fill: #fff;
+    stroke: var(--navy);
+    stroke-width: 4;
+  }
+
+  .mark-h {
+    stroke: var(--navy);
+    stroke-width: 3.5;
+    stroke-linecap: round;
+  }
+
+  .mark-m {
+    stroke: var(--slate);
+    stroke-width: 1.2;
+  }
+
+  .dial-num {
+    font-family: var(--font-num);
+    font-weight: 700;
+    font-size: 24px;
+    fill: var(--navy);
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+
+  .hand {
+    transform-box: view-box;
+    transform-origin: 50% 50%;
+    stroke-linecap: round;
+  }
+
+  .hand-h {
+    stroke: var(--navy);
+    stroke-width: 7;
+  }
+
+  .hand-m {
+    stroke: var(--navy);
+    stroke-width: 4.5;
+  }
+
+  .hand-s {
+    stroke: var(--orange);
+    stroke-width: 2.2;
+  }
+
+  .hub {
+    fill: var(--orange);
+    stroke: var(--navy);
+    stroke-width: 2.5;
+  }
+
+  .hint {
+    margin: 0.25rem 0 0;
+    max-width: 34rem;
+    text-align: center;
+    font-size: var(--step--1);
+    color: var(--slate);
+  }
+
+  /* 設好倒數就不用再看說明 */
+  .stage:has(.countdown:not([hidden])) .hint {
+    display: none;
   }
 
   .countdown {
-    margin: 0.75rem 0 0;
+    margin: 0.5rem 0 0 0.1em;
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    justify-content: center;
+    justify-content: flex-start;
     gap: 0 0.75rem;
     font-weight: 700;
     font-size: var(--step-1);
@@ -475,12 +608,11 @@ const steps = [
     background: var(--navy);
   }
 
-  .stage[data-cd='go'] :is(.time, .tenth, .date, .countdown, .target span) {
+  .stage[data-cd='go'] :is(.time, .tenth, .date, .countdown, .target span, .hint) {
     color: #fff;
   }
 
-  .stage[data-cd='go'] .sync,
-  .stage[data-cd='go'] .awake {
+  .stage[data-cd='go'] .sync {
     color: #fff;
     border-color: #fff;
   }
@@ -525,12 +657,40 @@ const steps = [
   }
 
   .stage:fullscreen {
-    --clock: min(22vw, 48vh);
+    --dial: min(32vw, 68vh);
+    --clock: min(calc((100vw - var(--dial) - 6rem) / 4.5), 34vh);
     min-height: 100vh;
   }
 
-  .stage:fullscreen .controls > :not(#full) {
+  .stage:fullscreen .controls > :not(#full),
+  .stage:fullscreen .hint {
     display: none;
+  }
+
+  /* 直的螢幕（手機直放、平板直放）：圓鐘在上、數字在下，置中 */
+  @media (orientation: portrait) {
+    .stage {
+      --dial: min(68vw, 34svh);
+      --clock: min(22.5vw, 15svh);
+    }
+
+    .face {
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .digital {
+      justify-items: center;
+    }
+
+    .digital .date {
+      margin: 0 0 0.2em;
+    }
+
+    .countdown {
+      justify-content: center;
+      margin-left: 0;
+    }
   }
 
   @keyframes blink {
@@ -542,18 +702,28 @@ const steps = [
   /* 手機橫放（搶票時最常這樣放）：收掉日期和按鈕之外的間距，讓數字最大 */
   @media (orientation: landscape) and (max-height: 500px) {
     .stage {
-      --clock: min(22vw, 52svh);
+      --dial: min(30vw, 60svh);
+      --clock: min(calc((100vw - var(--dial) - 5rem) / 4.5), 30svh);
       min-height: 100svh;
       gap: 0.25rem;
       padding-block: 0.5rem;
     }
 
-    .date {
-      margin: 0;
-    }
-
     .controls {
       margin-top: 0.5rem;
+    }
+
+    .hint {
+      display: none;
+    }
+
+    .countdown {
+      margin-top: 0.15rem;
+      font-size: 1rem;
+    }
+
+    .cd-left {
+      font-size: 2.25rem;
     }
   }
 </style>
