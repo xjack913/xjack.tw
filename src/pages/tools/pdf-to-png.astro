@@ -9,7 +9,7 @@ const tool = getTool('pdf-to-png');
 const faq: Faq[] = [
   {
     q: 'PDF 檔案會上傳到伺服器嗎？',
-    a: '不會。轉檔全程在你的瀏覽器裡完成（用的是 Mozilla 開源的 PDF.js），PDF 和轉出來的圖片都不會傳到任何伺服器，關掉分頁就沒了。合約、報稅資料、成績單也可以放心轉。',
+    a: '不會。轉檔全程在你的瀏覽器裡完成（用的是 Mozilla 開源的 PDF.js），PDF 和轉出來的圖片都不會傳到任何伺服器，關掉分頁就沒了。合約、報稅資料、成績單也可以放心轉。網站本身有匿名的瀏覽人次統計，但不會記錄你的檔名或檔案內容。',
   },
   {
     q: '解析度要選多少？',
@@ -181,7 +181,8 @@ const steps = [
       return;
     }
     bytes = new Uint8Array(await file.arrayBuffer());
-    baseName = file.name.replace(/\.pdf$/i, '') || 'pdf';
+    // 輸出檔名沿用原檔名，但把路徑符號和控制字元換掉：ZIP 裡的檔名有反斜線時，Windows 解壓可能當成資料夾路徑
+    baseName = file.name.replace(/\.pdf$/i, '').replace(/[\\/:*?"<>|\x00-\x1f]/g, '_') || 'pdf';
     password = undefined;
     $('fname').textContent = file.name;
     $('fmeta').textContent = mb(file.size);
@@ -203,8 +204,9 @@ const steps = [
     let task: any;
     try {
       const pdfjs = await getLib();
-      // 中文 PDF 沒內嵌字型時要用到的對照表和字型，跟 PDF.js 同一版，要用到才下載
-      const cdn = `https://cdn.jsdelivr.net/npm/pdfjs-dist@${pdfjs.version}/`;
+      // 中文 PDF 沒內嵌字型時要用的對照表和字型、圖片解碼 wasm：建置時從套件複製到本站（copy-pdfjs-assets.mjs），
+      // 跟 PDF.js 同一版、要用到才下載，不從外部 CDN 載
+      const cdn = `/pdfjs/${pdfjs.version}/`;
       // PDF.js 會把資料搬進背景執行緒，原本的就不能用了，所以每次給一份複本（換解析度時要重轉）
       task = pdfjs.getDocument({
         data: bytes.slice(),

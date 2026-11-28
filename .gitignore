@@ -12,3 +12,5 @@ page-all.json
 .DS_Store
 Thumbs.db
 scripts/og/og.png
+# PDF.js 執行資料，建置前由 scripts/copy-pdfjs-assets.mjs 從套件複製
+public/pdfjs/

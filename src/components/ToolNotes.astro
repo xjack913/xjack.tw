@@ -18,7 +18,7 @@ const others = tools.filter((t) => t.slug !== current);
     <div class="read">
       <h2>怎麼用</h2>
       <ol class="steps">
-        {steps.map((s) => <li set:html={s} />)}
+        {steps.map((s) => <li>{s}</li>)}
       </ol>
       <slot />
     </div>
