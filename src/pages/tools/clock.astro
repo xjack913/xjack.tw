@@ -8,12 +8,16 @@ const tool = getTool('clock');
 
 const faq: Faq[] = [
   {
+    q: '中原標準時間是什麼？跟台灣時間一樣嗎？',
+    a: '一樣。中原標準時間就是台灣使用的標準時間，比國際標準時間 UTC 快 8 小時（UTC+8），也常被叫做台灣時間或國家標準時間。台灣沒有夏令時間，一整年都是 UTC+8。這個時鐘顯示的現在時間就是中原標準時間，跟你手機設在哪個時區無關。',
+  },
+  {
     q: '這個時鐘的時間準嗎？跟國家標準時間一樣嗎？',
     a: '準。打開頁面時會向本站的伺服器連續對時幾次，算出你的裝置跟標準時間差多少，再換算成台灣時間（UTC+8）。伺服器的時間跟國家標準時間一樣都對齊國際標準時間 UTC，實測跟國家時間與頻率標準實驗室的校時伺服器（time.stdtime.gov.tw）差不到 0.1 秒。每次的誤差範圍會直接顯示在時鐘上方。',
   },
   {
     q: '搶票為什麼要看標準時間？',
-    a: '手機和電腦的時鐘常常快或慢個零點幾秒到幾秒，售票網站是照它伺服器的時間開賣。看自己的手機時鐘按，可能早按被擋、或晚了一秒就被搶光。對準標準時間，才知道真正開賣的那一刻。',
+    a: '手機和電腦的時鐘常常快或慢個零點幾秒到幾秒，售票網站是照它伺服器的時間開賣。演唱會門票、高鐵連假車票、熱門課程報名這類一開賣就秒殺的，看自己的手機時鐘按，可能早按被擋、或晚了一秒就被搶光。對準標準時間，才知道真正開賣的那一刻。',
   },
   {
     q: '「你的裝置快了 0.8 秒」是什麼意思？',
@@ -51,7 +55,8 @@ const steps = [
 
 <Base title={tool.title} description={tool.description} image={tool.image} jsonLd={toolJsonLd(tool, Astro.site, faq)}>
   <section class="stage" id="stage" aria-labelledby="clock-title">
-    <h1 class="visually-hidden" id="clock-title">搶票大時鐘（台灣標準時間）</h1>
+    {/* 標題藏起來讓時鐘佔滿畫面（螢幕報讀器和搜尋引擎讀得到）；說明文字在下半部 */}
+    <h1 class="visually-hidden" id="clock-title">搶票大時鐘：現在的中原標準時間（台灣時間）</h1>
 
     <div class="topline">
       <p class="sync" id="sync" data-state="syncing" role="status" aria-live="polite">
@@ -117,7 +122,7 @@ const steps = [
 
   <ToolNotes steps={steps} faq={faq} current={tool.slug}>
     <p class="muted">
-      時間來源是本站伺服器，每次對時的誤差範圍會顯示在時鐘上方。台灣官方的標準時間由國家時間與頻率標準實驗室維護，可以到
+      這是我自己搶票用的線上時鐘，打開就是現在的中原標準時間，不用安裝 App。時間來源是本站伺服器，每次對時的誤差範圍會顯示在時鐘上方。台灣官方的標準時間由國家時間與頻率標準實驗室維護，可以到
       <a href="https://www.stdtime.gov.tw/" rel="noopener" target="_blank">stdtime.gov.tw</a> 查詢。
     </p>
   </ToolNotes>

@@ -28,8 +28,12 @@ const faq: Faq[] = [
     a: 'iPhone 按「下載」會存到「檔案」App 的下載項目；想直接存進照片，按「存到手機相簿」再選「儲存影像」。Android 會存到「下載」資料夾，相簿 App 通常也看得到。',
   },
   {
+    q: '手機可以把 PDF 轉圖片嗎？',
+    a: '可以。iPhone、Android 用瀏覽器打開這頁就能轉，不用安裝 App。轉好後按「存到手機相簿」，圖片會直接進照片，方便傳 LINE 或貼到社群。',
+  },
+  {
     q: '為什麼轉成 PNG，不是 JPG？',
-    a: 'PNG 不會壓縮失真，文字和線條的邊緣最清楚，適合文件、表格和簡報。代價是檔案比 JPG 大一些。',
+    a: 'PNG 不會壓縮失真，文字和線條的邊緣最清楚，適合文件、表格和簡報。代價是檔案比 JPG 大一些。需要 JPG 的話，電腦上用小畫家（Windows）或預覽程式（Mac）把 PNG 另存成 JPG 就行。',
   },
   {
     q: '有頁數或檔案大小限制嗎？',
@@ -50,7 +54,7 @@ const steps = [
       <header class="head">
         <p class="crumb"><a href="/tools/">小工具</a></p>
         <h1>PDF 轉 PNG</h1>
-        <p class="lead">每一頁轉成一張高解析 PNG。轉檔在你的瀏覽器裡完成，檔案不會上傳。</p>
+        <p class="lead">PDF 轉圖片：每一頁轉成一張高解析 PNG。轉檔在你的瀏覽器裡完成，檔案不會上傳。</p>
       </header>
 
       <div class="panel frame" id="panel">

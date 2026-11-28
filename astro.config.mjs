@@ -25,12 +25,16 @@ function contentDates() {
     const date = field(fm, 'date');
     if (date) dates.set(`/tongdad/${path.basename(file, '.md')}/`, date);
   }
+  // 小工具：用 src/data/tools.ts 每個工具的 updated（設定檔不能直接 import TS，照上面讀 Markdown 的方式抓字串）
+  const toolsSrc = fs.readFileSync('./src/data/tools.ts', 'utf8');
+  for (const m of toolsSrc.matchAll(/slug:\s*'([^']+)'[\s\S]*?updated:\s*'([^']+)'/g)) dates.set(`/tools/${m[1]}/`, m[2]);
   const latest = (prefix) => [...dates].filter(([p]) => p.startsWith(prefix)).map(([, d]) => d).sort().at(-1);
   const blog = latest('/blog/');
   const comics = latest('/tongdad/');
   dates.set('/blog/', blog);
   dates.set('/tongdad/', comics);
   dates.set('/tongdad/read/', comics);
+  dates.set('/tools/', latest('/tools/'));
   dates.set('/', [blog, comics].sort().at(-1));
   return dates;
 }

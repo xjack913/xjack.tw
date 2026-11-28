@@ -27,6 +27,8 @@ export function toolJsonLd(tool: Tool, site: URL | undefined, faq: Faq[]) {
       isAccessibleForFree: true,
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'TWD' },
       featureList: tool.features,
+      datePublished: tool.published,
+      dateModified: tool.updated,
       author: { '@id': abs('/#person') },
       publisher: { '@id': abs('/#person') },
       isPartOf: { '@id': abs('/#website') },
