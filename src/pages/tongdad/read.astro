@@ -3,12 +3,13 @@
 // 2026-11-02 XJack 看過直向捲動版，覺得每話之間的標題、日期、文字中斷感太重，改成翻頁式；
 // 貼文文字也不放（他：「就是不要有爸爸的話」），要看文字到單篇頁。
 // 網址會跟著換成目前這一話（#網址），看到哪一話也記在瀏覽器裡，列表頁的「接著上次看」讀同一筆。
+// 2026-12-01 XJack：每話都獨立、後面畫得比較好也比較穩，改成從最新一話開始、往舊的翻（話數照舊，第 1 話還是最早那篇）。
 import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import { links } from '../../data/site';
 import { getEpisodes } from '../../lib/tongdad';
 
-const episodes = await getEpisodes();
+const episodes = (await getEpisodes()).reverse();
 const total = episodes.length;
 const [first] = episodes;
 
@@ -24,17 +25,17 @@ const jsonLd = [
 ];
 ---
 
-<Base title="連續閱讀｜桐爸日記" description="桐爸日記漫畫從第 1 話開始，一頁一話翻下去。" jsonLd={jsonLd} bare>
+<Base title="連續閱讀｜桐爸日記" description="桐爸日記漫畫從最新一話開始，一頁一話往前翻。" jsonLd={jsonLd} bare>
   <div class="reader">
     {/* 畫面上不顯示，給螢幕閱讀器和搜尋引擎一個頁面標題 */}
     <h1 class="visually-hidden">桐爸日記連續閱讀</h1>
     <header class="bar top">
       <a class="back" href="/tongdad/">桐爸日記</a>
       <p class="now" aria-live="polite">
-        <span class="now-no">第 <span class="num">1</span> 話</span>
+        <span class="now-no">第 <span class="num">{first.no}</span> 話</span>
         <span class="now-title">{first.comic.data.title}</span>
       </p>
-      <span class="count num"><span class="count-no">1</span> / {total}</span>
+      <span class="count num"><span class="count-no">{first.no}</span> / {total}</span>
     </header>
 
     <ol class="pages" aria-label="桐爸日記漫畫，左右滑動翻頁">
@@ -53,7 +54,7 @@ const jsonLd = [
       }
       <li class="page end" id="end" aria-label="看完了">
         <div class="end-card">
-          <p class="end-title">目前就到第 <span class="num">{total}</span> 話</p>
+          <p class="end-title">第 <span class="num">1</span> 話也看完了</p>
           <p class="muted">
             新的一話每週一、四先在{' '}
             <a href={links.facebook.url} rel="noopener" target="_blank">Facebook 粉絲專頁</a>連載。
@@ -64,8 +65,8 @@ const jsonLd = [
     </ol>
 
     <nav class="bar bottom" aria-label="翻頁">
-      <button class="prev" type="button" disabled>上一話</button>
-      <button class="next" type="button">下一話</button>
+      <button class="prev" type="button" disabled>較新一話</button>
+      <button class="next" type="button">較舊一話</button>
     </nav>
   </div>
 </Base>
@@ -97,7 +98,7 @@ const jsonLd = [
     const no = el.dataset.no;
     nowNo.innerHTML = no ? `第 <span class="num">${no}</span> 話` : '看完了';
     nowTitle.textContent = el.dataset.title ?? '';
-    countNo.textContent = no ?? String(total);
+    countNo.textContent = no ?? '1';
     prev.disabled = i === 0;
     next.disabled = i === items.length - 1;
     if (no) {
