@@ -3,6 +3,7 @@
 // tests/topics.test.ts 會檢查：文章數夠開主題頁的標籤都要有英文名。
 // 注意：本檔不得有無副檔名的 import，讓 Node 測試能直接執行。
 import type { Lang } from '../i18n/lang';
+import type { Localized } from '../i18n/localize';
 
 // 主題頁門檻：文章數夠多的標籤才開一頁，太少的頁面對讀者和搜尋都沒用。
 // 只放這一份：src/lib/blog.ts 的 topicTags 與 tests/topics.test.ts 都從這裡 import（blog.ts 依賴 astro:content，Node 測試不能直接 import）
@@ -50,5 +51,22 @@ export const originsEnShort: Record<string, string> = {
   '叉傑克-進化科學跑者之路（Blogger）': 'Blogger',
 };
 
-/** 主題顯示名稱：中文頁用原標籤，英文頁用英文名（缺英文時退回原標籤，交給 check-i18n 抓） */
-export const topicName = (tag: string, lang: Lang): string => (lang === 'en' ? (topicsEn[tag] ?? tag) : tag);
+/**
+ * 主題顯示名稱（畫面上的文字）：中文頁用原標籤，英文頁用英文名。
+ * 英文缺名時退回原標籤並標 fallback，畫面交給 Tx 包 lang="zh-Hant-TW"＋data-missing-en，
+ * 建置照樣通過，只有 I18N_STRICT=1 才把缺漏算成錯誤（2026-12-04 code review 第 1 項）。
+ */
+export const topicName = (tag: string, lang: Lang): Localized => {
+  if (lang === 'zh') return { value: tag, fallback: false };
+  const en = topicsEn[tag];
+  return typeof en === 'string' && en.trim() !== '' ? { value: en, fallback: false } : { value: tag, fallback: true };
+};
+
+// 英文缺名時 <title>、meta description、結構化資料用的代稱：這些地方不能包 lang，所以不得含中文
+export const TOPIC_NAME_MISSING_EN = 'Topic (in Chinese)';
+
+/** 主題名稱給 <title>、meta、結構化資料用：英文缺名時用不含中文的代稱 */
+export const topicMetaName = (tag: string, lang: Lang): string => {
+  const name = topicName(tag, lang);
+  return name.fallback ? TOPIC_NAME_MISSING_EN : name.value;
+};

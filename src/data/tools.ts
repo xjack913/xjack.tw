@@ -2,7 +2,7 @@
 // 列表頁、各工具頁的搜尋描述、結構化資料、llms.txt、網站地圖的更新日期都讀這裡。
 // 標題和描述要寫進大家實際會搜的字（例如「PDF 轉圖片」「中原標準時間」「現在時間」），搜尋引擎才配對得到；
 // 但要讀起來像正常句子，不要硬塞關鍵字。
-import { localePath, type Lang } from '../i18n/lang';
+import { localePath, type Lang } from '../i18n/lang.ts';
 
 export interface Tool {
   slug: string;

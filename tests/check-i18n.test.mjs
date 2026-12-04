@@ -260,3 +260,21 @@ test('語言切換鈕（指向本頁中文版、帶 hreflang）與 .xml 連結�
   const other = '<a href="/blog/999/" hreflang="zh-Hant-TW">x</a>';
   assert.equal(run('/en/blog/1310/', enContentPage('/en/blog/1310/', other, { canonical: '/blog/1310/' })).errors.length, 1);
 });
+
+// ---- 2026-12-04 code review 第 5 項：英文頁的 /en/… 連結目標要存在 ----
+test('英文頁的 /en/… 站內連結指到不存在的頁面算錯誤；存在就沒事', () => {
+  const body = '<a href="/en/tongdad/260508/">x</a><a href="/en/blog/#top">y</a><a href="/en">z</a>';
+  const html = enContentPage('/en/blog/1310/', body, { canonical: '/blog/1310/' });
+  const missing = (p) => p !== '/en/tongdad/260508/';
+  const r = run('/en/blog/1310/', html, missing);
+  assert.equal(r.errors.length, 1);
+  assert.match(r.errors[0], /不存在的英文頁.*260508/);
+  assert.deepEqual(run('/en/blog/1310/', html).errors, []);
+});
+
+test('英文頁的 /en/… 連結：網址含中文（百分比編碼）也比得到', () => {
+  const href = encodeURI('/en/blog/tag/跑步/');
+  const html = enContentPage('/en/blog/1310/', `<a href="${href}">Running</a>`, { canonical: '/blog/1310/' });
+  assert.deepEqual(run('/en/blog/1310/', html, (p) => p === '/en/blog/tag/跑步/' || p === '/blog/1310/').errors, []);
+  assert.equal(run('/en/blog/1310/', html, (p) => p === '/blog/1310/').errors.length, 1);
+});

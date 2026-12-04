@@ -60,7 +60,8 @@ const posts = await getPosts();
 const tags = topicTags(posts).map((t) => t.tag);
 const pages: Record<string, { zh: string; en: string }> = { '/tongdad/': { zh: '桐爸日記', en: t('en', 'navTongdad') } };
 const topicParts = tParts(lang, 'aboutTopic');
-type Reading = { href: string; kind: 'post' | 'tag' | 'page'; text: string; label: string };
+// name：主題的顯示名稱（英文缺名時由 Tx 標示），只有 kind 'tag' 有
+type Reading = { href: string; kind: 'post' | 'tag' | 'page'; text: string; label: string; name?: Localized; field?: string };
 const readingLink = (href: string): Reading => {
   const post = posts.find((p) => postUrl(p) === href);
   const tag = tags.find((t) => decodeURI(tagUrl(t)) === href);
@@ -68,7 +69,14 @@ const readingLink = (href: string): Reading => {
   if (post) return { href: en ? postUrl(post, lang) : href, kind: 'post', text: `〈${post.data.title}〉`, label: `〈${post.data.title}〉` };
   if (tag) {
     const name = topicName(tag, lang);
-    return { href: en ? tagUrl(tag, lang) : href, kind: 'tag', text: name, label: `${topicParts[0]}${name}${topicParts[1]}` };
+    return {
+      href: en ? tagUrl(tag, lang) : href,
+      kind: 'tag',
+      text: name.value,
+      label: `${topicParts[0]}${name.value}${topicParts[1]}`,
+      name,
+      field: `topics.${tag}`,
+    };
   }
   if (page) return { href: localePath(lang, href), kind: 'page', text: page[lang], label: page[lang] };
   throw new Error(`角色檔案的延伸閱讀找不到 ${href}`);
@@ -188,7 +196,7 @@ const moreParts = tParts(lang, 'aboutMore');
                         {l.text}
                       </a>
                     ) : (
-                      <a href={l.href}>{l.label}</a>
+                      <a href={l.href}>{topicParts[0]}<Tx v={l.name!} field={l.field} />{topicParts[1]}</a>
                     ),
                   ])}
                 </p>

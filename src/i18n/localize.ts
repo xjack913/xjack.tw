@@ -1,4 +1,5 @@
-// 資料取英文：英文缺值或空字串一律回中文並標記 fallback。
+// 資料取英文：英文缺值、空字串或只有空白一律回中文並標記 fallback。
+// 中文值是 undefined／null 時回空字串，不會變成字串 "undefined"（2026-12-04 code review 第 6 項）。
 import type { Lang } from './lang';
 
 export type Localized = { value: string; fallback: boolean };
@@ -8,10 +9,10 @@ export function pick<T extends object, K extends keyof T>(
   key: K,
   lang: Lang,
 ): Localized {
-  const zh = String(item[key]);
+  const zh = item[key] == null ? '' : String(item[key]);
   if (lang === 'zh') return { value: zh, fallback: false };
   const en = item.en?.[key];
-  if (typeof en === 'string' && en !== '') return { value: en, fallback: false };
+  if (typeof en === 'string' && en.trim() !== '') return { value: en, fallback: false };
   return { value: zh, fallback: true };
 }
 

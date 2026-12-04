@@ -1,7 +1,7 @@
 // 全站共用的身分與連結。改這裡，頁首、頁尾、關於、結構化資料會一起更新。
-import type { Lang } from '../i18n/lang';
-import { localePath } from '../i18n/lang';
-import { t } from '../i18n/ui';
+import type { Lang } from '../i18n/lang.ts';
+import { localePath } from '../i18n/lang.ts';
+import { t } from '../i18n/ui.ts';
 
 export const person = {
   name: '叉傑克',

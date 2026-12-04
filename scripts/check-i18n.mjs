@@ -3,7 +3,7 @@
 // 除非包在 lang="zh-Hant-TW" 的元素裡（例如「in Chinese」標示的中文連結）。
 // 英文頁是逐頁加的，所以中文頁指到的英文頁還不存在時預設只警告，I18N_STRICT=1 才算錯誤。
 // 另外檢查：og:url 跟 canonical 一致；單篇內容頁的另一種語言版本存在（canonical 與語言切換鈕不會指到 404）；
-// 英文頁的站內連結不得連回有英文版的中文頁（語言切換鈕與 .xml 除外）。
+// 英文頁的站內連結不得連回有英文版的中文頁（語言切換鈕與 .xml 除外），連到的 /en/… 頁面要存在。
 // 不加新套件：站上 HTML 是自己產的、結構固定，用正規表示式拆標籤即可。
 
 import { readdir, readFile } from 'node:fs/promises';
@@ -143,6 +143,14 @@ export function checkPage({ path: pagePath, html, exists }) {
       if (localePath('en', p) === p) continue;
       if (p === switchTo && hreflang.toLowerCase() === 'zh-hant-tw') continue;
       errors.push(`英文頁連回中文介面：${href}`);
+    }
+    // 站內 /en/… 連結的目標頁要真的存在：enPathOf 只看區段規則，區段底下沒產生的頁面（例如轉址頁）也會算出英文網址，
+    // 連過去就是 404（2026-12-04 code review 第 5 項）
+    for (const { href } of info.anchors) {
+      if (!href.startsWith('/') || href.startsWith('//')) continue;
+      const raw = pathOfUrl(href);
+      if (langFromPath(raw) !== 'en' || raw.endsWith('.xml')) continue;
+      if (!exists(withSlash(raw))) errors.push(`英文頁的站內連結指到不存在的英文頁：${href}`);
     }
   } else {
     if (info.htmlLang !== 'zh-Hant-TW') errors.push(`中文頁的 <html lang> 應為 "zh-Hant-TW"，實際是 ${JSON.stringify(info.htmlLang)}`);

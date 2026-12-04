@@ -12,6 +12,21 @@ test('pick 英文缺值或空字串回中文並標 fallback', () => {
   assert.deepEqual(pick({ title: '中', en: { title: '' } }, 'title', 'en'), { value: '中', fallback: true });
 });
 
+test('pick 英文只有空白也算缺（2026-12-04 code review 第 6 項）', () => {
+  assert.deepEqual(pick({ title: '中', en: { title: '   ' } }, 'title', 'en'), { value: '中', fallback: true });
+  assert.deepEqual(pick({ title: '中', en: { title: '\n\t' } }, 'title', 'en'), { value: '中', fallback: true });
+  // 前後有空白但有內容：照原樣回英文
+  assert.deepEqual(pick({ title: '中', en: { title: ' EN ' } }, 'title', 'en'), { value: ' EN ', fallback: false });
+});
+
+test('pick 中文值是 undefined／null 時回空字串，不是 "undefined"', () => {
+  type Item = { title?: string | null; en?: { title?: string } };
+  assert.deepEqual(pick({} as Item, 'title', 'zh'), { value: '', fallback: false });
+  assert.deepEqual(pick({ title: null } as Item, 'title', 'zh'), { value: '', fallback: false });
+  assert.deepEqual(pick({} as Item, 'title', 'en'), { value: '', fallback: true });
+  assert.deepEqual(pick({ en: { title: 'EN' } } as Item, 'title', 'en'), { value: 'EN', fallback: false });
+});
+
 test('pick 中文永遠回中文', () => {
   assert.deepEqual(pick({ title: '中', en: { title: 'EN' } }, 'title', 'zh'), { value: '中', fallback: false });
 });

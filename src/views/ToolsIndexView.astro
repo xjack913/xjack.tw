@@ -26,7 +26,7 @@ const jsonLd = [
     description,
     url: abs(listUrl),
     inLanguage: en ? 'en' : 'zh-Hant-TW',
-    isPartOf: { '@id': abs('/#website') },
+    isPartOf: { '@id': abs(en ? '/en/#website' : '/#website') },
     author: { '@id': abs('/#person') },
     mainEntity: {
       '@type': 'ItemList',

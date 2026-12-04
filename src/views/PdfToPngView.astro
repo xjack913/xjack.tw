@@ -4,6 +4,7 @@
 // 下載的檔名沿用原檔名加頁碼（-01.png、-png.zip），不分語言。
 import Base from '../layouts/Base.astro';
 import ToolNotes from '../components/ToolNotes.astro';
+import Tx from '../components/Tx.astro';
 import { getTool } from '../data/tools';
 import { type Faq, toolJsonLd, toolText } from '../lib/tools';
 import { msgsJson } from '../lib/tool-msgs';
@@ -197,7 +198,7 @@ const msgs = en
     <div class="wrap">
       <header class="head">
         <p class="crumb"><a href={localePath(lang, '/tools/')}>{tr(lang, 'toolsHeading')}</a></p>
-        <h1>{text.name.value}</h1>
+        <h1><Tx v={text.name} field={`tools.${tool.slug}.name`} /></h1>
         <p class="lead">{c.lead}</p>
       </header>
 

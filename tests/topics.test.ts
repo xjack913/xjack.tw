@@ -2,7 +2,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { originsEn, originsEnShort, topicsEn, topicName, TOPIC_MIN_POSTS } from '../src/data/topics.ts';
+import {
+  originsEn, originsEnShort, topicsEn, topicName, topicMetaName, TOPIC_MIN_POSTS, TOPIC_NAME_MISSING_EN,
+} from '../src/data/topics.ts';
+import { t } from '../src/i18n/ui.ts';
+import { checkPage } from '../scripts/check-i18n.mjs';
 import { CJK } from '../src/i18n/cjk.ts';
 
 const BLOG_DIR = join(import.meta.dirname, '..', 'src', 'content', 'blog');
@@ -107,8 +111,62 @@ test('英文名不重複（兩個主題不能顯示成同一個名字）', () =>
 });
 
 test('topicName：中文頁回原標籤，英文頁回英文名', () => {
-  assert.equal(topicName('跑步', 'zh'), '跑步');
-  assert.equal(topicName('跑步', 'en'), 'Running');
+  assert.deepEqual(topicName('跑步', 'zh'), { value: '跑步', fallback: false });
+  assert.deepEqual(topicName('跑步', 'en'), { value: 'Running', fallback: false });
+  assert.equal(topicMetaName('跑步', 'zh'), '跑步');
+  assert.equal(topicMetaName('跑步', 'en'), 'Running');
+});
+
+// ---- 2026-12-04 code review 第 1 項：主題缺英文名時，英文頁不能讓建置失敗 ----
+const NO_EN_TAG = '還沒翻的主題';
+
+test('topicName：英文缺名時回原標籤並標 fallback；topicMetaName 回不含中文的代稱', () => {
+  assert.equal(topicsEn[NO_EN_TAG], undefined);
+  assert.deepEqual(topicName(NO_EN_TAG, 'en'), { value: NO_EN_TAG, fallback: true });
+  assert.equal(topicMetaName(NO_EN_TAG, 'en'), TOPIC_NAME_MISSING_EN);
+  assert.ok(!CJK.test(TOPIC_NAME_MISSING_EN));
+  // 中文頁不受影響
+  assert.deepEqual(topicName(NO_EN_TAG, 'zh'), { value: NO_EN_TAG, fallback: false });
+  assert.equal(topicMetaName(NO_EN_TAG, 'zh'), NO_EN_TAG);
+});
+
+test('主題缺英文名：照 BlogTagView／TopicLinks／AboutView 組出的英文頁，check-i18n 一般模式通過、只記缺漏', () => {
+  const ORIGIN = 'https://xjack.tw';
+  const tag = NO_EN_TAG;
+  const path = `/en/blog/tag/${tag}/`;
+  const href = encodeURI(path);
+  // 跟 BlogTagView 同一套組法：<title>、meta 用 topicMetaName；畫面上的名字是 Tx 缺英文時的輸出（包 lang＋data-missing-en＋小標示）
+  const metaName = topicMetaName(tag, 'en');
+  const title = t('en', 'blogTagTitle').replace('{0}', metaName);
+  const description = `Posts XJack wrote about ${metaName}: 4 in all, written in Chinese.`;
+  const name = topicName(tag, 'en');
+  assert.equal(name.fallback, true);
+  const tx = `<span lang="zh-Hant-TW" data-missing-en="topics.${tag}">${name.value}</span><small class="tx-note"> (in Chinese)</small>`;
+  const html =
+    `<!doctype html><html lang="en"><head><title>${title} | XJack</title>` +
+    `<meta name="description" content="${description}"><meta property="og:title" content="${title}">` +
+    `<link rel="canonical" href="${ORIGIN}${href}"><meta property="og:url" content="${ORIGIN}${href}">` +
+    `<link rel="alternate" hreflang="zh-Hant-TW" href="${ORIGIN}${encodeURI(`/blog/tag/${tag}/`)}">` +
+    `<link rel="alternate" hreflang="en" href="${ORIGIN}${href}">` +
+    `<link rel="alternate" hreflang="x-default" href="${ORIGIN}${encodeURI(`/blog/tag/${tag}/`)}">` +
+    `</head><body><h1>${tx}</h1>` +
+    // TopicLinks 的按鈕、AboutView 延伸閱讀的「Topic: 名稱」
+    `<nav aria-label="Topics"><a href="${href}" aria-current="page">${tx}</a></nav>` +
+    `<p>Further reading: <a href="${href}">${t('en', 'aboutTopic').split('{0}')[0]}${tx}</a></p>` +
+    `</body></html>`;
+  const saved = process.env.I18N_STRICT;
+  delete process.env.I18N_STRICT;
+  try {
+    const r = checkPage({ path, html, exists: () => true });
+    assert.deepEqual(r.errors, []);
+    assert.deepEqual(r.missing, [`topics.${tag}`, `topics.${tag}`, `topics.${tag}`]);
+  } finally {
+    if (saved === undefined) delete process.env.I18N_STRICT;
+    else process.env.I18N_STRICT = saved;
+  }
+  // 對照：舊做法（名字直接放進 <title> 和畫面、沒有標記）會被當成英文頁夾帶中文
+  const old = html.replaceAll(metaName, tag).replaceAll(tx, tag);
+  assert.ok(checkPage({ path, html: old, exists: () => true }).errors.some((e) => /夾帶中文/.test(e)));
 });
 
 test('每個文章出處都有英文全名與短名，且不含中日韓文字', () => {

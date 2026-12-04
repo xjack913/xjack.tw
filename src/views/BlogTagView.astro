@@ -5,8 +5,9 @@
 import Base from '../layouts/Base.astro';
 import PostList from '../components/PostList.astro';
 import TopicLinks from '../components/TopicLinks.astro';
+import Tx from '../components/Tx.astro';
 import { tagUrl, type Post } from '../lib/blog';
-import { topicName } from '../data/topics';
+import { topicMetaName, topicName } from '../data/topics';
 import { localePath, type Lang } from '../i18n/lang';
 import { t, tParts } from '../i18n/ui';
 
@@ -19,15 +20,18 @@ interface Props {
 
 const { lang, tag, posts, allTags } = Astro.props;
 const en = lang === 'en';
+// 畫面上的主題名（缺英文時由 Tx 標示）；<title>、meta、結構化資料用 metaName（缺英文時是不含中文的代稱）
 const name = topicName(tag, lang);
+const metaName = topicMetaName(tag, lang);
+const field = `topics.${tag}`;
 // 英文描述不能放中文文章標題（英文列表頁的 meta 不得有中文），只講主題和篇數
 const description = en
-  ? `Posts XJack wrote about ${name}: ${posts.length} in all, written in Chinese.`
+  ? `Posts XJack wrote about ${metaName}: ${posts.length} in all, written in Chinese.`
   : `叉傑克 XJack 寫的「${tag}」文章，共 ${posts.length} 篇，包括${posts
       .slice(0, 2)
       .map((p) => `〈${p.data.title}〉`)
       .join('')}。`;
-const title = t(lang, 'blogTagTitle').replace('{0}', name);
+const title = t(lang, 'blogTagTitle').replace('{0}', metaName);
 const introParts = tParts(lang, 'blogTagIntro');
 const url = new URL(tagUrl(tag, lang), Astro.site).href;
 const jsonLd = [
@@ -45,7 +49,7 @@ const jsonLd = [
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: t(lang, 'blogHome'), item: new URL(localePath(lang, '/'), Astro.site).href },
       { '@type': 'ListItem', position: 2, name: t(lang, 'navAdventureLog'), item: new URL(localePath(lang, '/blog/'), Astro.site).href },
-      { '@type': 'ListItem', position: 3, name },
+      { '@type': 'ListItem', position: 3, name: metaName },
     ],
   },
 ];
@@ -56,8 +60,8 @@ const jsonLd = [
     <div class="wrap">
       <header class="page-head read">
         <p class="crumb"><a href={localePath(lang, '/blog/')}>{t(lang, 'navAdventureLog')}</a></p>
-        <h1>{name}</h1>
-        <p class="muted">{introParts[0]}{name}{introParts[1]}<span class="num">{posts.length}</span>{introParts[2]}</p>
+        <h1><Tx v={name} field={field} /></h1>
+        <p class="muted">{introParts[0]}<Tx v={name} field={field} />{introParts[1]}<span class="num">{posts.length}</span>{introParts[2]}</p>
       </header>
       <PostList posts={posts} lang={lang} />
       <footer class="others">

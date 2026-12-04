@@ -28,6 +28,12 @@ test('enPathOf', () => {
   assert.equal(enPathOf('/tongdad/rss.xml'), null);
   assert.equal(enPathOf('/rss.xml'), null);
   assert.equal(enPathOf('/w/bd/1/'), null);
+  // slug 帶點的文章照樣有英文版；轉址頁（astro.config.mjs 的 redirects）沒有（2026-12-04 code review 第 3、5 項）
+  assert.equal(enPathOf('/blog/v2.0-release/'), '/en/blog/v2.0-release/');
+  assert.equal(enPathOf('/tongdad/rss.xml/'), null);
+  assert.equal(enPathOf('/tongdad/260508'), null);
+  assert.equal(enPathOf('/tongdad/260508/'), null);
+  assert.equal(enPathOf('/tongdad/260507/'), '/en/tongdad/260507/');
 });
 
 test('alternates', () => {
@@ -49,6 +55,7 @@ test('switchTarget', () => {
   assert.equal(switchTarget('/blog/'), '/en/blog/');
   assert.equal(switchTarget('/tongdad/rss.xml'), '/en/');
   assert.equal(switchTarget('/404'), '/en/');
+  assert.equal(switchTarget('/tongdad/260508/'), '/en/');
 });
 
 test('localePath', () => {
@@ -81,6 +88,12 @@ test('isContentPage', () => {
   assert.equal(isContentPage('/tongdad/read/'), false);
   assert.equal(isContentPage('/tongdad/rss.xml'), false);
   assert.equal(isContentPage('/about/'), false);
+  // 2026-12-04 code review 第 3 項：只排除 /tongdad/rss.xml，slug 帶點的文章、漫畫仍是內容頁
+  assert.equal(isContentPage('/blog/v2.0-release/'), true);
+  assert.equal(isContentPage('/en/blog/v2.0-release/'), true);
+  assert.equal(isContentPage('/tongdad/ep.1/'), true);
+  assert.equal(isContentPage('/tongdad/rss.xml/'), false);
+  assert.equal(isContentPage('/tongdad/260508/'), false);
 });
 
 test('canonicalPath', () => {
