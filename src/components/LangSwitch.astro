@@ -16,7 +16,7 @@ const target = switchTarget(Astro.url.pathname);
     lang === 'zh' ? (
       <span lang="zh-Hant-TW" aria-current="true" class="on">中文</span>
     ) : (
-      <a href={target} lang="zh-Hant-TW" hreflang="zh-Hant-TW">中文</a>
+      <a href={target} lang="zh-Hant-TW" hreflang="zh-Hant-TW" aria-label="中文">中文</a>
     )
   }
   <span class="sep" aria-hidden="true">/</span>
@@ -24,7 +24,7 @@ const target = switchTarget(Astro.url.pathname);
     lang === 'en' ? (
       <span lang="en" aria-current="true" class="on">EN</span>
     ) : (
-      <a href={target} lang="en" hreflang="en">EN</a>
+      <a href={target} lang="en" hreflang="en" aria-label="English">EN</a>
     )
   }
 </div>

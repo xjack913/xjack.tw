@@ -64,7 +64,7 @@ const personLd = {
   '@type': 'Person',
   '@id': personId,
   name: siteTitle,
-  alternateName: [...(fullIdentity ? [person.realName, person.realNameEn] : []), person.nameEn, 'XJack Hsu'],
+  alternateName: [...(isEn ? [person.name] : []), ...(fullIdentity ? [person.realName, person.realNameEn] : []), person.nameEn, 'XJack Hsu'],
   description: isEn ? person.en.intro : person.intro,
   url: Astro.site?.href,
   image: new URL('/images/xjack-portrait.jpg', Astro.site).href,

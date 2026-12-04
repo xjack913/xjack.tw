@@ -42,7 +42,7 @@ export const ui = {
     footerSign: '. Game saved. See you next time.',
     footerFacebook: 'Facebook page',
     footerRq: 'RQ RunningQuotient',
-    footerRss: 'RSS feed',
+    footerRss: 'RSS feed (in Chinese)',
     rssPosts: "XJack's posts (in Chinese)",
     rssTongdad: "Tong Dad's Diary comics (in Chinese)",
   },

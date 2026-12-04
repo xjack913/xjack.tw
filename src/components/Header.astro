@@ -161,11 +161,19 @@ const items = navFor(lang);
     /* 英文選單字較長，一行排不下就靠左換行，不要把剩下的選項撐開 */
     .site-header[data-lang='en'] ul {
       justify-content: flex-start;
-      gap: 0.1rem 0.35rem;
+      gap: 0.1rem 0.15rem;
     }
 
     .site-header[data-lang='en'] nav a {
-      padding-inline: 0.3rem;
+      padding-inline: 0.1rem;
+      font-size: 0.85rem;
+    }
+
+    /* 手機把「中文」小標籤縮小，讓英文選單盡量擠進兩行 */
+    .zh-tag {
+      margin-left: 0.15rem;
+      padding: 0 0.15rem;
+      font-size: 0.6rem;
     }
 
     /* 六個選項在 360px 寬的手機也排得下一行（2026-11-28 加了「小工具」後字縮一點） */
