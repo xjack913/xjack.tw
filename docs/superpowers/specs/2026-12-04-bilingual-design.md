@@ -133,11 +133,11 @@ PDF 轉 PNG、搶票大時鐘的畫面文字（含 JS 裡的狀態訊息、錯�
   - 叉傑克 XJack → XJack
   - 桐爸 → Tongdad（稱號）
   - 桐桐 → Tongtong；桐媽 → my wife（或 Tongma）
-  - RQ 跑力 → RQ (RunningQuotient)
-  - 跑力 → **RQ Score**（RQ repo `docs/RQ_training_fields.md` 第 343 行的官方說法：「跑力（Runlevel / RQ Score）」）
+  - RQ 跑力（公司）→ RQ RunningQuotient
+  - 跑力（XJack 2026-12-04 定）：講**公司**寫 **RQ RunningQuotient**；講**跑力這個數字**寫 **Runlevel**（例：角色卡跑步屬性「Runlevel 40」）
   - 徐國峰 → Coach Kuo-Feng Hsu；羅譽寅 → Coach Lo U Ian（沿用 `about.ts` 現有英文簡介的拼法）
   - 全名寫法 XJack Hsu（同現有英文簡介）
-- **現有英文簡介是譯名的依據**：`about.ts` 的 `english` 已經上線，譯名表跟它衝突時以它為準。唯一例外是桐爸日記：簡介寫「Tong Dad's Diary」，導覽列與內文統一用 **Tong Dad's Diary**，§5.3 表格的「Tongdad Comics」改成這個；稱號「桐爸」寫 Tong Dad。（實作者的判斷，XJack 審稿時可改）
+- **現有英文簡介是譯名的依據**：`about.ts` 的 `english` 已經上線，譯名表跟它衝突時以它為準。例外是公司名：XJack 定的「RQ RunningQuotient」優先，簡介裡的「RQ (RunningQuotient)」搬到英文版時跟著改。唯一例外是桐爸日記：簡介寫「Tong Dad's Diary」，導覽列與內文統一用 **Tong Dad's Diary**，§5.3 表格的「Tongdad Comics」改成這個；稱號「桐爸」寫 Tong Dad。（實作者的判斷，XJack 審稿時可改）
   - 冒險日誌 → Adventure Log；成就 → Achievements；裝備 → Gear；角色檔案 → Character
   - 傳說／史詩／稀有 → Legendary／Epic／Rare
 
