@@ -251,7 +251,7 @@ export const milestones: Milestone[] = [
     lap: true,
     en: {
       title: 'The Runlevel calculator goes live',
-      short: 'Runlevel calculator',
+      short: 'Runlevel calc',
       text: 'A Runlevel calculator I built with Kuo-Feng Hsu and a teammate: enter a race result and it gives you your Runlevel, paces for five training intensities, and heart rate zones. This is where RQ began.',
       linkLabel: "Kuo-Feng's article (in Chinese)",
     },
