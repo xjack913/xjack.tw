@@ -67,8 +67,8 @@ export const person = {
       "I co-founded RQ RunningQuotient to bring science-based training to everyday runners. It began as a little Runlevel calculator I wrote for Coach Kuo-Feng Hsu and somehow became a company. Now I lead the team by day, build games with my daughter Tongtong by night, and log back into Azeroth after midnight to raid, like I have for 20 years.",
     // 順序跟 stats 一樣，數值共用中文那邊的 value；跑步那格是真的 Runlevel，不是自評
     stats: [
-      { name: 'Coding', note: 'Since my GAMELab days at NDHU' },
-      { name: 'Gaming', note: 'Already raid-leading in Azeroth 20 years ago' },
+      { name: 'Coding', note: 'Since my university GAMELab days' },
+      { name: 'Gaming', note: 'Was leading raids in Azeroth 20 years ago' },
       { name: 'Running', note: 'Runlevel from a 1:53 half. Still training.' },
       { name: 'Dad', note: 'Final score is up to Tongtong' },
       { name: 'Money', note: 'Buys the whole market, then never touches it' },

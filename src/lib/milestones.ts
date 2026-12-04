@@ -21,7 +21,7 @@ const categoriesEn: Record<MilestoneCategory, string> = {
   family: 'Family',
   investing: 'Investing',
   creative: 'Creative',
-  fanpage: 'Fan Page',
+  fanpage: 'Facebook Page',
   media: 'Media & Talks',
   life: 'Life',
 };

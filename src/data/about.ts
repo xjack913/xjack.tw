@@ -77,7 +77,7 @@ export const story: Chapter[] = [
       heading: 'Class Change: Leaving the PhD to Start a Company',
       paragraphs: [
         "At the end of 2013, Kuo-Feng and I built the Runlevel calculator. In 2014 I took leave from my PhD program to start a company. Back then I was a nerdy engineer who couldn't run a single lap of the track. 400 meters and I was gasping and questioning my life choices.",
-        'On March 15, 2016, I co-founded RQ RunningQuotient with Coach Kuo-Feng Hsu and Coach Lo U Ian. I just wanted to write Kuo-Feng a program to calculate Runlevel, and that one feature turned into a company. Then came the Garmin Marathon PB Class, the exclusive STRYD distributorship, and our training camps moving online. We fought our way all the way to our 10th anniversary, and well over 100,000 runners have used RQ.',
+        'On March 15, 2016, I co-founded RQ RunningQuotient with Coach Kuo-Feng Hsu and Coach Lo U Ian. I just wanted to write Kuo-Feng a program to calculate Runlevel, and that one feature turned into a company. Then came the Garmin Marathon PB Class, the exclusive STRYD distributorship, and our training camps moving online. We fought our way to our 10th anniversary, and well over 100,000 runners have used RQ.',
         'Once I figured out science-based training, my half marathon went from 3 hours 15 minutes in my first race to 1 hour 53 minutes. My first full marathon was the 2017 Taipei Standard Chartered Marathon: 5 hours 9 minutes, run in the middle of a cold snap.',
       ],
     },
@@ -107,7 +107,7 @@ export const story: Chapter[] = [
     en: {
       heading: 'Now: Still Out Adventuring',
       paragraphs: [
-        "At the end of 2025 I renamed my Facebook page to XJack, so it's not just running data anymore: I also write about startups, family and investing. In 2026 I started a public ten-year investing showdown with my family. I'm the index investor who buys the whole market and never touches it.",
+        "At the end of 2025 I renamed my Facebook page to XJack and stopped writing only about running data. Now it's startups, family and investing too. In 2026 I started a public ten-year investing showdown with my family. I'm the index investor who buys the whole market and never touches it.",
         "In 2025 I got back into Prof. Tai's PhD program, and in June 2026 I decided to take leave again and spend my time on what I truly love: partying up with AI to clear RQ's to-do list, one quest at a time. On free evenings, I head back to Azeroth to run Mythic+ keys.",
       ],
     },

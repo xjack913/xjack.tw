@@ -94,7 +94,7 @@ const numbers = [
 
 const steps = en
   ? [
-      'Open this page and wait for "Synced to standard time" at the top (usually within 10 seconds).',
+      'Open this page and wait for "Synced to Taiwan time" at the top (usually within 10 seconds).',
       'Enter the on-sale time under "On-sale countdown" (e.g. 12:00:00) and the countdown starts below. Leave it empty to just use the clock.',
       'On a computer, press "Full screen"; on a phone, turn it sideways. Put the clock next to the ticket page and click when it hits zero.',
     ]
@@ -136,7 +136,7 @@ const msgs = en
   ? {
       syncFail: "Can't reach the time server, so this is your device's own time",
       syncing: 'Syncing… current error ±{0} s',
-      syncOk: 'Synced to standard time ±{0} s',
+      syncOk: 'Synced to Taiwan time ±{0} s',
       deviceOk: "Your device's clock is accurate",
       deviceSlow: 'Your device is {0} s slow',
       deviceFast: 'Your device is {0} s fast',
@@ -144,7 +144,7 @@ const msgs = en
       week: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
       months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
       cdBefore: 'Time until {0}',
-      cdAfter: "It's {0}, sales are open! Time since",
+      cdAfter: 'Sales opened at {0}. Time since:',
       copy: 'Copy countdown link',
       copied: 'Copied',
       full: 'Full screen',

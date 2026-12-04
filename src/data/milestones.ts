@@ -210,7 +210,7 @@ export const milestones: Milestone[] = [
     en: {
       title: 'Started dating my future wife',
       short: 'Started dating',
-      text: 'The girl I met at NDHU (now my wife) agreed to be my girlfriend. That same night, the Diablo III Collector\'s Edition I\'d pre-ordered ages ago happened to arrive. (The year is worked out from our "14 years together" anniversary.)',
+      text: 'The girl I met at NDHU (now my wife) agreed to be my girlfriend. That same night, the Diablo III Collector\'s Edition I\'d pre-ordered ages ago happened to arrive. (I worked out the year by counting back from our 14th anniversary together.)',
       linkLabel: 'Post (in Chinese)',
     },
   },
@@ -251,7 +251,7 @@ export const milestones: Milestone[] = [
     lap: true,
     en: {
       title: 'The Runlevel calculator goes live',
-      short: 'Runlevel calc',
+      short: 'Runlevel calculator',
       text: 'A Runlevel calculator I built with Kuo-Feng Hsu and a teammate: enter a race result and it gives you your Runlevel, paces for five training intensities, and heart rate zones. This is where RQ began.',
       linkLabel: "Kuo-Feng's article (in Chinese)",
     },
@@ -352,7 +352,7 @@ export const milestones: Milestone[] = [
     linkLabel: '讀文章',
     en: {
       title: 'Joined the Rainbow morning running crew',
-      text: "Saw a meetup post on PTT (Taiwan's giant online forum) and started heading out before sunrise with a bunch of people for morning runs. Ten years later, we still got the crew back together.",
+      text: "Saw a meetup post on PTT (Taiwan's giant online forum) and started heading out before sunrise with a bunch of people for morning runs. Ten years later, we got the crew back together.",
       linkLabel: 'Read (in Chinese)',
     },
   },
@@ -395,7 +395,7 @@ export const milestones: Milestone[] = [
     en: {
       title: 'Co-founded RQ RunningQuotient',
       short: 'RQ founded',
-      text: 'Co-founded RQ (RunningQuotient) with Coach Kuo-Feng Hsu and Coach Lo U Ian. It started with me just wanting to write Kuo-Feng a program to calculate Runlevel, and somehow that one feature turned into a company.',
+      text: 'Co-founded RQ with Coach Kuo-Feng Hsu and Coach Lo U Ian. It started with me just wanting to write Kuo-Feng a program to calculate Runlevel, and somehow that one feature turned into a company.',
       linkLabel: '10th anniversary post (in Chinese)',
     },
   },
@@ -435,7 +435,7 @@ export const milestones: Milestone[] = [
     linkLabel: '看報導',
     en: {
       title: 'Interviewed as a certified heart rate coach',
-      text: 'Interviewed by running.biji.co together with three fellow certified heart rate coaches about why breaking your PB starts with heart rate training.',
+      text: 'Interviewed by Running Biji (running.biji.co) together with three fellow certified heart rate coaches about why breaking your PB starts with heart rate training.',
       linkLabel: 'News story (in Chinese)',
     },
   },
@@ -571,7 +571,7 @@ export const milestones: Milestone[] = [
     linkLabel: '看貼文',
     en: {
       title: 'Started learning on Dedao',
-      text: "I barely read books, so I started listening to knowledge instead (Dedao is an audio learning app), slotting it into my runs, chores and drives. By the end of 2025 I'd logged 2,615 days.",
+      text: "I barely read books, so I started listening instead (Dedao is an audio learning app), slotting it into my runs, chores and drives. By the end of 2025 I'd logged 2,615 days.",
       linkLabel: 'Post (in Chinese)',
     },
   },
@@ -583,7 +583,7 @@ export const milestones: Milestone[] = [
     link: 'https://xjackrun.blogspot.com/2018/12/blog-post.html',
     linkLabel: '讀文章',
     en: {
-      title: 'Taipei Marathon half in 1:53:08, 8 seconds off my PB',
+      title: 'Taipei Marathon half in 1:53:08, 8 seconds short of a new PB',
       text: '"Embracing the eight-second regret."',
       linkLabel: 'Read (in Chinese)',
     },
@@ -759,7 +759,7 @@ export const milestones: Milestone[] = [
     en: {
       title: 'Online courses during the pandemic',
       short: 'Online courses',
-      text: "When Taiwan raised its COVID alert level, I invited our core coaches to launch a series of online courses: Kuo-Feng Hsu's key strength for runners, live run-in-place sessions and KFCS coach training, plus bodyweight training and Taipei Marathon race prep from two more of our coaches.",
+      text: "When Taiwan raised its COVID alert level, I invited our core coaches to launch a series of online courses: Kuo-Feng Hsu's strength training for runners, live run-in-place sessions and KFCS coach training, plus bodyweight training and Taipei Marathon race prep from two more of our coaches.",
       linkLabel: 'Look-back post (in Chinese)',
     },
   },
@@ -796,7 +796,7 @@ export const milestones: Milestone[] = [
     linkLabel: '聽節目',
     en: {
       title: 'Guest on a Taiwanese podcast',
-      text: 'Episode 31, "Even if you don\'t want to get faster or stronger, you won\'t have a choice!" We talked about how RQ uses data so getting better is no longer a wall you can\'t climb.',
+      text: 'Episode 31, "You may not want to get faster or stronger, but you won\'t get a say." We talked about how RQ uses data so getting better is no longer a wall you can\'t climb.',
       linkLabel: 'Listen (in Chinese)',
     },
   },
@@ -995,8 +995,8 @@ export const milestones: Milestone[] = [
     lap: true,
     en: {
       title: 'Switched my pension contributions to index funds',
-      short: 'Pension to index',
-      text: 'Stopped my voluntary 6% pension contribution and switched to a monthly regular investment of 70% 0050 + 30% VT.',
+      short: 'Pension → index',
+      text: 'Stopped my voluntary 6% pension contribution and put it into a monthly auto-invest plan instead: 70% 0050 + 30% VT.',
       linkLabel: 'Post (in Chinese)',
     },
   },
@@ -1140,7 +1140,7 @@ export const milestones: Milestone[] = [
     linkLabel: '聽節目',
     en: {
       title: 'Guest on a Taiwanese running podcast',
-      text: 'Episode 261, "Can running 200 meters predict your full marathon time?" We talked about how I met Kuo-Feng Hsu, how my first company broke up after six months, and how I moved on to RQ.',
+      text: 'Episode 261, "Can running 200 meters predict your full marathon time?" We talked about how I met Kuo-Feng Hsu, how my first company shut down after six months, and how I moved on to RQ.',
       linkLabel: 'Listen (in Chinese)',
     },
   },
@@ -1272,7 +1272,7 @@ export const milestones: Milestone[] = [
     linkLabel: '看貼文',
     en: {
       title: 'Back on the Taipei Marathon half course',
-      text: 'My first run over 10 kilometers in two years, on less than 7 kilometers a week of training. I followed RQ\'s suggested pace and finished in 2:24:43. "A confirmation that I\'m still running."',
+      text: 'My first run over 10 kilometers in two years, on less than 7 kilometers a week of training. I followed RQ\'s suggested pace and finished in 2:24:43. "Proof that I\'m still a runner."',
       linkLabel: 'Post (in Chinese)',
     },
   },
@@ -1627,7 +1627,7 @@ export const milestones: Milestone[] = [
     linkLabel: '看貼文',
     en: {
       title: '300,000 views on one Instagram post',
-      text: "My Instagram, with only about a hundred followers, hit 300,000 views thanks to a battle top made by Tongtong's eldest uncle, and passed 10,000 likes for the first time.",
+      text: "My Instagram, with only about a hundred followers, hit 300,000 views thanks to a spinning battle top Tongtong's eldest uncle made, and passed 10,000 likes for the first time.",
       linkLabel: 'Post (in Chinese)',
     },
   },

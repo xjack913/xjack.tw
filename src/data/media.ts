@@ -109,7 +109,7 @@ export const media: MediaItem[] = [
     title: '#31〈RQ 執行長許紘瑋：不想變快；不想變強，也由不得你！〉',
     outlet: '大黑看天下',
     url: 'https://open.firstory.me/story/ckx4ae34l518i09050wa68p83',
-    en: { note: "A Taiwanese podcast, episode 31, with me as RQ's CEO: even if you don't want to get faster or stronger, you won't have a choice!" },
+    en: { note: "A Taiwanese podcast, episode 31, with me as RQ's CEO: you may not want to get faster or stronger, but you won't get a say." },
   },
   {
     date: '2019-04-10',
@@ -133,7 +133,7 @@ export const media: MediaItem[] = [
     title: '土法煉鋼堆跑量？破 PB 關鍵從心率訓練開始！',
     outlet: '運動筆記',
     url: 'https://running.biji.co/index.php?q=news&act=info&id=95183',
-    en: { note: "running.biji.co, a Taiwanese running community site: stop just piling on mileage, because breaking your PB starts with heart rate training." },
+    en: { note: "Running Biji (running.biji.co), a Taiwanese running community site: stop just piling on mileage, because breaking your PB starts with heart rate training." },
   },
   {
     date: '2016-10-18',

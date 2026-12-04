@@ -176,7 +176,7 @@ export const projects: Project[] = [
     en: {
       name: 'Ten Years of Blogging',
       summary:
-        'Training logs, race reports, marathon data and startup life, written on my Blogger blog "XJack: The Road to Evolving into a Science-Based Runner," on Medium, on the old xjack.tw and on running.biji.co. All 52 posts now live in the Adventure Log.',
+        'Training logs, race reports, marathon data and startup life, written on my Blogger blog "XJack: The Road to Evolving into a Science-Based Runner," on Medium, on the old xjack.tw and on Running Biji (running.biji.co). All 52 of those old posts now live in the Adventure Log.',
       flavor: 'The complete walkthrough: from chubby nerd to full-marathon finisher.',
       urlLabel: 'Read the Adventure Log (in Chinese)',
       imageAlt:
