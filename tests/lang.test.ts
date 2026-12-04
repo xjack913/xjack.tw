@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   langFromPath, zhPathOf, enPathOf, alternates, switchTarget, localePath, htmlLang, ogLocale,
+  isContentPage, canonicalPath, EN_SECTIONS,
 } from '../src/i18n/lang.ts';
 
 test('langFromPath', () => {
@@ -21,23 +22,39 @@ test('zhPathOf', () => {
 test('enPathOf', () => {
   assert.equal(enPathOf('/tools/clock/'), '/en/tools/clock/');
   assert.equal(enPathOf('/'), '/en/');
-  assert.equal(enPathOf('/blog/1310/'), null);
+  assert.equal(enPathOf('/blog/1310/'), '/en/blog/1310/');
+  assert.equal(enPathOf('/blog/'), '/en/blog/');
+  assert.equal(enPathOf('/tongdad/read/'), '/en/tongdad/read/');
+  assert.equal(enPathOf('/tongdad/rss.xml'), null);
+  assert.equal(enPathOf('/rss.xml'), null);
+  assert.equal(enPathOf('/w/bd/1/'), null);
 });
 
 test('alternates', () => {
   assert.deepEqual(alternates('/en/timeline/'), { zh: '/timeline/', en: '/en/timeline/' });
-  assert.equal(alternates('/tongdad/read/'), null);
+  assert.deepEqual(alternates('/tongdad/read/'), { zh: '/tongdad/read/', en: '/en/tongdad/read/' });
+  assert.deepEqual(alternates('/blog/'), { zh: '/blog/', en: '/en/blog/' });
+  assert.deepEqual(alternates('/en/blog/tag/跑步/'), { zh: '/blog/tag/跑步/', en: '/en/blog/tag/跑步/' });
+  assert.equal(alternates('/en/blog/1310/'), null);
+  assert.equal(alternates('/blog/1310/'), null);
+  assert.equal(alternates('/tongdad/261026/'), null);
+  assert.equal(alternates('/404'), null);
 });
 
 test('switchTarget', () => {
   assert.equal(switchTarget('/about/'), '/en/about/');
   assert.equal(switchTarget('/en/about'), '/about/');
-  assert.equal(switchTarget('/blog/fb-1/'), '/en/');
+  assert.equal(switchTarget('/blog/1310/'), '/en/blog/1310/');
+  assert.equal(switchTarget('/en/tongdad/261026/'), '/tongdad/261026/');
+  assert.equal(switchTarget('/blog/'), '/en/blog/');
+  assert.equal(switchTarget('/tongdad/rss.xml'), '/en/');
   assert.equal(switchTarget('/404'), '/en/');
 });
 
 test('localePath', () => {
-  assert.equal(localePath('en', '/blog/'), '/blog/');
+  assert.equal(localePath('en', '/blog/'), '/en/blog/');
+  assert.equal(localePath('en', '/tongdad/261026/'), '/en/tongdad/261026/');
+  assert.equal(localePath('en', '/tongdad/rss.xml'), '/tongdad/rss.xml');
   assert.equal(localePath('en', '/projects/'), '/en/projects/');
   assert.equal(localePath('zh', '/projects/'), '/projects/');
 });
@@ -47,4 +64,29 @@ test('htmlLang / ogLocale', () => {
   assert.equal(htmlLang('en'), 'en');
   assert.equal(ogLocale('zh'), 'zh_TW');
   assert.equal(ogLocale('en'), 'en_US');
+});
+
+test('EN_SECTIONS', () => {
+  assert.deepEqual([...EN_SECTIONS], ['/blog/', '/tongdad/']);
+});
+
+test('isContentPage', () => {
+  assert.equal(isContentPage('/blog/1310/'), true);
+  assert.equal(isContentPage('/blog/1310'), true);
+  assert.equal(isContentPage('/en/blog/1310/'), true);
+  assert.equal(isContentPage('/tongdad/261026/'), true);
+  assert.equal(isContentPage('/blog/'), false);
+  assert.equal(isContentPage('/blog/tag/跑步/'), false);
+  assert.equal(isContentPage('/tongdad/'), false);
+  assert.equal(isContentPage('/tongdad/read/'), false);
+  assert.equal(isContentPage('/tongdad/rss.xml'), false);
+  assert.equal(isContentPage('/about/'), false);
+});
+
+test('canonicalPath', () => {
+  assert.equal(canonicalPath('/en/blog/1310/'), '/blog/1310/');
+  assert.equal(canonicalPath('/en/tongdad/261026'), '/tongdad/261026/');
+  assert.equal(canonicalPath('/en/blog/'), '/en/blog/');
+  assert.equal(canonicalPath('/en/about/'), '/en/about/');
+  assert.equal(canonicalPath('/blog/1310/'), '/blog/1310/');
 });

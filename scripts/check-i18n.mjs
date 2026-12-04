@@ -1,5 +1,5 @@
 // 建置後檢查（雙語）：hreflang 成對、英文頁不夾帶中文、列出還缺英文的資料。
-// 中文頁在 EN_PAGES 裡就要有三個 hreflang，不在就不能有；英文頁的可見文字不得有中日韓字，
+// 有兩種語言的中文頁（EN_PAGES、區段列表頁）要有三個 hreflang，其他（含單篇內容頁）不能有；英文單篇內容頁 canonical 指中文頁且不放 hreflang；英文頁的可見文字不得有中日韓字，
 // 除非包在 lang="zh-Hant-TW" 的元素裡（例如「in Chinese」標示的中文連結）。
 // 英文頁是逐頁加的，所以中文頁指到的英文頁還不存在時預設只警告，I18N_STRICT=1 才算錯誤。
 // 不加新套件：站上 HTML 是自己產的、結構固定，用正規表示式拆標籤即可。
@@ -7,7 +7,7 @@
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { EN_PAGES, langFromPath, zhPathOf, enPathOf } from '../src/i18n/lang.ts';
+import { langFromPath, zhPathOf, enPathOf, alternates, isContentPage } from '../src/i18n/lang.ts';
 import { CJK } from '../src/i18n/cjk.ts';
 
 const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);
@@ -21,12 +21,14 @@ function parseAttrs(src) {
 }
 
 const pathOfUrl = (href) => {
-  try { return new URL(href, 'https://xjack.tw').pathname; } catch { return href; }
+  // 解碼百分比編碼：主題頁網址含中文（/blog/tag/跑步/），dist 目錄名是原字、hreflang／canonical 是編碼過的
+  try { return decodeURI(new URL(href, 'https://xjack.tw').pathname); } catch { return href; }
 };
 const withSlash = (p) => (p === '/404' || p.endsWith('/') ? p : p + '/');
 
-// 走訪標籤，回傳 html lang、alternate／canonical 連結、非中文範圍內的中日韓字串、data-missing-en 清單
-function scan(html) {
+// 走訪標籤，回傳 html lang、alternate／canonical 連結、非中文範圍內的中日韓字串、data-missing-en 清單。
+// relaxMeta：英文單篇內容頁的 <title> 與 meta content 用中文原文標題、摘要（canonical 指中文頁），這兩處不檢查中文。
+function scan(html, relaxMeta = false) {
   const lower = html.toLowerCase();
   const out = { htmlLang: null, links: [], canonical: undefined, cjkHits: [], missing: [] };
   const stack = []; // { tag, zh }
@@ -64,7 +66,7 @@ function scan(html) {
 
     // 屬性：alt、aria-label、title、meta content（元素自己帶 lang="zh-Hant-TW" 也算在中文範圍內）
     for (const name of ['alt', 'aria-label', 'title']) if (attrs[name]) hit(`${name} 屬性`, attrs[name], zh);
-    if (tag === 'meta' && attrs.content) hit('meta content', attrs.content, zh);
+    if (tag === 'meta' && attrs.content) hit('meta content', attrs.content, zh || relaxMeta);
 
     if (tag === 'script' || tag === 'style') {
       // 取到對應的結尾標籤為止，內容不當一般文字；只檢查 data-i18n 的 JSON
@@ -74,7 +76,7 @@ function scan(html) {
       if (tag === 'script' && 'data-i18n' in attrs) hit('data-i18n JSON', body, zh);
       continue;
     }
-    if (!VOID.has(tag) && !attrSrc.trimEnd().endsWith('/')) stack.push({ tag, zh });
+    if (!VOID.has(tag) && !attrSrc.trimEnd().endsWith('/')) stack.push({ tag, zh: zh || (relaxMeta && tag === 'title') });
   }
   return out;
 }
@@ -84,8 +86,10 @@ export function checkPage({ path: pagePath, html, exists }) {
   const warnings = [];
   const strict = process.env.I18N_STRICT === '1';
   const isEn = langFromPath(pagePath) === 'en';
-  const info = scan(html);
   const zhSelf = zhPathOf(pagePath);
+  // 英文單篇內容頁（文章、單話漫畫）：canonical 指回中文頁、不放 hreflang
+  const enContent = isEn && isContentPage(zhSelf);
+  const info = scan(html, enContent);
   const enSelf = enPathOf(zhSelf);
   const byLang = new Map(info.links.map((l) => [l.hreflang, pathOfUrl(l.href)]));
   const seen = new Set();
@@ -97,10 +101,16 @@ export function checkPage({ path: pagePath, html, exists }) {
   if (isEn) {
     if (info.htmlLang !== 'en') errors.push(`英文頁的 <html lang> 應為 "en"，實際是 ${JSON.stringify(info.htmlLang)}`);
     if (info.canonical === undefined) errors.push('英文頁缺 canonical');
-    else if (withSlash(pathOfUrl(info.canonical)) !== withSlash(pagePath)) {
+    else if (enContent) {
+      if (withSlash(pathOfUrl(info.canonical)) !== zhSelf) {
+        errors.push(`英文單篇頁的 canonical 應指向對應中文頁（${zhSelf}），實際是 ${info.canonical}`);
+      }
+    } else if (withSlash(pathOfUrl(info.canonical)) !== withSlash(pagePath)) {
       errors.push(`英文頁的 canonical 應指向自己（${pagePath}），實際是 ${info.canonical}`);
     }
-    for (const key of ['zh-Hant-TW', 'en', 'x-default']) {
+    if (enContent) {
+      if (info.links.length) errors.push(`英文單篇頁不該有 hreflang（找到 ${info.links.map((l) => l.hreflang).join('、')}）`);
+    } else for (const key of ['zh-Hant-TW', 'en', 'x-default']) {
       const target = byLang.get(key);
       if (target === undefined) { errors.push(`英文頁缺 hreflang="${key}"`); continue; }
       const want = key === 'en' ? pagePath : zhSelf;
@@ -110,7 +120,7 @@ export function checkPage({ path: pagePath, html, exists }) {
     for (const { where, text } of info.cjkHits) errors.push(`英文頁夾帶中文（${where}）：「${text}」`);
   } else {
     if (info.htmlLang !== 'zh-Hant-TW') errors.push(`中文頁的 <html lang> 應為 "zh-Hant-TW"，實際是 ${JSON.stringify(info.htmlLang)}`);
-    const shouldHave = EN_PAGES.includes(zhSelf) && pagePath !== '/404';
+    const shouldHave = alternates(zhSelf) !== null && pagePath !== '/404';
     if (!shouldHave) {
       if (info.links.length) errors.push(`沒有英文版的中文頁不該有 hreflang（找到 ${info.links.map((l) => l.hreflang).join('、')}）`);
     } else {

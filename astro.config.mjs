@@ -75,7 +75,14 @@ export default defineConfig({
     markdownFirstImage,
     sitemap({
       i18n: { defaultLocale: 'zh', locales: { zh: 'zh-Hant-TW', en: 'en' } },
-      filter: (page) => !/^\/(w|web)\//.test(new URL(page).pathname),
+      // 英文單篇內容頁（/en/blog/<slug>/、/en/tongdad/<slug>/）canonical 指回中文頁，不進網站地圖；
+      // 英文的日誌首頁、主題頁、漫畫首頁、連續閱讀照常收錄（規則同 src/i18n/lang.ts 的 isContentPage）
+      filter: (page) => {
+        const pathname = decodeURI(new URL(page).pathname);
+        if (/^\/(w|web)\//.test(pathname)) return false;
+        const m = pathname.match(/^\/en\/(?:blog|tongdad)\/([^/]+)\/?$/);
+        return !(m && !['tag', 'read'].includes(m[1]));
+      },
       serialize(item) {
         // 英文頁沿用對應中文頁的日期（/en/tools/clock/ 用 /tools/clock/）
         const pathname = decodeURI(new URL(item.url).pathname).replace(/^\/en(?=\/|$)/, '') || '/';

@@ -13,6 +13,12 @@ export const EN_PAGES: readonly string[] = [
   '/tools/pdf-to-png/',
 ];
 
+// 整個區段底下的頁面都有英文版（第二期：冒險日誌、桐爸日記），但 /tongdad/rss.xml 不做英文版
+export const EN_SECTIONS: readonly string[] = ['/blog/', '/tongdad/'];
+
+// 區段底下「不是單篇內容」的固定第二層（主題頁在 tag/ 底下、漫畫連續閱讀 read）
+const NON_CONTENT_SEGMENTS = new Set(['tag', 'read']);
+
 export function langFromPath(pathname: string): Lang {
   return pathname === '/en' || pathname.startsWith('/en/') ? 'en' : 'zh';
 }
@@ -26,23 +32,45 @@ export function zhPathOf(pathname: string): string {
   return p.endsWith('/') ? p : p + '/';
 }
 
+// 單篇內容頁（文章、單話漫畫）：區段底下再多一層 slug。
+// /blog/、/blog/tag/<x>/、/tongdad/、/tongdad/read/ 都不是。英文版 canonical 指回中文頁、不放 hreflang、不進 sitemap。
+export function isContentPage(zhPath: string): boolean {
+  const zh = zhPathOf(zhPath);
+  for (const section of EN_SECTIONS) {
+    if (!zh.startsWith(section)) continue;
+    const rest = zh.slice(section.length).split('/').filter(Boolean);
+    return rest.length === 1 && !NON_CONTENT_SEGMENTS.has(rest[0]) && !rest[0].includes('.');
+  }
+  return false;
+}
+
 export function enPathOf(zhPath: string): string | null {
   const zh = zhPathOf(zhPath);
-  if (!EN_PAGES.includes(zh)) return null;
+  if (zh.startsWith('/tongdad/rss.xml')) return null;
+  const inSection = EN_SECTIONS.some((s) => zh.startsWith(s));
+  if (!inSection && !EN_PAGES.includes(zh)) return null;
   return zh === '/' ? '/en/' : '/en' + zh;
 }
 
+// 成對的 hreflang 只給列表型頁面；單篇內容頁（正本在中文）回 null
 export function alternates(pathname: string): { zh: string; en: string } | null {
   const zh = zhPathOf(pathname);
   const en = enPathOf(zh);
-  return en ? { zh, en } : null;
+  return en && !isContentPage(zh) ? { zh, en } : null;
 }
 
-// 語言切換按鈕的目標：有對應頁就去對應頁，沒有就回英文首頁
+// 語言切換按鈕的目標：有對應頁就去對應頁（單篇內容頁沒有 hreflang，但仍互切），沒有就回英文首頁
 export function switchTarget(pathname: string): string {
-  const alt = alternates(pathname);
-  if (langFromPath(pathname) === 'en') return alt ? alt.zh : zhPathOf(pathname);
-  return alt ? alt.en : '/en/';
+  const zh = zhPathOf(pathname);
+  const en = enPathOf(zh);
+  if (langFromPath(pathname) === 'en') return zh;
+  return en ?? '/en/';
+}
+
+// canonical：英文單篇內容頁指回對應中文頁（正本），其餘頁指自己
+export function canonicalPath(pathname: string): string {
+  if (langFromPath(pathname) === 'en' && isContentPage(zhPathOf(pathname))) return zhPathOf(pathname);
+  return pathname;
 }
 
 export function htmlLang(lang: Lang): 'zh-Hant-TW' | 'en' {

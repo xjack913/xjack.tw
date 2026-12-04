@@ -158,3 +158,56 @@ test('同一語言的 hreflang 重複算錯誤', () => {
   const r = run('/en/about/', enPage('<p>Hello</p>', { head: alts('/about/', '/en/about/') + dup }));
   assert.ok(r.errors.some((e) => /重複/.test(e)));
 });
+
+// ---- 第二期：冒險日誌／桐爸日記 ----
+const enContentPage = (path, body, { canonical, head = '' } = {}) =>
+  `<!doctype html><html lang="en"><head><title>中文標題 | XJack</title>` +
+  `<meta name="description" content="中文摘要"><meta property="og:title" content="中文標題">` +
+  `<link rel="canonical" href="${ORIGIN}${canonical ?? path}">${head}</head><body>${body}</body></html>`;
+
+test('英文單篇頁：canonical 指中文頁、無 hreflang，title 與 meta 的中文放寬，沒有錯誤', () => {
+  const r = run('/en/blog/1310/', enContentPage('/en/blog/1310/', '<p>Hi</p>', { canonical: '/blog/1310/' }));
+  assert.deepEqual(r.errors, []);
+});
+
+test('英文單篇頁：canonical 指到自己算錯誤', () => {
+  const r = run('/en/tongdad/261026/', enContentPage('/en/tongdad/261026/', '<p>Hi</p>'));
+  assert.ok(r.errors.some((e) => /canonical/.test(e)));
+});
+
+test('英文單篇頁：有 hreflang 算錯誤', () => {
+  const r = run('/en/blog/1310/', enContentPage('/en/blog/1310/', '<p>Hi</p>', {
+    canonical: '/blog/1310/', head: alts('/blog/1310/', '/en/blog/1310/'),
+  }));
+  assert.ok(r.errors.some((e) => /hreflang/.test(e)));
+});
+
+test('英文單篇頁：可見文字夾帶沒包 lang 的中文仍算錯誤，alt 也是', () => {
+  const r = run('/en/blog/1310/', enContentPage('/en/blog/1310/', '<p>你好</p><img alt="圖">', { canonical: '/blog/1310/' }));
+  assert.equal(r.errors.length, 2);
+});
+
+test('英文列表頁：canonical 指自己、hreflang 成對、title 的中文不放寬', () => {
+  const html = `<!doctype html><html lang="en"><head><title>中文</title>` +
+    `<link rel="canonical" href="${ORIGIN}/en/blog/">${alts('/blog/', '/en/blog/')}</head><body><p>Hi</p></body></html>`;
+  const r = run('/en/blog/', html);
+  assert.equal(r.errors.length, 1);
+  assert.match(r.errors[0], /夾帶中文/);
+});
+
+test('中文列表頁（/blog/、/tongdad/read/）要有 hreflang；缺了算錯誤', () => {
+  const ok = `<html lang="zh-Hant-TW"><head>${alts('/blog/', '/en/blog/')}</head><body>日誌</body></html>`;
+  assert.deepEqual(run('/blog/', ok).errors, []);
+  assert.ok(run('/tongdad/read/', '<html lang="zh-Hant-TW"><head></head><body>讀</body></html>').errors.length >= 1);
+});
+
+test('中文單篇頁不得有 hreflang', () => {
+  const html = `<html lang="zh-Hant-TW"><head>${alts('/tongdad/261026/', '/en/tongdad/261026/')}</head><body>漫畫</body></html>`;
+  assert.ok(run('/tongdad/261026/', html).errors.some((e) => /hreflang/.test(e)));
+});
+
+test('網址含中文的主題頁：hreflang 用百分比編碼也能比對', () => {
+  const enc = (p) => encodeURI(p);
+  const html = `<html lang="zh-Hant-TW"><head>${alts(enc('/blog/tag/跑步/'), enc('/en/blog/tag/跑步/'))}</head><body>主題</body></html>`;
+  assert.deepEqual(run('/blog/tag/跑步/', html).errors, []);
+});

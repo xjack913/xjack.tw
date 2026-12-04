@@ -126,16 +126,15 @@ export const pageDescriptionsEn: Partial<Record<keyof typeof pageDescriptions, s
 };
 
 // 選單文字在 src/i18n/ui.ts（遊戲角色檔案的說法；桐爸日記是連載名，2026-11-02 XJack；小工具 2026-11-28 加）。
-// 英文版的冒險日誌與桐爸日記沒有英文版，連到中文頁並標 zhOnly（頁首加「中文」小標籤）
-export function navFor(lang: Lang): { href: string; label: string; zhOnly?: boolean }[] {
+// 第二期起冒險日誌與桐爸日記都有英文版（/en/blog/、/en/tongdad/），選單不再標「ZH」
+export function navFor(lang: Lang): { href: string; label: string }[] {
   const to = (zhPath: string) => localePath(lang, zhPath);
-  const zhOnly = lang === 'en';
   return [
     { href: to('/about/'), label: t(lang, 'navCharacter') },
     { href: to('/timeline/'), label: t(lang, 'navAchievements') },
     { href: to('/projects/'), label: t(lang, 'navGear') },
-    { href: '/blog/', label: t(lang, 'navAdventureLog'), zhOnly },
-    { href: '/tongdad/', label: t(lang, 'navTongdad'), zhOnly },
+    { href: to('/blog/'), label: t(lang, 'navAdventureLog') },
+    { href: to('/tongdad/'), label: t(lang, 'navTongdad') },
     { href: to('/tools/'), label: t(lang, 'navTools') },
   ];
 }
