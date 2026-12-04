@@ -43,6 +43,11 @@ export const milestones: Milestone[] = [
     short: '進東華資工',
     text: '出生在臺北的雲林人，到花蓮唸國立東華大學資訊工程學系。大學、碩士加上博士班，在東華待了十二年，也是在東華認識了桐媽。',
     lap: true,
+    en: {
+      title: 'Enrolled in NDHU Computer Science',
+      short: 'NDHU CSIE',
+      text: "I'm a Yunlin kid born in Taipei, and I went to Hualien to study at National Dong Hwa University's Department of Computer Science and Information Engineering. Bachelor's, master's and PhD added up to twelve years at NDHU. It's also where I met my wife.",
+    },
   },
   {
     date: '2007',
@@ -51,6 +56,11 @@ export const milestones: Milestone[] = [
     text: '取得東華資工學士，進戴文凱教授的 GAMELab 唸碩士。實驗室研究的是電腦繪圖學，拿遊戲當應用。',
     link: fb('1551364220338130'),
     linkLabel: '看貼文',
+    en: {
+      title: "Joined Prof. Wen-Kai Tai's GAMELab",
+      text: "Got my bachelor's in computer science at NDHU and stayed for a master's in Prof. Wen-Kai Tai's GAMELab. The lab researched computer graphics, with games as the application.",
+      linkLabel: 'Post (in Chinese)',
+    },
   },
   {
     date: '2008',
@@ -59,6 +69,11 @@ export const milestones: Milestone[] = [
     text: '跟著戴文凱教授，替徐國峰和東華鐵人隊「為世界『兒』跑」環島募款做即時定位追蹤網站，17 天、1,017 公里。這是我幫國峰寫的第一個程式。',
     link: fb('1579159970891888'),
     linkLabel: '看貼文',
+    en: {
+      title: 'Built a round-Taiwan tracker for Coach Kuo-Feng Hsu',
+      text: 'Working with Prof. Wen-Kai Tai, I built a live location tracking site for Kuo-Feng Hsu and the NDHU triathlon team\'s round-Taiwan fundraiser, "Running for the World\'s Children." 17 days, 1,017 kilometers. It was the first program I ever wrote for Kuo-Feng.',
+      linkLabel: 'Post (in Chinese)',
+    },
   },
   {
     date: '2009',
@@ -69,6 +84,12 @@ export const milestones: Milestone[] = [
     link: 'https://hdl.handle.net/11296/3ef8u3',
     linkLabel: '看論文',
     lap: true,
+    en: {
+      title: "Master's done, on to the PhD",
+      short: "Master's done",
+      text: 'My master\'s thesis: "A VR-based Plantar Pressures Acquisition Rehabilitation Gaming System." The same year I started the computer science PhD program at NDHU.',
+      linkLabel: 'Thesis (in Chinese)',
+    },
   },
   {
     date: '2009',
@@ -77,12 +98,21 @@ export const milestones: Milestone[] = [
     text: '〈A Novel Fractal Board Game〉，發表於 ICIG 2009（IEEE）。',
     link: 'https://doi.org/10.1109/icig.2009.156',
     linkLabel: '看論文',
+    en: {
+      title: 'My first international conference paper',
+      text: '"A Novel Fractal Board Game," published at ICIG 2009 (IEEE).',
+      linkLabel: 'Paper',
+    },
   },
   {
     date: '2009-11',
     cat: 'creative',
     title: '帶隊做圍棋教學遊戲 GO online',
     text: '以東華 Online 為基礎的教育研究型線上遊戲，可以和 AI 下圍棋。帶 7 人程式團隊，負責遊戲架構（C++／OGRE）。',
+    en: {
+      title: 'Led the team behind GO online, a Go teaching game',
+      text: 'An educational research online game built on Dong Hwa Online, where you can play Go against an AI. I led a 7-person programming team and owned the game architecture (C++/OGRE).',
+    },
   },
   {
     date: '2010-01',
@@ -91,6 +121,11 @@ export const milestones: Milestone[] = [
     text: '發表於 IWAIT 2010（吉隆坡）。',
     link: 'https://faculty.csie.ntust.edu.tw/~wktai/Publication/index.htm',
     linkLabel: '看著作列表',
+    en: {
+      title: 'Paper: "Practical Shadow Map"',
+      text: 'Published at IWAIT 2010 (Kuala Lumpur).',
+      linkLabel: 'Publication list',
+    },
   },
   {
     date: '2010-06',
@@ -99,6 +134,11 @@ export const milestones: Milestone[] = [
     text: '〈Permutation Steganography for Polygonal Meshes Based on Coding Tree〉，International Journal of Virtual Reality 第 9 卷第 4 期。',
     link: 'https://doi.org/10.20870/ijvr.2010.9.4.2790',
     linkLabel: '看論文',
+    en: {
+      title: 'My first journal paper',
+      text: '"Permutation Steganography for Polygonal Meshes Based on Coding Tree," International Journal of Virtual Reality, Vol. 9, No. 4.',
+      linkLabel: 'Paper',
+    },
   },
   {
     date: '2010-10-15',
@@ -109,6 +149,12 @@ export const milestones: Milestone[] = [
     link: 'https://tw.news.yahoo.com/%E6%9D%B1%E8%8F%AFonline-%E7%B7%9A%E4%B8%8A%E5%86%92%E9%9A%AA%E5%85%BC%E5%AD%B8%E7%BF%92.html',
     linkLabel: '看報導',
     lap: true,
+    en: {
+      title: "Dong Hwa Online: Taiwan's first campus life game",
+      short: 'Dong Hwa Online',
+      text: 'A multiplayer online game I was project manager for, set among the real buildings of the NDHU campus. It even made the news. When we finished, I figured I was ready to walk straight into a job at Blizzard.',
+      linkLabel: 'News story (in Chinese)',
+    },
   },
   {
     date: '2011',
@@ -117,6 +163,11 @@ export const milestones: Milestone[] = [
     text: '發表於 ICIG 2011（IEEE）。',
     link: 'https://doi.org/10.1109/icig.2011.77',
     linkLabel: '看論文',
+    en: {
+      title: 'Paper: "3D Object Presentation Mapping"',
+      text: 'Published at ICIG 2011 (IEEE).',
+      linkLabel: 'Paper',
+    },
   },
   {
     date: '2011-11',
@@ -127,6 +178,12 @@ export const milestones: Milestone[] = [
     link: 'https://www.csie.ndhu.edu.tw/publication/',
     linkLabel: '看著作列表',
     lap: true,
+    en: {
+      title: 'Paper: "Fractal Territory Board Game"',
+      short: 'IGIC paper',
+      text: 'Published at the 2011 IEEE International Games Innovation Conference (Chapman University, USA).',
+      linkLabel: 'Publication list',
+    },
   },
   {
     date: '2012-03-02',
@@ -135,6 +192,11 @@ export const milestones: Milestone[] = [
     text: '「有話網講」單元〈打怪玩 Game 出頭天？〉請我當電玩高手來賓：八歲開始玩紅白機，RF、魔獸世界都當過「高玩」，聊從打電動到做遊戲。',
     link: 'https://www.youtube.com/watch?v=A0zd3Ivd_V8',
     linkLabel: '看專訪',
+    en: {
+      title: 'Guest gamer on a PTS talk show',
+      text: 'A web segment of the PTS talk show (PTS is Taiwan\'s public broadcaster) brought me on as its expert gamer guest for an episode asking "Can grinding mobs and playing games get you anywhere in life?" I started on the Famicom at eight and was a hardcore player in both RF Online and World of Warcraft, so we talked about going from playing games to making them.',
+      linkLabel: 'Watch (in Chinese)',
+    },
   },
   {
     date: '2012-05-15',
@@ -145,6 +207,12 @@ export const milestones: Milestone[] = [
     link: fb('1464656972342189'),
     linkLabel: '看貼文',
     lap: true,
+    en: {
+      title: 'Started dating my future wife',
+      short: 'Started dating',
+      text: 'The girl I met at NDHU, now my wife, said yes. That same night, the Diablo III Collector\'s Edition I\'d pre-ordered ages ago happened to arrive. (The year is worked out from our "14 years together" anniversary.)',
+      linkLabel: 'Post (in Chinese)',
+    },
   },
   {
     date: '2012-11',
@@ -153,6 +221,11 @@ export const milestones: Milestone[] = [
     text: '發表於 ACE 2012（Advances in Computer Entertainment，收錄於 Springer LNCS）。',
     link: 'https://doi.org/10.1007/978-3-642-34292-9_12',
     linkLabel: '看論文',
+    en: {
+      title: 'Paper: "An Automatic Race Track Generating System"',
+      text: 'Published at ACE 2012 (Advances in Computer Entertainment, in Springer LNCS).',
+      linkLabel: 'Paper',
+    },
   },
   {
     date: '2013',
@@ -161,6 +234,11 @@ export const milestones: Milestone[] = [
     text: '發表於 ICIG 2013（IEEE）。',
     link: 'https://doi.org/10.1109/icig.2013.138',
     linkLabel: '看論文',
+    en: {
+      title: 'Paper: "A Data-Driven Path Synthesis Framework for Racing Games"',
+      text: 'Published at ICIG 2013 (IEEE).',
+      linkLabel: 'Paper',
+    },
   },
   {
     date: '2013-12-10',
@@ -171,6 +249,12 @@ export const milestones: Milestone[] = [
     link: 'https://kfcs.tw/articles/2013-12-10',
     linkLabel: '看國峰的文章',
     lap: true,
+    en: {
+      title: 'The Runlevel calculator goes live',
+      short: 'Runlevel calc',
+      text: 'A Runlevel calculator I built with Kuo-Feng Hsu and Yi-Ying Tseng: enter a race result and it gives you your Runlevel, paces for five training intensities, and heart rate zones. This is where RQ began.',
+      linkLabel: "Kuo-Feng's article (in Chinese)",
+    },
   },
   {
     date: '2014-03-15',
@@ -179,6 +263,11 @@ export const milestones: Milestone[] = [
     text: '帶東華資工學生重啟並擴充 STS 運動晶片計時系統，負責 2014 東海岸馬拉松的報名、即時成績、完賽簡訊與金流核對。同一年還用在七星潭、太魯閣馬拉松，之前也接過不少東部自行車賽的計時。',
     link: 'https://secret.ndhu.edu.tw/p/406-1011-150026,r3577.php?Lang=zh-tw',
     linkLabel: '看東華新聞',
+    en: {
+      title: 'STS chip timing: the 2014 East Coast Marathon',
+      text: "I led NDHU computer science students in rebooting and expanding the STS sports chip timing system, and we handled registration, live results, finisher text messages and payment reconciliation for the 2014 East Coast Marathon. The same year it also timed the Qixingtan and Taroko marathons, and before that we'd done timing for plenty of cycling races in eastern Taiwan.",
+      linkLabel: 'NDHU news (in Chinese)',
+    },
   },
   {
     date: '2014-03',
@@ -187,6 +276,11 @@ export const milestones: Milestone[] = [
     text: '5 公里。',
     link: '/blog/biji-678/',
     linkLabel: '讀紀錄',
+    en: {
+      title: 'My first road race',
+      text: 'A 5K.',
+      linkLabel: 'Race log (in Chinese)',
+    },
   },
   {
     date: '2014-08',
@@ -195,6 +289,11 @@ export const milestones: Milestone[] = [
     text: '曬到不行，跑了 3 小時 15 分。',
     link: '/blog/biji-984/',
     linkLabel: '讀紀錄',
+    en: {
+      title: 'My first half marathon: Dulan, Taitung',
+      text: 'Absolutely baked by the sun. Finished in 3 hours 15 minutes.',
+      linkLabel: 'Race log (in Chinese)',
+    },
   },
   {
     date: '2014-06-21',
@@ -203,6 +302,11 @@ export const milestones: Milestone[] = [
     text: '「用以安裝運動感應晶片的夾設裝置」，和戴文凱教授等人共同發明。',
     link: 'https://faculty.csie.ntust.edu.tw/~wktai/Publication/index.htm',
     linkLabel: '看著作列表',
+    en: {
+      title: 'Utility model patent M480712',
+      text: '"Clamping device for mounting a motion-sensing chip" (title translated), co-invented with Prof. Wen-Kai Tai and others.',
+      linkLabel: 'Publication list',
+    },
   },
   {
     date: '2014-08-14',
@@ -214,6 +318,12 @@ export const milestones: Milestone[] = [
     linkLabel: '看貼文',
     major: true,
     lap: true,
+    en: {
+      title: 'Left the PhD to start a company',
+      short: 'Startup leap',
+      text: 'I took leave from my PhD program at NDHU to go all in on a startup, and my company was incorporated on this day. Its Chinese name means "Perpetual Motion Technology." Our first product was a site whose name translates to "Endurance Net," and RQ RunningQuotient later came out of the same company.',
+      linkLabel: 'Post (in Chinese)',
+    },
   },
 
   // ── 部落格與 RQ 跑力（2015–2024）──────────────
@@ -226,6 +336,12 @@ export const milestones: Milestone[] = [
     link: 'https://xjackrun.blogspot.com/2015/09/blog-post_19.html',
     linkLabel: '讀第一篇',
     lap: true,
+    en: {
+      title: 'Started a blog',
+      short: 'Blog begins',
+      text: 'Opened "XJack: The Road to Evolving into a Science-Based Runner" on Blogger and kept writing it until 2019.',
+      linkLabel: 'First post (in Chinese)',
+    },
   },
   {
     date: '2015-09-20',
@@ -234,6 +350,11 @@ export const milestones: Milestone[] = [
     text: '在 PTT 看到揪團，跟著一群人天沒亮就出門晨跑；十年後還和團友重聚。',
     link: 'https://xjackrun.blogspot.com/2015/09/blog-post.html',
     linkLabel: '讀文章',
+    en: {
+      title: 'Joined the Rainbow morning running crew',
+      text: "Saw a meetup post on PTT (Taiwan's giant online forum) and started heading out before sunrise with a bunch of people for morning runs. Ten years later, we still got the crew back together.",
+      linkLabel: 'Read (in Chinese)',
+    },
   },
   {
     date: '2015-11-29',
@@ -242,6 +363,11 @@ export const milestones: Milestone[] = [
     text: '「從肥宅進化『初』跑者」。我曾經是 400 公尺就喘到懷疑人生的工程師宅宅。',
     link: 'https://xjackrun.blogspot.com/2015/11/pb27.html',
     linkLabel: '讀文章',
+    en: {
+      title: 'Dongshan River Half: PB cut by 27 minutes',
+      text: '"Evolving from chubby nerd to newbie runner." I was once a nerdy engineer who was gasping and questioning my life choices after 400 meters.',
+      linkLabel: 'Read (in Chinese)',
+    },
   },
   {
     date: '2016-01-03',
