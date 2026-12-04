@@ -1,9 +1,19 @@
 ---
 import { links, person, trackRq } from '../data/site';
+import type { Lang } from '../i18n/lang';
+import { t } from '../i18n/ui';
 import Mark from './Mark.astro';
 
+interface Props {
+  lang?: Lang;
+}
+const { lang = 'zh' } = Astro.props;
 const year = new Date().getFullYear();
-const list = [links.facebook, links.instagram, links.youtube, links.medium, links.github, links.rq];
+// 英文版：Facebook 粉絲專頁、RQ 跑力 這兩個標籤換成英文，其餘社群名稱本來就是英文
+const labelOf = (key: keyof typeof links) =>
+  lang === 'en' && key === 'facebook' ? t(lang, 'footerFacebook') : lang === 'en' && key === 'rq' ? t(lang, 'footerRq') : links[key].label;
+const list = (['facebook', 'instagram', 'youtube', 'medium', 'github', 'rq'] as const).map((k) => ({ label: labelOf(k), url: links[k].url }));
+const signName = lang === 'en' ? person.nameEn : `${person.name} ${person.nameEn}`;
 ---
 
 <footer class="site-footer">
@@ -11,11 +21,11 @@ const list = [links.facebook, links.instagram, links.youtube, links.medium, link
     <div class="sign">
       <Mark size={44} tone="white" />
       <div>
-        <p class="motto">{person.belief}</p>
-        <p class="small">© {year} {person.name} {person.nameEn}。存檔完成，下次見。</p>
+        <p class="motto">{lang === 'en' ? t(lang, 'footerBelief') : person.belief}</p>
+        <p class="small">© {year} {signName}{t(lang, 'footerSign')}</p>
       </div>
     </div>
-    <nav aria-label="社群連結">
+    <nav aria-label={t(lang, 'socialAria')}>
       <ul>
         {
           list.map((l) => (
@@ -26,7 +36,7 @@ const list = [links.facebook, links.instagram, links.youtube, links.medium, link
             </li>
           ))
         }
-        <li><a href="/rss.xml">RSS 訂閱</a></li>
+        <li><a href="/rss.xml">{t(lang, 'footerRss')}</a></li>
       </ul>
     </nav>
   </div>

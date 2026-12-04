@@ -13,6 +13,15 @@ import Base from '../layouts/Base.astro';
         <li><a href="/timeline/">看成就</a></li>
         <li><a href="/blog/">翻冒險日誌</a></li>
       </ul>
+      {/* 404 是單一檔案，沒辦法依網址分語言：英文段放在下面，連到英文版 */}
+      <div lang="en" class="en-note">
+        <h2>You're lost. No quest here.</h2>
+        <p>The link may be mistyped, or this page has moved. Head back to the main city to restock:</p>
+        <ul>
+          <li><a href="/en/" hreflang="en">Back to the English home page</a></li>
+          <li><a href="/en/timeline/" hreflang="en">See achievements</a></li>
+        </ul>
+      </div>
     </div>
   </section>
 </Base>
@@ -26,6 +35,17 @@ import Base from '../layouts/Base.astro';
     margin-bottom: 0.5rem;
     border-bottom: 6px solid var(--orange);
     display: inline-block;
+  }
+
+  .en-note {
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 2px solid var(--rule);
+  }
+
+  .en-note h2 {
+    font-size: var(--step-2);
+    margin-bottom: 0.75rem;
   }
 
   h1 {

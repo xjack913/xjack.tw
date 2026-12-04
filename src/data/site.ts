@@ -1,4 +1,7 @@
 // 全站共用的身分與連結。改這裡，頁首、頁尾、關於、結構化資料會一起更新。
+import type { Lang } from '../i18n/lang';
+import { localePath } from '../i18n/lang';
+import { t } from '../i18n/ui';
 
 export const person = {
   name: '叉傑克',
@@ -38,6 +41,13 @@ export const person = {
     { name: '當爸爸', value: 88, note: '最終分數由桐桐決定' },
     { name: '理財', value: 80, note: '買了就不動的大盤市值仔' },
   ],
+
+  // 英文版（Task 4 會補齊其餘欄位）：目前只有 meta 用的介紹、座右銘、標語
+  en: {
+    intro: "Engineer-turned-founder of RQ RunningQuotient, Tongtong's dad, gamer, and advocate of science-based running training.",
+    motto: 'I believe every second of life matters.',
+    tagline: 'Founder of RQ RunningQuotient, Tong Dad',
+  },
 };
 
 export const links = {
@@ -73,13 +83,17 @@ export const pageDescriptions = {
   tools: '叉傑克 XJack 自己常用的免費線上小工具：PDF 轉圖片（高解析 PNG）、對準中原標準時間的搶票大時鐘。免註冊、檔案不上傳。',
 };
 
-// 選單：遊戲角色檔案的說法，第一次來的人也看得懂；桐爸日記是連載名，直接用（2026-11-02 XJack）
-export const nav = [
-  { href: '/about/', label: '角色檔案' },
-  { href: '/timeline/', label: '成就' },
-  { href: '/projects/', label: '裝備' },
-  { href: '/blog/', label: '冒險日誌' },
-  { href: '/tongdad/', label: '桐爸日記' },
-  // 2026-11-28 加：自己常用的免費工具（PDF 轉圖片、搶票時鐘）
-  { href: '/tools/', label: '小工具' },
-];
+// 選單文字在 src/i18n/ui.ts（遊戲角色檔案的說法；桐爸日記是連載名，2026-11-02 XJack；小工具 2026-11-28 加）。
+// 英文版的冒險日誌與桐爸日記沒有英文版，連到中文頁並標 zhOnly（頁首加「中文」小標籤）
+export function navFor(lang: Lang): { href: string; label: string; zhOnly?: boolean }[] {
+  const to = (zhPath: string) => localePath(lang, zhPath);
+  const zhOnly = lang === 'en';
+  return [
+    { href: to('/about/'), label: t(lang, 'navCharacter') },
+    { href: to('/timeline/'), label: t(lang, 'navAchievements') },
+    { href: to('/projects/'), label: t(lang, 'navGear') },
+    { href: '/blog/', label: t(lang, 'navAdventureLog'), zhOnly },
+    { href: '/tongdad/', label: t(lang, 'navTongdad'), zhOnly },
+    { href: to('/tools/'), label: t(lang, 'navTools') },
+  ];
+}

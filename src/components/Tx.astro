@@ -1,0 +1,39 @@
+---
+// 英文頁顯示「可能缺英文」的資料：缺英文時退回中文，並標 lang 與 data-missing-en，
+// 讓 check-i18n 能列出清單、螢幕閱讀器用對的語音念，旁邊加一個小標示讓讀者知道這段是中文。
+import type { Localized } from '../i18n/localize';
+
+interface Props {
+  v: Localized;
+  /** 值是受信任的 HTML（例如含連結的段落）時用 set:html */
+  html?: boolean;
+  /** 外層標籤；有英文且沒指定時不包外層 */
+  as?: string;
+  /** 缺英文時寫進 data-missing-en 的欄位名，方便 check-i18n 回報 */
+  field?: string;
+}
+const { v, html = false, as, field = '' } = Astro.props;
+const Tag = (as ?? 'span') as any;
+---
+
+{
+  v.fallback ? (
+    <>
+      {html ? <Tag lang="zh-Hant-TW" data-missing-en={field} set:html={v.value} /> : <Tag lang="zh-Hant-TW" data-missing-en={field}>{v.value}</Tag>}
+      <small class="tx-note"> (in Chinese)</small>
+    </>
+  ) : as ? (
+    html ? <Tag set:html={v.value} /> : <Tag>{v.value}</Tag>
+  ) : html ? (
+    <Fragment set:html={v.value} />
+  ) : (
+    v.value
+  )
+}
+
+<style>
+  .tx-note {
+    font-size: 0.8em;
+    color: var(--ink);
+  }
+</style>

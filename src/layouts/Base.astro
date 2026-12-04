@@ -3,6 +3,8 @@ import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { person, links, analyticsId } from '../data/site';
+import { alternates, htmlLang, ogLocale, type Lang } from '../i18n/lang';
+import { t } from '../i18n/ui';
 
 interface Props {
   title?: string;
@@ -18,11 +20,13 @@ interface Props {
   bare?: boolean;
   /** 只在這一頁補進人物資料的欄位（角色檔案頁的媒體報導 subjectOf） */
   personExtra?: Record<string, unknown>;
+  /** 頁面語言，預設中文；英文頁傳 'en'（<html lang>、og:locale、標題與預設描述會跟著換） */
+  lang?: Lang;
 }
 
 const {
   title,
-  description = `${person.intro}${person.motto}`,
+  description: descriptionProp,
   image = '/og.jpg',
   type = 'website',
   published,
@@ -30,12 +34,26 @@ const {
   jsonLd = [],
   bare = false,
   personExtra = {},
+  lang = 'zh',
 } = Astro.props;
 
-const siteTitle = `${person.name} ${person.nameEn}`;
+const isEn = lang === 'en';
+const description = descriptionProp ?? (isEn ? `${person.en.intro} ${person.en.motto}` : `${person.intro}${person.motto}`);
+// 英文頁的站名只用「XJack」：中文名「叉傑克」留給中文頁，英文頁的 meta 不能夾中文
+const siteTitle = isEn ? person.nameEn : `${person.name} ${person.nameEn}`;
 // 首頁的搜尋結果標題多帶本名和一句身分：搜本名的人找得到，光「XJack」也太容易跟別人撞名
-const fullTitle = title ? `${title}｜${siteTitle}` : `${siteTitle}（${person.realName}）｜${person.tagline}`;
+// 英文版分隔符用半形「 | 」：全形「｜」落在 check-i18n 的中日韓字元範圍，會被當成英文頁夾帶中文
+const fullTitle = isEn
+  ? title
+    ? `${title} | ${siteTitle}`
+    : `${siteTitle} (${person.realNameEn}) | ${person.en.tagline}`
+  : title
+    ? `${title}｜${siteTitle}`
+    : `${siteTitle}（${person.realName}）｜${person.tagline}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+// 有兩種語言的頁面才輸出 hreflang（中文、英文、x-default 指向中文）
+const alt = alternates(Astro.url.pathname);
+const absolute = (p: string) => new URL(p, Astro.site).href;
 // 驗收用的子網域不讓搜尋引擎收錄，正式網域才開放
 const indexable = Astro.site?.hostname === 'xjack.tw';
 const ogImage = new URL(image, Astro.site);
@@ -47,10 +65,10 @@ const personLd = {
   '@id': personId,
   name: siteTitle,
   alternateName: [...(fullIdentity ? [person.realName, person.realNameEn] : []), person.nameEn, 'XJack Hsu'],
-  description: person.intro,
+  description: isEn ? person.en.intro : person.intro,
   url: Astro.site?.href,
   image: new URL('/images/xjack-portrait.jpg', Astro.site).href,
-  jobTitle: 'RQ 跑力共同創辦人暨執行長',
+  jobTitle: isEn ? 'Co-founder and CEO of RQ RunningQuotient' : 'RQ 跑力共同創辦人暨執行長',
   // @id 跟 RQ 官網首頁的 Organization 一樣，兩邊的結構化資料才接得起來
   worksFor: { '@type': 'Organization', '@id': 'https://www.runningquotient.com#organization', name: 'RQ 跑力（RunningQuotient）', url: links.rq.url },
   alumniOf: { '@type': 'CollegeOrUniversity', name: '國立東華大學' },
@@ -66,14 +84,14 @@ const websiteLd = {
   name: siteTitle,
   alternateName: [person.nameEn, person.name],
   url: Astro.site?.href,
-  inLanguage: 'zh-Hant-TW',
+  inLanguage: htmlLang(lang),
   publisher: { '@id': personId },
 };
 const graph = { '@context': 'https://schema.org', '@graph': [personLd, websiteLd, ...jsonLd] };
 ---
 
 <!doctype html>
-<html lang="zh-Hant-TW">
+<html lang={htmlLang(lang)}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -81,13 +99,22 @@ const graph = { '@context': 'https://schema.org', '@graph': [personLd, websiteLd
     <meta name="description" content={description} />
     <meta name="author" content={siteTitle} />
     <link rel="canonical" href={canonical} />
+    {
+      alt && (
+        <>
+          <link rel="alternate" hreflang="zh-Hant-TW" href={absolute(alt.zh)} />
+          <link rel="alternate" hreflang="en" href={absolute(alt.en)} />
+          <link rel="alternate" hreflang="x-default" href={absolute(alt.zh)} />
+        </>
+      )
+    }
     {/* 正式網域允許搜尋結果和 Discover 用大圖顯示 */}
     <meta name="robots" content={indexable ? 'max-image-preview:large' : 'noindex, nofollow'} />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="alternate" type="application/rss+xml" title={`${person.name}的文章`} href="/rss.xml" />
-    <link rel="alternate" type="application/rss+xml" title="桐爸日記漫畫" href="/tongdad/rss.xml" />
+    <link rel="alternate" type="application/rss+xml" title={t(lang, 'rssPosts')} href="/rss.xml" />
+    <link rel="alternate" type="application/rss+xml" title={t(lang, 'rssTongdad')} href="/tongdad/rss.xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <meta name="theme-color" content="#1e3a5f" />
 
@@ -98,7 +125,8 @@ const graph = { '@context': 'https://schema.org', '@graph': [personLd, websiteLd
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:alt" content={title ?? siteTitle} />
-    <meta property="og:locale" content="zh_TW" />
+    <meta property="og:locale" content={ogLocale(lang)} />
+    {alt && <meta property="og:locale:alternate" content={ogLocale(isEn ? 'zh' : 'en')} />}
     {published && <meta property="article:published_time" content={published} />}
     <meta name="twitter:card" content="summary_large_image" />
 
@@ -128,11 +156,11 @@ const graph = { '@context': 'https://schema.org', '@graph': [personLd, websiteLd
     <slot name="head" />
   </head>
   <body>
-    <a class="skip-link" href="#main">跳到主要內容</a>
-    {!bare && <Header />}
+    <a class="skip-link" href="#main">{t(lang, 'skipLink')}</a>
+    {!bare && <Header lang={lang} />}
     <main id="main">
       <slot />
     </main>
-    {!bare && <Footer />}
+    {!bare && <Footer lang={lang} />}
   </body>
 </html>
