@@ -100,9 +100,9 @@ export const publications: Publication[] = [
     venue: '國立東華大學資訊工程學系',
     authors: '許紘瑋（指導教授：戴文凱）',
     url: 'https://hdl.handle.net/11296/3ef8u3',
-    // 英文標題是照中文意思翻的，不是論文系統登記的英文題名；論文本身是中文
+    // 英文標題用臺灣博碩士論文系統登記的外文題名（2026-12-04 查證）；論文本身是中文
     en: {
-      title: "A Game System for Lower-Limb Rehabilitation (master's thesis, in Chinese)",
+      title: "A VR-based Plantar Pressures Acquisition Rehabilitation Gaming System (master's thesis, in Chinese)",
       venue: 'National Dong Hwa University, Dept. of Computer Science and Information Engineering',
       authors: 'Hung-Wei Hsu (advisor: Wen-Kai Tai)',
     },
@@ -114,7 +114,8 @@ export const patents: { year: string; title: string; authors: string; en?: { tit
   {
     year: '2014',
     title: '新型專利 M480712「用以安裝運動感應晶片的夾設裝置」',
-    en: { title: 'Taiwan utility model patent M480712: "Clamping device for mounting a motion-sensing chip"' },
+    // 查不到智慧局登記的英文名稱（Google Patents 的是機器翻譯），標明是翻譯的
+    en: { title: 'Taiwan utility model patent M480712: "Clamping device for mounting a motion-sensing chip" (title translated)' },
     authors: '戴文凱、許紘瑋、沙布魯比、林嘉志',
   },
 ];

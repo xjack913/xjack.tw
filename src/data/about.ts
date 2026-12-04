@@ -55,7 +55,7 @@ export const story: Chapter[] = [
     en: {
       heading: 'Starting Zone: NDHU GAMELab',
       paragraphs: [
-        "I studied computer science at National Dong Hwa University in Hualien and joined Prof. Wen-Kai Tai's GAMELab. On paper the lab did computer graphics research, but the best use of computer graphics is games. So we researched together, coded together, and gamed together late into the night, until a professor from the lab next door came over to check on us.",
+        "I studied computer science at National Dong Hwa University in Hualien and joined Prof. Wen-Kai Tai's GAMELab. Officially, the lab studied computer graphics. But let's be honest, the best thing you can do with computer graphics is make games. So we researched together, coded together, and gamed together late into the night, so late that even a professor from the lab next door came by to see what was going on.",
         'After finishing my first multiplayer online game, Dong Hwa Online, I figured I was ready to walk straight into a job at Blizzard. In grad school I wrote my first program for triathlon team coach Kuo-Feng Hsu: a live tracking site for a round-Taiwan fundraising trip. 17 days, 1,017 kilometers.',
       ],
     },
@@ -77,8 +77,8 @@ export const story: Chapter[] = [
       heading: 'Class Change: Leaving the PhD to Start a Company',
       paragraphs: [
         "At the end of 2013, Kuo-Feng and I built the Runlevel calculator. In 2014 I took leave from my PhD program to start a company. Back then I was a nerdy engineer who couldn't run a single lap of the track. 400 meters and I was gasping and questioning my life choices.",
-        'On March 15, 2016, I co-founded RQ RunningQuotient with Coach Kuo-Feng Hsu and Coach Lo U Ian. I just wanted to write Kuo-Feng a program to calculate Runlevel, and that one feature turned into a company. Then came the Garmin Marathon PB Class, the exclusive STRYD distributorship, and our training camps moving online, all the way to our 10th anniversary. Over 100,000 runners have used RQ.',
-        'Once I figured out science-based training, my half marathon went from 3 hours 15 minutes in my first race to 1 hour 53 minutes. My first full marathon was the 2017 Standard Chartered Marathon: 5 hours 9 minutes, finished in a cold snap.',
+        'On March 15, 2016, I co-founded RQ RunningQuotient with Coach Kuo-Feng Hsu and Coach Lo U Ian. I just wanted to write Kuo-Feng a program to calculate Runlevel, and that one feature turned into a company. Then came the Garmin Marathon PB Class, the exclusive STRYD distributorship, and our training camps moving online. We fought our way all the way to our 10th anniversary, and well over 100,000 runners have used RQ.',
+        'Once I figured out science-based training, my half marathon went from 3 hours 15 minutes in my first race to 1 hour 53 minutes. My first full marathon was the 2017 Taipei Standard Chartered Marathon: 5 hours 9 minutes, run in the middle of a cold snap.',
       ],
     },
   },
@@ -93,7 +93,7 @@ export const story: Chapter[] = [
       heading: 'New Class Unlocked: Tong Dad',
       paragraphs: [
         'At the end of 2019 I married my wife, whom I met at Dong Hwa, and we built our wedding around a road race. Tongtong was born in 2020. That year I felt more strongly than ever how fragile life is, and I decided to make promoting aerobic training my life\'s work.',
-        "These days I turn the one-liners Tongtong comes up with every day into Tong Dad's Diary. She provides the material royalty-free, and I'm the one getting roasted. She drew her own cat island, so I turned it into a game you can actually play.",
+        "These days I turn the one-liners Tongtong comes up with every day into comics I call Tong Dad's Diary. She provides the material royalty-free, and I'm the one getting roasted. She drew her own cat island, so I turned it into a game you can actually play.",
       ],
     },
   },
@@ -108,7 +108,7 @@ export const story: Chapter[] = [
       heading: 'Now: Still Out Adventuring',
       paragraphs: [
         "At the end of 2025 I renamed my Facebook page to XJack, so it's not just running data anymore: I also write about startups, family and investing. In 2026 I started a public ten-year investing showdown with my family. I'm the index investor who buys the whole market and never touches it.",
-        "In 2025 I got back into Prof. Tai's PhD program, and in June 2026 I decided to take leave again and spend my time on what I truly love: partying up with AI to clear RQ's to-do list, one quest at a time. On free evenings, I head back to Azeroth to run M+.",
+        "In 2025 I got back into Prof. Tai's PhD program, and in June 2026 I decided to take leave again and spend my time on what I truly love: partying up with AI to clear RQ's to-do list, one quest at a time. On free evenings, I head back to Azeroth to run Mythic+ keys.",
       ],
     },
   },
@@ -132,7 +132,7 @@ export const beliefs: { title: string; text: string; en?: { title: string; text:
   {
     title: '跑步可以很感性，訓練一定要理性。',
     text: '我做的事情，說穿了就是把數據翻譯成訓練。',
-    en: { title: 'Running can be emotional. Training has to be rational.', text: 'Strip it all down, and what I do is translate data into training.' },
+    en: { title: 'Running can be emotional. Training has to be rational.', text: 'Boiled down, my job is translating data into training.' },
   },
   {
     title: '錢交給市場，時間留給真正重要的事。',

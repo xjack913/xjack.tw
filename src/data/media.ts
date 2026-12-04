@@ -133,7 +133,7 @@ export const media: MediaItem[] = [
     title: '土法煉鋼堆跑量？破 PB 關鍵從心率訓練開始！',
     outlet: '運動筆記',
     url: 'https://running.biji.co/index.php?q=news&act=info&id=95183',
-    en: { note: "The Taiwanese running site Biji: stop just piling on mileage, because breaking your PB starts with heart rate training." },
+    en: { note: "running.biji.co, a Taiwanese running community site: stop just piling on mileage, because breaking your PB starts with heart rate training." },
   },
   {
     date: '2016-10-18',
@@ -158,7 +158,7 @@ export const media: MediaItem[] = [
     title: '東華大學資工系開發東馬運動計時資訊系統',
     outlet: '國立東華大學',
     url: 'https://secret.ndhu.edu.tw/p/406-1011-150026,r3577.php?Lang=zh-tw',
-    en: { note: "National Dong Hwa University news: the computer science department builds a race timing information system for a marathon." },
+    en: { note: "National Dong Hwa University news: the CS department builds a race timing system for the 2014 East Coast Marathon." },
   },
   {
     date: '2012-03-02',
@@ -166,7 +166,7 @@ export const media: MediaItem[] = [
     title: '有話網講 004〈打怪玩 Game 出頭天？〉',
     outlet: '公視《有話好說》',
     url: 'https://www.youtube.com/watch?v=A0zd3Ivd_V8',
-    en: { note: "Episode 004 of a web segment from PTS (Taiwan's public TV) talk show: can grinding mobs and playing games get you anywhere in life?" },
+    en: { note: "Episode 004 of a web spin-off from a PTS talk show (PTS is Taiwan's public broadcaster): can grinding mobs and playing games actually get you anywhere in life?" },
   },
   {
     date: '2010-10-15',

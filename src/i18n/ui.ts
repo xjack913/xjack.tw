@@ -65,6 +65,8 @@ export const ui = {
     workLinkedin: '合作請到 LinkedIn 找我。',
     workSocial: '想組隊聊天，私訊粉絲專頁，我會親自回。',
     // ── 角色檔案（Task 5）：中文值就是 /about/ 現在的字，改了中文頁就會變 ──
+    // 只在英文頁出現（英文導言上方的小標）；中文頁不顯示，值只是對照用
+    aboutIntroLabel: '簡短版',
     aboutStory: '主線劇情',
     aboutChapter: '第 {0} 章',
     aboutReading: '延伸閱讀：',
@@ -131,6 +133,7 @@ export const ui = {
     workTitle: 'Work with me',
     workLinkedin: 'For partnerships, reach me on LinkedIn.',
     workSocial: "Just want to party up and chat? DM my Facebook page and I'll reply personally.",
+    aboutIntroLabel: 'The short version',
     aboutStory: 'Main Story',
     aboutChapter: 'Chapter {0}',
     aboutReading: 'Further reading (in Chinese): ',

@@ -69,7 +69,7 @@ export const now: Quest[] = [
     en: {
       kind: 'Just for fun',
       label: 'World of Warcraft',
-      text: 'I started leading raids in Azeroth 20 years ago and still run M+ today. My wife plays too.',
+      text: 'I started leading raids in Azeroth 20 years ago and still run Mythic+ keys today. My wife plays too.',
       progress: 'Never graduating',
     },
   },
