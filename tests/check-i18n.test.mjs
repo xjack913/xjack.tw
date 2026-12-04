@@ -1,6 +1,14 @@
-import { test } from 'node:test';
+import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { checkPage } from '../scripts/check-i18n.mjs';
+
+// 這些測試預設是一般模式：殘留在 shell 的 I18N_STRICT=1 會讓「一般模式只警告」的測試失敗，所以開頭清掉、結束還原
+const savedStrict = process.env.I18N_STRICT;
+delete process.env.I18N_STRICT;
+after(() => {
+  if (savedStrict === undefined) delete process.env.I18N_STRICT;
+  else process.env.I18N_STRICT = savedStrict;
+});
 
 const ORIGIN = 'https://xjack.tw';
 const alts = (zh, en, xd = true) =>

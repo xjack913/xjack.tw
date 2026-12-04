@@ -28,3 +28,16 @@ test('CJK：抓得到漢字、全形標點、假名、注音、韓文，英文�
   for (const s of ['Tong Dad', '1:53:08 → PB', 'café ±0.1 s', '—']) assert.equal(hasCjk(s), false, s);
   assert.equal(CJK.test('中'), true);
 });
+
+test('CJK：相容漢字算、emoji 與彝文不算（範圍用跳脫序列，不會被正規化成 8C48 起跳）', () => {
+  assert.equal(hasCjk('\uF900'), true, 'U+F900 相容漢字');
+  assert.equal(hasCjk('\uFAFF'), true, 'U+FAFF');
+  assert.equal(hasCjk('Run \u{1F3C3}'), false, 'Run + 跑步 emoji');
+  assert.equal(hasCjk('\u{1F972}'), false, '含淚微笑 emoji');
+  assert.equal(hasCjk('\uA000'), false, 'U+A000 彝文');
+  assert.equal(hasCjk('\uD83C'), false, '單獨的高代理');
+});
+
+test('CJK 的原始碼只有跳脫序列，沒有中日韓字面值', () => {
+  assert.match(CJK.source, /^\[(\\u[0-9a-f]{4}-\\u[0-9a-f]{4})+\]$/);
+});
