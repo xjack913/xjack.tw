@@ -1,0 +1,119 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { checkPage } from '../scripts/check-i18n.mjs';
+
+const ORIGIN = 'https://xjack.tw';
+const alts = (zh, en, xd = true) =>
+  `<link rel="alternate" hreflang="zh-Hant-TW" href="${ORIGIN}${zh}">` +
+  `<link rel="alternate" hreflang="en" href="${ORIGIN}${en}">` +
+  (xd ? `<link rel="alternate" hreflang="x-default" href="${ORIGIN}${zh}">` : '');
+
+const enPage = (body, { head, lang = 'en' } = {}) =>
+  `<!doctype html><html lang="${lang}"><head><title>About</title>` +
+  `<link rel="canonical" href="${ORIGIN}/en/about/">${head ?? alts('/about/', '/en/about/')}</head>` +
+  `<body>${body}</body></html>`;
+
+const all = () => true;
+const run = (path, html, exists = all) => checkPage({ path, html, exists });
+
+test('合格的英文頁沒有錯誤', () => {
+  const r = run('/en/about/', enPage('<p>Hello</p>'));
+  assert.deepEqual(r.errors, []);
+  assert.deepEqual(r.missing, []);
+});
+
+test('英文頁缺 x-default 算一個錯誤', () => {
+  const r = run('/en/about/', enPage('<p>Hello</p>', { head: alts('/about/', '/en/about/', false) }));
+  assert.equal(r.errors.length, 1);
+  assert.match(r.errors[0], /x-default/);
+});
+
+test('英文頁的 html lang 不是 en 算錯誤', () => {
+  const r = run('/en/about/', enPage('<p>Hello</p>', { lang: 'zh-Hant-TW' }));
+  assert.ok(r.errors.some((e) => /lang/.test(e)));
+});
+
+test('英文頁 canonical 不是自己算錯誤', () => {
+  const html = enPage('<p>Hello</p>').replace('/en/about/">', '/about/">');
+  const r = run('/en/about/', html);
+  assert.ok(r.errors.some((e) => /canonical/.test(e)));
+});
+
+test('hreflang 指到不存在的中文頁算錯誤', () => {
+  const r = run('/en/about/', enPage('<p>Hello</p>'), (p) => p !== '/about/');
+  assert.ok(r.errors.some((e) => /不存在/.test(e)));
+});
+
+test('英文頁夾帶中文可見文字算錯誤，訊息帶前 30 字', () => {
+  const r = run('/en/about/', enPage('<p>你好</p>'));
+  assert.equal(r.errors.length, 1);
+  assert.match(r.errors[0], /你好/);
+});
+
+test('lang="zh-Hant-TW" 裡的中文不算錯誤（含子孫）', () => {
+  const r = run('/en/about/', enPage('<span lang="zh-Hant-TW">冒險日誌<b>內層</b></span>'));
+  assert.deepEqual(r.errors, []);
+});
+
+test('alt 帶中文算錯誤', () => {
+  const r = run('/en/about/', enPage('<img alt="叉傑克" src="/a.png">'));
+  assert.equal(r.errors.length, 1);
+});
+
+test('aria-label、title、meta content 帶中文算錯誤', () => {
+  const r = run('/en/about/', enPage('<button aria-label="選單" title="切換">x</button>',
+    { head: alts('/about/', '/en/about/') + '<meta name="description" content="中文描述">' }));
+  assert.equal(r.errors.length, 3);
+});
+
+test('data-i18n JSON 內的中文算錯誤，ld+json 不檢查', () => {
+  const bad = run('/en/about/', enPage('<script type="application/json" data-i18n>{"a":"中文"}</script>'));
+  assert.equal(bad.errors.length, 1);
+  const ok = run('/en/about/', enPage('<script type="application/ld+json">{"name":"叉傑克"}</script>'));
+  assert.deepEqual(ok.errors, []);
+});
+
+test('data-missing-en 記一筆 missing，且不算錯誤', () => {
+  const r = run('/en/about/', enPage('<span data-missing-en="now[0].text" lang="zh-Hant-TW">…中文…</span>'));
+  assert.deepEqual(r.missing, ['now[0].text']);
+  assert.deepEqual(r.errors, []);
+});
+
+test('不在 EN_PAGES 的中文頁有 hreflang 算錯誤', () => {
+  const html = `<html lang="zh-Hant-TW"><head>${alts('/blog/1/', '/en/blog/1/')}</head><body>文章</body></html>`;
+  const r = run('/blog/1/', html);
+  assert.ok(r.errors.some((e) => /hreflang/.test(e)));
+});
+
+test('不在 EN_PAGES 的中文頁沒有 hreflang 沒有錯誤；404 同理', () => {
+  const html = '<html lang="zh-Hant-TW"><head></head><body>文章</body></html>';
+  assert.deepEqual(run('/blog/1/', html).errors, []);
+  assert.deepEqual(run('/404', html).errors, []);
+});
+
+test('在 EN_PAGES 的中文頁缺 hreflang 算錯誤', () => {
+  const r = run('/about/', '<html lang="zh-Hant-TW"><head></head><body>關於</body></html>');
+  assert.ok(r.errors.length >= 1);
+});
+
+test('在 EN_PAGES 的中文頁 hreflang 齊全且英文頁存在：沒有錯誤', () => {
+  const html = `<html lang="zh-Hant-TW"><head>${alts('/about/', '/en/about/')}</head><body>關於</body></html>`;
+  assert.deepEqual(run('/about/', html).errors, []);
+});
+
+test('中文頁指到的英文頁不存在：一般模式警告，嚴格模式才是錯誤', () => {
+  const html = `<html lang="zh-Hant-TW"><head>${alts('/about/', '/en/about/')}</head><body>關於</body></html>`;
+  const noEn = (p) => p !== '/en/about/';
+  const lax = run('/about/', html, noEn);
+  assert.deepEqual(lax.errors, []);
+  assert.equal(lax.warnings.length, 1);
+  const prev = process.env.I18N_STRICT;
+  process.env.I18N_STRICT = '1';
+  try {
+    const strict = run('/about/', html, noEn);
+    assert.equal(strict.errors.length, 1);
+  } finally {
+    if (prev === undefined) delete process.env.I18N_STRICT;
+    else process.env.I18N_STRICT = prev;
+  }
+});
