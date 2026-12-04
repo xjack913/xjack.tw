@@ -518,7 +518,7 @@ export const milestones: Milestone[] = [
     lap: true,
     en: {
       title: 'Launched one-on-one online coaching',
-      short: 'Online coaching',
+      short: 'Online coach',
       text: "Upgraded our Runlevel and analysis algorithms so coaches could keep tabs on training quality right from the dashboard, and launched RQ's one-on-one online coaching service.",
       linkLabel: 'Look-back post (in Chinese)',
     },
@@ -732,7 +732,7 @@ export const milestones: Milestone[] = [
     lap: true,
     en: {
       title: 'My daughter Tongtong was born',
-      short: 'Tongtong born',
+      short: 'Baby girl',
       text: "That year I felt more strongly than ever how fragile life is and that health is the most important asset you have, and I made up my mind to make promoting aerobic training my life's work.",
     },
   },
@@ -1208,7 +1208,7 @@ export const milestones: Milestone[] = [
     lap: true,
     en: {
       title: 'Renamed my Facebook page to XJack',
-      short: 'Page renamed',
+      short: 'New page name',
       text: 'The content grew from running data to startups, family and life. It was also our 6th wedding anniversary.',
       linkLabel: 'Launch post (in Chinese)',
     },
