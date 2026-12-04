@@ -1135,7 +1135,7 @@ export const milestones: Milestone[] = [
     date: '2025-09-09',
     cat: 'media',
     title: 'Podcast《跑步不要聽》',
-    text: 'ep.261〈跑兩百公尺就能算出全馬成績？〉，聊跟徐國峰相識、第一間公司半年就解散、後來轉做 RQ 的經過。',
+    text: 'ep.261〈跑兩百公尺就能算出全馬成績？〉，聊跟徐國峰相識、第一間公司的團隊半年就解散、只剩我一個人重組、後來轉做 RQ 的經過。',
     link: 'https://podcasts.apple.com/tw/podcast/id1530709615?i=1000725802243',
     linkLabel: '聽節目',
     en: {
