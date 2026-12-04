@@ -19,7 +19,7 @@ const zhAttr = en ? 'zh-Hant-TW' : undefined;
   {
     posts.map((post) => (
       <li class="post">
-        <a class="hit" href={postUrl(post)}>
+        <a class="hit" href={postUrl(post)} hreflang={zhAttr}>
           {post.data.cover && !compact ? (
             <Image class="cover" src={post.data.cover} alt="" width={320} height={200} fit="cover" loading="lazy" />
           ) : null}

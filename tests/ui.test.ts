@@ -1,8 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ui, t, tParts } from '../src/i18n/ui.ts';
-
-const CJK = /[㐀-鿿豈-﫿　-〿＀-￯]/;
+import { CJK } from '../src/i18n/cjk.ts';
 
 test('ui.en 與 ui.zh 的 key 完全相同', () => {
   assert.deepEqual(Object.keys(ui.en).sort(), Object.keys(ui.zh).sort());

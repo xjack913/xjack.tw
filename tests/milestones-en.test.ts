@@ -1,17 +1,13 @@
 // 成就英文版：每一筆都要有英文標題；中文有 text／short／linkLabel 的，英文也要有；英文不得夾中日韓字。
-// 翻譯分三批做，TRANSLATED_UNTIL 是目前翻到的年份（含），全部翻完設成 Infinity。
+// 新增只有中文的成就時這個測試會失敗，是刻意提醒補英文；建置不受影響（英文頁缺英文時會退回中文並標示）。
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { milestones } from '../src/data/milestones.ts';
+import { CJK } from '../src/i18n/cjk.ts';
 
-const TRANSLATED_UNTIL = Infinity;
+const scope = milestones;
 
-// 中日韓：漢字、相容漢字、全形標點與符號，另加假名（3040–30FF）、注音（3100–312F）、韓文音節（AC00–D7AF）
-const CJK = /[㐀-鿿豈-﫿　-〿＀-￯\u3040-\u30ff\u3100-\u312f\uac00-\ud7af]/;
-const yearOf = (date: string) => Number(date.slice(0, 4));
-const scope = milestones.filter((m) => yearOf(m.date) <= TRANSLATED_UNTIL);
-
-test('翻譯範圍內至少有一筆（TRANSLATED_UNTIL 設定合理）', () => {
+test('成就資料不是空的', () => {
   assert.ok(scope.length > 0);
 });
 

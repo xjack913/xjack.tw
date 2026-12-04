@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { pick } from '../src/i18n/localize.ts';
+import { isZhTarget, pick, ZH_SUFFIX } from '../src/i18n/localize.ts';
+import { CJK, hasCjk } from '../src/i18n/cjk.ts';
 
 test('pick 英文有值', () => {
   assert.deepEqual(pick({ title: '中', en: { title: 'EN' } }, 'title', 'en'), { value: 'EN', fallback: false });
@@ -13,4 +14,17 @@ test('pick 英文缺值或空字串回中文並標 fallback', () => {
 
 test('pick 中文永遠回中文', () => {
   assert.deepEqual(pick({ title: '中', en: { title: 'EN' } }, 'title', 'zh'), { value: '中', fallback: false });
+});
+
+test('isZhTarget：英文連結文字以 (in Chinese) 結尾或缺英文才算連到中文；中文頁一律不算', () => {
+  assert.equal(isZhTarget('en', { value: `Post ${ZH_SUFFIX}`, fallback: false }), true);
+  assert.equal(isZhTarget('en', { value: '看貼文', fallback: true }), true);
+  assert.equal(isZhTarget('en', { value: 'Visit the site', fallback: false }), false);
+  assert.equal(isZhTarget('zh', { value: `看貼文 ${ZH_SUFFIX}`, fallback: false }), false);
+});
+
+test('CJK：抓得到漢字、全形標點、假名、注音、韓文，英文與半形符號不算', () => {
+  for (const s of ['中', '，', '「', 'ア', 'ㄅ', '한']) assert.equal(hasCjk(s), true, s);
+  for (const s of ['Tong Dad', '1:53:08 → PB', 'café ±0.1 s', '—']) assert.equal(hasCjk(s), false, s);
+  assert.equal(CJK.test('中'), true);
 });

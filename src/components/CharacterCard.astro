@@ -1,7 +1,9 @@
 ---
 // 首頁角色卡：頭像＋等級、稱號、職業、自評屬性、RQ 經驗值條。
 import { person } from '../data/site';
+import Tx from './Tx.astro';
 import { localePath, type Lang } from '../i18n/lang';
+import { pick } from '../i18n/localize';
 import { t, tParts } from '../i18n/ui';
 
 interface Props {
@@ -15,7 +17,11 @@ const card = {
   classes: en ? person.en.classes : person.classes,
   hello: en ? person.en.hello : person.hello,
   portraitAlt: en ? person.en.portraitAlt : '叉傑克穿著 RQ 跑力黑色 T 恤、雙手抱胸的半身照',
-  stats: person.stats.map((s, i) => (en ? { ...s, ...person.en.stats[i] } : s)),
+  // 英文 stats 照順序對應；英文少一筆時用 pick 退回中文，交給 Tx 標 data-missing-en，不讓建置失敗
+  stats: person.stats.map((s, i) => {
+    const item = { ...s, en: person.en.stats[i] as { name?: string; note?: string } | undefined };
+    return { value: s.value, name: pick(item, 'name', lang), note: pick(item, 'note', lang), field: `person.stats[${i}]` };
+  }),
 };
 const yearParts = tParts(lang, 'cardXpYear');
 const leftParts = tParts(lang, 'cardXpLeft');
@@ -97,13 +103,13 @@ const xp = rqYear();
       {
         card.stats.map((s) => (
           <div class="stat">
-            <dt>{s.name}</dt>
+            <dt><Tx v={s.name} field={`${s.field}.name`} /></dt>
             <dd>
               <span class="meter" aria-hidden="true">
                 <span style={`--v:${s.value}%`} />
               </span>
               <span class="val num">{s.value}</span>
-              <span class="note">{s.note}</span>
+              <span class="note"><Tx v={s.note} field={`${s.field}.note`} /></span>
             </dd>
           </div>
         ))

@@ -11,7 +11,7 @@ import type { Milestone, MilestoneCategory } from '../data/milestones';
 import { legacyLinkMap } from '../lib/blog';
 import { pageDescriptions, pageDescriptionsEn, trackRq } from '../data/site';
 import { localePath, type Lang } from '../i18n/lang';
-import { pick } from '../i18n/localize';
+import { isZhTarget, pick } from '../i18n/localize';
 import { t } from '../i18n/ui';
 
 interface Props {
@@ -78,7 +78,7 @@ const field = (m: Milestone, key: string) => `milestones[${m.date}].${key}`;
                 const external = href && !href.startsWith('/');
                 const label = linkLabelOf(m);
                 // 英文頁連到中文內容：英文連結文字標了 (in Chinese)，連結也標 hreflang
-                const zhTarget = en && (label.fallback || label.value.endsWith('(in Chinese)'));
+                const zhTarget = isZhTarget(lang, label);
                 return (
                   <li class:list={['ach', { major: m.major }]} data-cat={m.cat}>
                     <span class="badge" aria-hidden="true">

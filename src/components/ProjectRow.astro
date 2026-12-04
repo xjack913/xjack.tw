@@ -4,7 +4,7 @@ import Tx from './Tx.astro';
 import { qualityLabelFor, statusLabelFor, type Project } from '../data/projects';
 import { trackRq } from '../data/site';
 import type { Lang } from '../i18n/lang';
-import { pick } from '../i18n/localize';
+import { isZhTarget, pick } from '../i18n/localize';
 import { t } from '../i18n/ui';
 
 interface Props {
@@ -25,7 +25,7 @@ const urlLabel = p.urlLabel ? f('urlLabel') : { value: t(lang, 'gearGo'), fallba
 const Heading = `h${level}`;
 const external = p.url && !p.url.startsWith('/');
 // 英文頁連到中文網站（英文 urlLabel 以「(in Chinese)」結尾，或缺英文退回中文）：連結標 hreflang，跟成就頁同一套規則
-const hreflang = en && p.url && (urlLabel.fallback || urlLabel.value.endsWith('(in Chinese)')) ? 'zh-Hant-TW' : undefined;
+const hreflang = p.url && isZhTarget(lang, urlLabel) ? 'zh-Hant-TW' : undefined;
 ---
 
 <article class:list={['item', p.quality, { compact, 'has-image': !!p.image }]} id={p.id}>

@@ -56,7 +56,7 @@ export const GET: APIRoute = async ({ site }) => {
     `He is also known as Tong Dad: he turns the funny things his daughter Tongtong says into the comic series Tong Dad's Diary, and he is a longtime World of Warcraft player.`,
     `This site has English pages for the pages listed below. Adventure Log and Tong Dad's Diary are available in Chinese only.`,
     '',
-    `- [Home](${abs('/en/')}): ${person.en.intro} ${person.en.motto}`,
+    `- [Home](${abs('/en/')}): ${person.en.intro}`,
     `- [Character](${abs('/en/about/')}): experience, education, papers and patents, press coverage and how to get in touch`,
     `- [Achievements](${abs('/en/timeline/')}): ${pageDescriptionsEn.timeline}`,
     `- [Gear](${abs('/en/projects/')}): ${pageDescriptionsEn.projects}`,

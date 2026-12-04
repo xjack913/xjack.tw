@@ -84,7 +84,8 @@ const websiteLd = {
   '@id': new URL(isEn ? '/en/#website' : '/#website', Astro.site).href,
   name: siteTitle,
   alternateName: [person.nameEn, person.name],
-  url: Astro.site?.href,
+  // 英文 WebSite 節點指向英文首頁（@id 也是 /en/#website）
+  url: isEn ? new URL('/en/', Astro.site).href : Astro.site?.href,
   inLanguage: htmlLang(lang),
   publisher: { '@id': personId },
 };

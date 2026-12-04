@@ -30,6 +30,8 @@ const allPosts = await getPosts();
 const posts = allPosts.slice(0, 4);
 const featured = projects.filter((p) => p.featured);
 const ach = achievementStats();
+// 英文頁點數加千分位（1,560）；中文頁照舊直接輸出數字
+const achPoints = en ? ach.points.toLocaleString('en-US') : ach.points;
 const achParts = tParts(lang, 'homeAchCount');
 const updatedParts = tParts(lang, 'homeUpdated');
 const logParts = tParts(lang, 'homeLogText');
@@ -49,7 +51,7 @@ const logParts = tParts(lang, 'homeLogText');
         <div>
           <h2>{t(lang, 'homeAchTitle')}</h2>
           <p>
-            {achParts[0]}<b class="num big">{ach.count}</b>{achParts[1]}<b class="num big">{ach.points}</b>{achParts[2]}
+            {achParts[0]}<b class="num big">{ach.count}</b>{achParts[1]}<b class="num big">{achPoints}</b>{achParts[2]}
           </p>
         </div>
         <a class="more" href={localePath(lang, '/timeline/')}>{t(lang, 'homeAchMore')}</a>
@@ -119,7 +121,7 @@ const logParts = tParts(lang, 'homeLogText');
         <h2>{t(lang, 'homeLog')}</h2>
         {en && <p class="note">{t(lang, 'homeLogNote')}</p>}
         <p class="muted">{logParts[0]}{allPosts.length}{logParts[1]}</p>
-        <p><a class="more" href="/blog/">{t(lang, 'homeLogMore')}</a></p>
+        <p><a class="more" href="/blog/" hreflang={en ? 'zh-Hant-TW' : undefined}>{t(lang, 'homeLogMore')}</a></p>
       </div>
       <PostList posts={posts} compact lang={lang} />
     </div>

@@ -3,6 +3,9 @@
 // 英文同樣第一人稱、口語、玩家梗；數字、日期、人名照中文，不另外加中文沒有的事。
 import { person } from './site';
 
+// 英文角色檔案開頭的導言：原本中文角色檔案底部「In English」那段簡介（已上線、是譯名的依據），公司名改成 RQ RunningQuotient（2026-12-04 雙語化）
+export const introEn = `XJack Hsu (Hung-Wei Hsu) is the co-founder and CEO of RQ RunningQuotient, a running analytics and training platform he started in 2016 with coaches Kuo-Feng Hsu and Lo U Ian. Trained in computer graphics at National Dong Hwa University's GAMELab, he turns watch data into training that runners can actually use. He also draws "Tong Dad's Diary", a comic about his daughter, runs a public ten-year index-investing challenge, and has been playing World of Warcraft for twenty years.`;
+
 export interface ProfileItem {
   label: string;
   value: string;

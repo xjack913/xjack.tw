@@ -40,7 +40,8 @@ const items = navFor(lang);
                 hreflang={item.zhOnly ? 'zh-Hant-TW' : undefined}
               >
                 {item.label}
-                {item.zhOnly && <span class="zh-tag" lang="zh-Hant-TW">中文</span>}
+                {item.zhOnly && <span class="zh-tag" aria-hidden="true">ZH</span>}
+                {item.zhOnly && <span class="visually-hidden"> ({t(lang, 'inChinese')})</span>}
               </a>
             </li>
           ))
@@ -107,6 +108,8 @@ const items = navFor(lang);
     border: 2px solid transparent;
     /* 擠不下時整個選項換到下一行，不要把「角色檔案」拆成一字一行 */
     white-space: nowrap;
+    /* 讓英文選單給螢幕閱讀器念的隱藏字（in Chinese）留在連結框裡，不撐寬頁面 */
+    position: relative;
   }
 
   nav a:hover {
@@ -114,7 +117,8 @@ const items = navFor(lang);
     border-color: var(--rule);
   }
 
-  /* 英文版沒有對應頁的選項（冒險日誌、桐爸日記）：文字後的小標籤提醒點進去是中文 */
+  /* 英文版沒有對應頁的選項（冒險日誌、桐爸日記）：文字後的小標籤「ZH」提醒點進去是中文。
+     用 ZH 不用「in Chinese」：360px 手機的英文選單要維持兩行，標籤只能兩個字寬；螢幕閱讀器念隱藏的 (in Chinese)（2026-12-04 全分支審查） */
   .zh-tag {
     margin-left: 0.3rem;
     padding: 0.05rem 0.3rem;
@@ -169,11 +173,11 @@ const items = navFor(lang);
       font-size: 0.85rem;
     }
 
-    /* 手機把「中文」小標籤縮小，讓英文選單盡量擠進兩行 */
+    /* 手機把「ZH」小標籤縮小，讓英文選單盡量擠進兩行；字級不低於 0.7rem，長輩也看得清楚 */
     .zh-tag {
       margin-left: 0.15rem;
       padding: 0 0.15rem;
-      font-size: 0.6rem;
+      font-size: 0.7rem;
     }
 
     /* 六個選項在 360px 寬的手機也排得下一行（2026-11-28 加了「小工具」後字縮一點） */
