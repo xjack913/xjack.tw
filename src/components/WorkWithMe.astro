@@ -1,0 +1,59 @@
+---
+// 「Work with me」合作入口：英文首頁、英文角色檔案共用（2026-12-04 XJack 定）。
+// LinkedIn 排第一個並寫一句「For partnerships, reach me on LinkedIn」，接著其他社群；不公開信箱、不做表單。
+// LinkedIn 網址含本名，照規則只放在首頁與角色檔案，別的頁面不要用這個元件。
+import { links } from '../data/site';
+import type { Lang } from '../i18n/lang';
+import { t } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const social = (['facebook', 'instagram', 'youtube', 'medium', 'github'] as const).map((k) => ({
+  label: k === 'facebook' ? t(lang, 'footerFacebook') : links[k].label,
+  url: links[k].url,
+}));
+---
+
+<div class="work">
+  <h2>{t(lang, 'workTitle')}</h2>
+  <p class="lead">{t(lang, 'workLinkedin')}</p>
+  <p>
+    <a class="btn" href={links.linkedin.url} rel="me noopener" target="_blank">{links.linkedin.label}</a>
+  </p>
+  <p>{t(lang, 'workSocial')}</p>
+  <ul aria-label={t(lang, 'socialAria')}>
+    {
+      social.map((l) => (
+        <li>
+          <a href={l.url} rel="me noopener" target="_blank">
+            {l.label}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<style>
+  h2 {
+    margin-bottom: 0.75rem;
+  }
+
+  .lead {
+    margin-bottom: 0.75rem;
+    font-weight: 700;
+    font-size: var(--step-1);
+  }
+
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.4rem;
+    font-weight: 700;
+  }
+</style>

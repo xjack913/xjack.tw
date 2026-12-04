@@ -25,6 +25,8 @@ export interface Milestone {
   linkLabel?: string;
   major?: boolean;
   lap?: boolean;
+  /** 英文版（英文成就頁、首頁分段圖用）；缺的欄位英文頁會顯示中文並標「in Chinese」 */
+  en?: { title: string; short?: string; text?: string; linkLabel?: string };
 }
 
 const fb = (id: string) => `https://www.facebook.com/1468991118575441/posts/${id}`;

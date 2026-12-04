@@ -1,0 +1,256 @@
+---
+// 首頁版面：中文 src/pages/index.astro、英文 src/pages/en/index.astro 都只是一行呼叫這裡。
+// 英文版結構跟中文一樣，差別：冒險日誌、世界頻道的內容是中文（標「in Chinese」、區塊下一行說明），
+// 最底下的「有事密我」換成 Work with me（LinkedIn 排第一）。
+import Base from '../layouts/Base.astro';
+import CharacterCard from '../components/CharacterCard.astro';
+import FbFeed from '../components/FbFeed.astro';
+import FbPage from '../components/FbPage.astro';
+import LapChart from '../components/LapChart.astro';
+import PostList from '../components/PostList.astro';
+import ProjectRow from '../components/ProjectRow.astro';
+import Tx from '../components/Tx.astro';
+import WorkWithMe from '../components/WorkWithMe.astro';
+import { links, person } from '../data/site';
+import { now, nowUpdated } from '../data/now';
+import { projects } from '../data/projects';
+import { getPosts } from '../lib/blog';
+import { achievementStats } from '../lib/milestones';
+import { localePath, type Lang } from '../i18n/lang';
+import { pick } from '../i18n/localize';
+import { t, tParts } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const en = lang === 'en';
+
+const allPosts = await getPosts();
+const posts = allPosts.slice(0, 4);
+const featured = projects.filter((p) => p.featured);
+const ach = achievementStats();
+const achParts = tParts(lang, 'homeAchCount');
+const updatedParts = tParts(lang, 'homeUpdated');
+const logParts = tParts(lang, 'homeLogText');
+---
+
+<Base fullIdentity lang={lang}>
+  <section class="hero band">
+    <div class="wrap">
+      <CharacterCard lang={lang} />
+      <p class="motto">{en ? person.en.motto : person.motto}</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <h2>{t(lang, 'homeAchTitle')}</h2>
+          <p>
+            {achParts[0]}<b class="num big">{ach.count}</b>{achParts[1]}<b class="num big">{ach.points}</b>{achParts[2]}
+          </p>
+        </div>
+        <a class="more" href={localePath(lang, '/timeline/')}>{t(lang, 'homeAchMore')}</a>
+      </div>
+      <LapChart lang={lang} />
+    </div>
+  </section>
+
+  <section class="section band">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>{t(lang, 'homeQuests')}</h2>
+        <p class="small">{updatedParts[0]}<span class="num">{nowUpdated}</span>{updatedParts[1]}</p>
+      </div>
+      <ol class="quests">
+        {
+          now.map((q, i) => (
+            <li class="quest">
+              <p class="quest-kind"><Tx v={pick(q, 'kind', lang)} field={`now[${i}].kind`} /></p>
+              <h3><Tx v={pick(q, 'label', lang)} field={`now[${i}].label`} /></h3>
+              <p class="quest-text"><Tx html v={pick(q, 'text', lang)} field={`now[${i}].text`} /></p>
+              <p class="quest-progress">
+                <span class="dot" aria-hidden="true" />
+                <Tx v={pick(q, 'progress', lang)} field={`now[${i}].progress`} />
+              </p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head channel-head">
+        {
+          en ? (
+            <div>
+              <h2>{t(lang, 'homeChannel')}</h2>
+              <p class="note">{t(lang, 'homeChannelNote')}</p>
+            </div>
+          ) : (
+            <h2>{t(lang, 'homeChannel')}</h2>
+          )
+        }
+        <FbPage lang={lang} />
+      </div>
+      <FbFeed lang={lang} />
+    </div>
+  </section>
+
+  <section class="section band">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>{t(lang, 'homeGear')}</h2>
+        <a class="more" href={localePath(lang, '/projects/')}>{t(lang, 'homeGearMore')}</a>
+      </div>
+      <div class="items">
+        {featured.map((p) => <ProjectRow project={p} compact lang={lang} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap posts-grid">
+      <div>
+        <h2>{t(lang, 'homeLog')}</h2>
+        {en && <p class="note">{t(lang, 'homeLogNote')}</p>}
+        <p class="muted">{logParts[0]}{allPosts.length}{logParts[1]}</p>
+        <p><a class="more" href="/blog/">{t(lang, 'homeLogMore')}</a></p>
+      </div>
+      <PostList posts={posts} compact lang={lang} />
+    </div>
+  </section>
+
+  {
+    en ? (
+      <section class="section band contact">
+        <div class="wrap read">
+          <WorkWithMe lang={lang} />
+        </div>
+      </section>
+    ) : (
+      <section class="section band contact">
+        <div class="wrap read">
+          <h2>有事密我</h2>
+          <p>
+            想找我演講、訪談、合作，或只是想組隊聊天，直接私訊我的{' '}
+            <a href={links.facebook.url} rel="noopener" target="_blank">Facebook 粉絲專頁</a>，我會親自回。
+          </p>
+        </div>
+      </section>
+    )
+  }
+</Base>
+
+<style>
+  .hero {
+    padding-block: clamp(2rem, 5vw, 4rem) clamp(2rem, 4vw, 3rem);
+  }
+
+  .motto {
+    margin: 1.75rem 0 0;
+    text-align: center;
+    font-weight: 700;
+    color: var(--navy);
+    font-size: var(--step-1);
+  }
+
+  .big {
+    font-size: 1.5rem;
+    color: var(--navy);
+  }
+
+  .small {
+    font-size: var(--step--1);
+  }
+
+  /* 英文頁：區塊標題下一行說明這區內容是中文 */
+  .note {
+    margin: 0.25rem 0 0;
+    font-weight: 700;
+    color: var(--navy);
+  }
+
+  .posts-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.7fr) minmax(0, 2fr);
+    gap: 1.5rem 4rem;
+  }
+
+  .quests {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+    gap: 1rem;
+  }
+
+  .quest {
+    background: var(--paper);
+    border: var(--frame);
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+  }
+
+  .quest-kind {
+    display: inline-block;
+    margin: 0 0 0.25rem;
+    padding: 0 0.6rem;
+    border-radius: 6px;
+    background: var(--orange-soft);
+    color: var(--ember);
+    font-weight: 700;
+    font-size: 0.95rem;
+    line-height: 1.7;
+  }
+
+  .quest h3 {
+    margin-bottom: 0.25rem;
+  }
+
+  .quest-text {
+    margin-bottom: 0.4rem;
+  }
+
+  .quest-progress {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    font-weight: 700;
+    font-size: var(--step--1);
+    color: var(--navy);
+  }
+
+  .dot {
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 50%;
+    background: var(--orange);
+    box-shadow: 0 0 0 3px var(--orange-soft);
+  }
+
+  .channel-head {
+    align-items: center;
+  }
+
+  .items {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .contact h2 {
+    margin-bottom: 0.75rem;
+  }
+
+  @media (max-width: 820px) {
+    .posts-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

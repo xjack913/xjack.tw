@@ -1,12 +1,18 @@
 ---
 import { Image } from 'astro:assets';
 import { formatDate, postUrl, type Post } from '../lib/blog';
+import type { Lang } from '../i18n/lang';
+import { t } from '../i18n/ui';
 
 interface Props {
   posts: Post[];
   compact?: boolean;
+  /** 英文頁：文章本身是中文，標題、出處、摘要包 lang="zh-Hant-TW"，標題前加「in Chinese」標籤 */
+  lang?: Lang;
 }
-const { posts, compact = false } = Astro.props;
+const { posts, compact = false, lang = 'zh' } = Astro.props;
+const en = lang === 'en';
+const zhAttr = en ? 'zh-Hant-TW' : undefined;
 ---
 
 <ol class:list={['posts', { compact }]}>
@@ -22,10 +28,11 @@ const { posts, compact = false } = Astro.props;
               <time class="num date" datetime={post.data.date.toISOString().slice(0, 10)}>
                 {formatDate(post.data.date)}
               </time>
-              {post.data.origin && !compact ? <span class="origin">{post.data.origin}</span> : null}
+              {post.data.origin && !compact ? <span class="origin" lang={zhAttr}>{post.data.origin}</span> : null}
+              {en && <span class="zh-label">{t(lang, 'inChinese')}</span>}
             </span>
-            <span class="title">{post.data.title}</span>
-            {post.data.excerpt && !compact ? <span class="excerpt">{post.data.excerpt}</span> : null}
+            <span class="title" lang={zhAttr}>{post.data.title}</span>
+            {post.data.excerpt && !compact ? <span class="excerpt" lang={zhAttr}>{post.data.excerpt}</span> : null}
           </span>
         </a>
       </li>

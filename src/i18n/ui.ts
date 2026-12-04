@@ -18,13 +18,50 @@ export const ui = {
     homeAria: '叉傑克 XJack 首頁',
     langSwitchAria: '語言切換',
     socialAria: '社群連結',
-    footerBelief: '最好 20 年前開始；第二好的開始時間，就是現在。',
     footerSign: '。存檔完成，下次見。',
     footerFacebook: 'Facebook 粉絲專頁',
     footerRq: 'RQ 跑力',
     footerRss: 'RSS 訂閱',
     rssPosts: '叉傑克的文章',
     rssTongdad: '桐爸日記漫畫',
+    // ── 首頁（Task 4）：{0}、{1} 是數字的位置，元件用 tParts() 切開後把數字包進 <b> ──
+    homeAchTitle: '每年解鎖的成就',
+    homeAchCount: '目前解鎖 {0} 個成就、累積 {1} 點成就點數。',
+    homeAchMore: '看全部成就',
+    homeQuests: '任務日誌',
+    homeUpdated: '更新於 {0}',
+    homeChannel: '世界頻道',
+    // 以下三句只在英文頁出現（說明區塊內容是中文）；中文頁不顯示，值只是對照用
+    homeChannelNote: '粉絲專頁的精選貼文，內容是中文。',
+    homeGear: '裝備欄',
+    homeGearMore: '看全部裝備',
+    homeLog: '冒險日誌',
+    homeLogText: '訓練日誌、比賽心得、馬拉松數據、創業和育兒，十年寫了 {0} 篇。',
+    homeLogNote: '冒險日誌是用中文寫的。',
+    homeLogMore: '翻開日誌',
+    inChinese: '中文',
+    // ── 首頁角色卡 ──
+    cardAria: '叉傑克的角色卡',
+    cardTitle: '稱號：',
+    cardClassesAria: '職業',
+    cardXpYear: 'RQ 跑力 第 {0} 年',
+    cardXpLeft: '離下一個週年還有 {0} 天',
+    cardXpAria: 'RQ 跑力今年的經驗值',
+    cardAchievements: '看我的成就',
+    cardCharacter: '打開角色檔案',
+    cardStats: '自評屬性',
+    cardStatsNote: '（數字是我自己給的）',
+    lapsCaption: '每一年是跑錶上的一圈：柱子上的數字是那一年解鎖幾個成就，橘點代表那一年有傳說級的時刻。點年份看那一年發生了什麼。',
+    lapsCount: '，記了 {0} 件事',
+    // ── 世界頻道（粉專精選）──
+    fbReadMore: '看完整貼文',
+    fbFollow: '追蹤粉專',
+    // ── 裝備卡 ──
+    gearGo: '看看',
+    // ── Work with me（英文首頁、英文角色檔案；中文頁目前不用）──
+    workTitle: '合作邀約',
+    workLinkedin: '合作請到 LinkedIn 找我。',
+    workSocial: '想組隊聊天，私訊粉絲專頁，我會親自回。',
   },
   en: {
     skipLink: 'Skip to main content',
@@ -38,13 +75,44 @@ export const ui = {
     homeAria: 'XJack home',
     langSwitchAria: 'Language',
     socialAria: 'Social links',
-    footerBelief: 'The best time to start was 20 years ago. The second best time is now.',
     footerSign: '. Game saved. See you next time.',
     footerFacebook: 'Facebook page',
     footerRq: 'RQ RunningQuotient',
     footerRss: 'RSS feed (in Chinese)',
     rssPosts: "XJack's posts (in Chinese)",
     rssTongdad: "Tong Dad's Diary comics (in Chinese)",
+    homeAchTitle: 'Achievements unlocked, year by year',
+    homeAchCount: 'So far: {0} achievements unlocked, {1} achievement points earned.',
+    homeAchMore: 'See all achievements',
+    homeQuests: 'Quest Log',
+    homeUpdated: 'Updated {0}',
+    homeChannel: 'World Chat',
+    homeChannelNote: 'Highlights from my Facebook page, in Chinese.',
+    homeGear: 'Equipped Gear',
+    homeGearMore: 'See all gear',
+    homeLog: 'Adventure Log',
+    homeLogText: 'Training logs, race reports, marathon data, startup life and parenting: {0} posts in ten years.',
+    homeLogNote: 'My Adventure Log is written in Chinese.',
+    homeLogMore: 'Open the log (in Chinese)',
+    inChinese: 'in Chinese',
+    cardAria: "XJack's character card",
+    cardTitle: 'Title: ',
+    cardClassesAria: 'Classes',
+    cardXpYear: 'RQ RunningQuotient, year {0}',
+    cardXpLeft: '{0} days to the next anniversary',
+    cardXpAria: "RQ RunningQuotient's XP this year",
+    cardAchievements: 'See my achievements',
+    cardCharacter: 'Open character sheet',
+    cardStats: 'Stats',
+    cardStatsNote: ' (self-rated, obviously)',
+    lapsCaption: 'Each year is one lap on a running watch: the number on each bar is how many achievements I unlocked that year, and an orange dot means a Legendary moment. Tap a year to see what happened.',
+    lapsCount: ', {0} achievements',
+    fbReadMore: 'Read the full post',
+    fbFollow: 'Follow',
+    gearGo: 'Take a look',
+    workTitle: 'Work with me',
+    workLinkedin: 'For partnerships, reach me on LinkedIn.',
+    workSocial: 'Just want to party up and chat? Message my Facebook page. I reply myself.',
   },
 } as const;
 
@@ -52,4 +120,10 @@ export type UiKey = keyof typeof ui.zh;
 
 export function t(lang: Lang, key: UiKey): string {
   return ui[lang][key];
+}
+
+// 有數字要插進去的句子：用 {0}、{1} 標位置，切成前後幾段，元件自己把數字包進 <b>。
+// 例：tParts('zh', 'homeUpdated') → ['更新於 ', '']
+export function tParts(lang: Lang, key: UiKey): string[] {
+  return t(lang, key).split(/\{\d\}/);
 }

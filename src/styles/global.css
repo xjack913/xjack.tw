@@ -221,6 +221,17 @@ a:hover {
   box-shadow: 4px 4px 0 var(--navy);
 }
 
+/* 英文頁：中文內容（文章、粉專貼文）旁的「in Chinese」小標籤；字級跟日期差不多，長輩也看得清楚 */
+.zh-label {
+  padding: 0 0.4rem;
+  border: 1.5px solid var(--navy);
+  border-radius: 4px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--navy);
+}
+
 .visually-hidden {
   position: absolute !important;
   width: 1px;

@@ -1,15 +1,27 @@
 ---
 // 裝備卡：像魔獸世界的物品說明框（品質標籤、取得時間、說明、最底下一行小字）
-import { qualityLabel, type Project } from '../data/projects';
+import Tx from './Tx.astro';
+import { qualityLabelFor, statusLabelFor, type Project } from '../data/projects';
 import { trackRq } from '../data/site';
+import type { Lang } from '../i18n/lang';
+import { pick } from '../i18n/localize';
+import { t } from '../i18n/ui';
 
 interface Props {
   project: Project;
   compact?: boolean;
   /** 卡片名稱的標題層級：作品頁直接在 h1 底下用 2，首頁在「裝備欄」h2 底下用 3 */
   level?: 2 | 3;
+  lang?: Lang;
 }
-const { project: p, compact = false, level = 3 } = Astro.props;
+const { project: p, compact = false, level = 3, lang = 'zh' } = Astro.props;
+const en = lang === 'en';
+// 英文缺值時退回中文並標 data-missing-en（check-i18n 會列出來）
+const f = (key: 'name' | 'summary' | 'flavor' | 'urlLabel') => pick(p, key, lang);
+const field = (key: string) => `projects[${p.id}].${key}`;
+// 圖片說明缺英文時寧可留空，也不要把中文塞進英文頁的 alt
+const imageAlt = en ? (p.en?.imageAlt ?? '') : (p.imageAlt ?? '');
+const urlLabel = p.urlLabel ? f('urlLabel') : { value: t(lang, 'gearGo'), fallback: false };
 const Heading = `h${level}`;
 const external = p.url && !p.url.startsWith('/');
 ---
@@ -25,24 +37,30 @@ const external = p.url && !p.url.startsWith('/');
         tabindex="-1"
         aria-hidden="true"
       >
-        <img src={p.image} alt={p.imageAlt ?? ''} loading="lazy" width="1200" height="630" />
+        <img src={p.image} alt={imageAlt} loading="lazy" width="1200" height="630" />
       </a>
     )
   }
   <div class="text">
     <p class="meta">
-      <span class:list={['quality', p.quality]}>{qualityLabel[p.quality]}</span>
+      <span class:list={['quality', p.quality]}>{qualityLabelFor(lang)[p.quality]}</span>
       <span class="num period">{p.period}</span>
-      <span class="status">{p.status}</span>
+      <span class="status">{statusLabelFor(lang, p.status)}</span>
     </p>
-    <Heading class="name">{p.name}</Heading>
-    <p class="summary">{p.summary}</p>
-    {p.flavor && !compact && <p class="flavor">「{p.flavor}」</p>}
+    <Heading class="name"><Tx v={f('name')} field={field('name')} /></Heading>
+    <p class="summary"><Tx v={f('summary')} field={field('summary')} /></p>
+    {
+      p.flavor && !compact && (
+        <p class="flavor">
+          {en ? '“' : '「'}<Tx v={f('flavor')} field={field('flavor')} />{en ? '”' : '」'}
+        </p>
+      )
+    }
     {
       p.url && (
         <p class="go">
           <a href={trackRq(p.url)} target={external ? '_blank' : undefined} rel={external ? 'noopener' : undefined}>
-            {p.urlLabel ?? '看看'}
+            <Tx v={urlLabel} field={field('urlLabel')} />
           </a>
         </p>
       )

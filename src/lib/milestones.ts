@@ -1,4 +1,6 @@
 import { milestones, type Milestone, type MilestoneCategory } from '../data/milestones';
+import type { Lang } from '../i18n/lang';
+import { pick, type Localized } from '../i18n/localize';
 
 export const categories: Record<MilestoneCategory, string> = {
   rq: '創業',
@@ -47,10 +49,21 @@ export const formatMilestoneDate = (date: string) => date.replaceAll('-', '.');
 /** 分段圖從跑力計算器那年開始一年一圈，更早的東華求學時期併成一格「起跑前」 */
 export const LAP_START = 2013;
 
-/** 首頁分段圖：每年一圈，記錄件數與那一年的代表事件 */
-export function laps() {
+/** 分段圖上那一年的代表事件要顯示的字：有短標題用短標題，英文缺短標題但有英文標題就用英文標題 */
+function headlineOf(m: Milestone, lang: Lang): { what: Localized; field: string } {
+  const key = m.short ? 'short' : 'title';
+  const what = pick(m, key, lang);
+  if (what.fallback && key === 'short') {
+    const title = pick(m, 'title', lang);
+    if (!title.fallback) return { what: title, field: `milestones[${m.date}].title` };
+  }
+  return { what, field: `milestones[${m.date}].${key}` };
+}
+
+/** 首頁分段圖：每年一圈，記錄件數與那一年的代表事件（what：要顯示的字；field：缺英文時回報的欄位名） */
+export function laps(lang: Lang = 'zh') {
   const years = [...byYear().entries()].sort((a, b) => a[0] - b[0]);
-  const pick = (list: Milestone[]) => {
+  const pickHeadline = (list: Milestone[]) => {
     const chronological = [...list].reverse();
     return chronological.find((m) => m.lap) ?? chronological.find((m) => m.major) ?? chronological[0];
   };
@@ -62,7 +75,12 @@ export function laps() {
           label: `~${LAP_START - 1}`,
           count: before.length,
           majors: before.filter((m) => m.major).length,
-          headline: { title: '新手村：東華資工與 GAMELab', short: '新手村：東華' } as Pick<Milestone, 'title' | 'short'>,
+          // 新手村這格不是單一里程碑，字直接寫在這裡（完整名稱：新手村：東華資工與 GAMELab／Starting zone: NDHU CSIE & GAMELab，分段圖只用短的）
+          what: {
+            value: lang === 'en' ? 'Starting zone' : '新手村：東華',
+            fallback: false,
+          } as Localized,
+          field: 'laps.prelude',
         },
       ]
     : [];
@@ -75,7 +93,7 @@ export function laps() {
         label: String(year),
         count: list.length,
         majors: list.filter((m) => m.major).length,
-        headline: pick(list) as Pick<Milestone, 'title' | 'short'>,
+        ...headlineOf(pickHeadline(list), lang),
       })),
   ];
 }

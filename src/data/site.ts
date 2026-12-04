@@ -42,11 +42,46 @@ export const person = {
     { name: '理財', value: 80, note: '買了就不動的大盤市值仔' },
   ],
 
-  // 英文版（Task 4 會補齊其餘欄位）：目前只有 meta 用的介紹、座右銘、標語
+  // 英文版：欄位跟上面的中文一一對應，改中文時記得看這裡要不要跟著改。
+  // 英文讀者優先順序是海外跑者 > 合作夥伴 > 投資人 > 學術圈，所以 hello 第一句先講 RQ 跟跑步科學化訓練，桐爸和魔獸放後面
   en: {
     intro: "Engineer-turned-founder of RQ RunningQuotient, Tongtong's dad, gamer, and advocate of science-based running training.",
     motto: 'I believe every second of life matters.',
     tagline: 'Founder of RQ RunningQuotient, Tong Dad',
+    belief: 'The best time to start was 20 years ago. The second best time is now.',
+    title: 'Tong Dad',
+    roles: [
+      'Co-founder and CEO of RQ RunningQuotient',
+      'Advocate of science-based running training',
+      "Tongtong's dad",
+      'Buy-the-whole-market index investor',
+      'Longtime World of Warcraft player',
+    ],
+    // 順序跟 classes 一樣：主職、興趣、本命
+    classes: [
+      { kind: 'Day job', name: 'Founder' },
+      { kind: 'Hobby', name: 'Helping runners' },
+      { kind: 'True calling', name: 'WoW player' },
+    ],
+    hello:
+      "I co-founded RQ RunningQuotient to bring science-based training to everyday runners. It began as a little Runlevel calculator I wrote for Coach Kuo-Feng Hsu and somehow became a company. Now I lead the team by day, build games with my daughter Tongtong by night, and raid in Azeroth after midnight, twenty years and counting.",
+    // 順序跟 stats 一樣，數值共用中文那邊的 value；跑步那格是真的 Runlevel，不是自評
+    stats: [
+      { name: 'Coding', note: 'Been coding since GAMELab at NDHU' },
+      { name: 'Gaming', note: 'Was leading raids in Azeroth 20 years ago' },
+      { name: 'Running', note: 'Runlevel, half marathon 1:53, still training' },
+      { name: 'Dad', note: 'Final score is up to Tongtong' },
+      { name: 'Money', note: 'Buys the whole market, then never touches it' },
+    ],
+    knowsAbout: [
+      'Science-based running training',
+      'Runlevel',
+      'Marathon training',
+      'Sports data analysis',
+      'Software development',
+      'Running a startup',
+    ],
+    portraitAlt: 'XJack in a black RQ RunningQuotient T-shirt, arms crossed, half-length photo',
   },
 };
 

@@ -21,7 +21,7 @@ const signName = lang === 'en' ? person.nameEn : `${person.name} ${person.nameEn
     <div class="sign">
       <Mark size={44} tone="white" />
       <div>
-        <p class="motto">{lang === 'en' ? t(lang, 'footerBelief') : person.belief}</p>
+        <p class="motto">{lang === 'en' ? person.en.belief : person.belief}</p>
         <p class="small">© {year} {signName}{t(lang, 'footerSign')}</p>
       </div>
     </div>

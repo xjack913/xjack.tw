@@ -1,6 +1,24 @@
 ---
 // 首頁角色卡：頭像＋等級、稱號、職業、自評屬性、RQ 經驗值條。
 import { person } from '../data/site';
+import { localePath, type Lang } from '../i18n/lang';
+import { t, tParts } from '../i18n/ui';
+
+interface Props {
+  lang?: Lang;
+}
+const { lang = 'zh' } = Astro.props;
+const en = lang === 'en';
+// 英文版的文字都在 person.en（順序跟中文一一對應，數值共用中文那邊的）
+const card = {
+  title: en ? person.en.title : person.title,
+  classes: en ? person.en.classes : person.classes,
+  hello: en ? person.en.hello : person.hello,
+  portraitAlt: en ? person.en.portraitAlt : '叉傑克穿著 RQ 跑力黑色 T 恤、雙手抱胸的半身照',
+  stats: person.stats.map((s, i) => (en ? { ...s, ...person.en.stats[i] } : s)),
+};
+const yearParts = tParts(lang, 'cardXpYear');
+const leftParts = tParts(lang, 'cardXpLeft');
 
 // RQ 跑力 2016-03-15 創立：算第幾年、離下一個週年還有幾天（建置時先算一次，瀏覽器開啟時再更新）
 const FOUNDED = { y: 2016, m: 2, d: 15 };
@@ -18,11 +36,11 @@ function rqYear(now = new Date()) {
 const xp = rqYear();
 ---
 
-<article class="card frame" aria-label="叉傑克的角色卡">
+<article class="card frame" aria-label={t(lang, 'cardAria')}>
   <div class="portrait">
     <img
       src="/images/xjack-portrait.jpg"
-      alt="叉傑克穿著 RQ 跑力黑色 T 恤、雙手抱胸的半身照"
+      alt={card.portraitAlt}
       width="960"
       height="960"
       fetchpriority="high"
@@ -31,14 +49,15 @@ const xp = rqYear();
   </div>
 
   <div class="info">
-    <p class="title">稱號：{person.title}</p>
+    <p class="title">{t(lang, 'cardTitle')}{card.title}</p>
     <h1>
-      <span class="name">{person.name}</span>
+      {/* 英文版只放 XJack：中文名「叉傑克」留給中文頁 */}
+      {!en && <span class="name">{person.name}</span>}
       <span class="name-en num">{person.nameEn}</span>
     </h1>
-    <ul class="classes" aria-label="職業">
+    <ul class="classes" aria-label={t(lang, 'cardClassesAria')}>
       {
-        person.classes.map((c) => (
+        card.classes.map((c) => (
           <li>
             <span class="kind">{c.kind}</span>
             {c.name}
@@ -46,17 +65,17 @@ const xp = rqYear();
         ))
       }
     </ul>
-    <p class="hello">{person.hello}</p>
+    <p class="hello">{card.hello}</p>
 
     <div class="xp" data-xp>
       <div class="xp-head">
-        <span>RQ 跑力 第 <b class="num" data-xp-nth>{xp.nth}</b> 年</span>
-        <span class="muted">離下一個週年還有 <b class="num" data-xp-left>{xp.left}</b> 天</span>
+        <span>{yearParts[0]}<b class="num" data-xp-nth>{xp.nth}</b>{yearParts[1]}</span>
+        <span class="muted">{leftParts[0]}<b class="num" data-xp-left>{xp.left}</b>{leftParts[1]}</span>
       </div>
       <div
         class="xp-bar"
         role="progressbar"
-        aria-label="RQ 跑力今年的經驗值"
+        aria-label={t(lang, 'cardXpAria')}
         aria-valuemin="0"
         aria-valuemax="100"
         aria-valuenow={xp.pct}
@@ -67,16 +86,16 @@ const xp = rqYear();
     </div>
 
     <p class="actions">
-      <a class="btn" href="/timeline/">看我的成就</a>
-      <a class="btn ghost" href="/about/">打開角色檔案</a>
+      <a class="btn" href={localePath(lang, '/timeline/')}>{t(lang, 'cardAchievements')}</a>
+      <a class="btn ghost" href={localePath(lang, '/about/')}>{t(lang, 'cardCharacter')}</a>
     </p>
   </div>
 
   <div class="stats">
-    <p class="stats-title">自評屬性<span class="muted">（數字是我自己給的）</span></p>
+    <p class="stats-title">{t(lang, 'cardStats')}<span class="muted">{t(lang, 'cardStatsNote')}</span></p>
     <dl>
       {
-        person.stats.map((s) => (
+        card.stats.map((s) => (
           <div class="stat">
             <dt>{s.name}</dt>
             <dd>

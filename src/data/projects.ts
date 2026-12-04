@@ -1,6 +1,7 @@
 // 裝備欄（作品）：自己做出來、別人點得到的東西。首頁取 featured，裝備頁全部列出。
 // quality 借魔獸世界的物品品質：legendary 傳說（橘）、epic 史詩（紫）、rare 稀有（藍）。
 // flavor 是物品說明底下那行小字，放一句好玩的話。
+import type { Lang } from '../i18n/lang';
 
 export type Quality = 'legendary' | 'epic' | 'rare';
 
@@ -9,6 +10,23 @@ export const qualityLabel: Record<Quality, string> = {
   epic: '史詩',
   rare: '稀有',
 };
+
+const qualityLabelEn: Record<Quality, string> = {
+  legendary: 'Legendary',
+  epic: 'Epic',
+  rare: 'Rare',
+};
+
+export const qualityLabelFor = (lang: Lang) => (lang === 'en' ? qualityLabelEn : qualityLabel);
+
+// 狀態只有三種，英文用對照表，不必每筆各寫一次
+const statusLabelEn: Record<Project['status'], string> = {
+  進行中: 'In progress',
+  已完成: 'Completed',
+  連載中: 'Ongoing',
+};
+
+export const statusLabelFor = (lang: Lang, status: Project['status']) => (lang === 'en' ? statusLabelEn[status] : status);
 
 export interface Project {
   id: string;
@@ -23,6 +41,8 @@ export interface Project {
   image?: string;
   imageAlt?: string;
   featured?: boolean;
+  /** 英文版（英文首頁、英文裝備頁用）；period 是年份不用翻，status 走 statusLabelFor */
+  en?: { name?: string; summary?: string; flavor?: string; urlLabel?: string; imageAlt?: string };
 }
 
 export const projects: Project[] = [
@@ -40,6 +60,15 @@ export const projects: Project[] = [
     image: '/images/projects/rq.jpg',
     imageAlt: 'RQ 跑力圖卡：2013 跑力計算器上線、2016 共同創立、2019 第二代即時跑力、2023 註冊破 10 萬、2026 十週年',
     featured: true,
+    en: {
+      name: 'RQ RunningQuotient',
+      summary:
+        'Turns the data on your watch into training you can actually understand: Runlevel, workouts, training load. Over 100,000 runners have used it, and now an AI coach, "Coach Kuo-Feng Hsu × AI", trains with you.',
+      flavor: 'I just wanted to write Coach Kuo-Feng Hsu a little program to calculate Runlevel. It turned into a company.',
+      urlLabel: 'Visit RQ RunningQuotient',
+      imageAlt:
+        'RQ RunningQuotient card: 2013 Runlevel calculator launched, 2016 co-founded, 2019 second-gen real-time Runlevel, 2023 over 100,000 sign-ups, 2026 10th anniversary',
+    },
   },
   {
     id: 'ten-year-bet',
@@ -54,6 +83,14 @@ export const projects: Project[] = [
     image: '/images/projects/ten-year-bet.jpg',
     imageAlt: '十年之約網站畫面：岳母與叉傑克的對戰卡和比數板',
     featured: true,
+    en: {
+      name: 'Ten-Year Bet with My Mother-in-Law',
+      summary:
+        'My swing-trading mother-in-law vs. me, the buy-the-whole-market guy. NT$1 million each, one round settled every six months, ten years, all in public. The site updates our net asset value every trading day.',
+      flavor: 'Let the market handle the money. Save your time for what really matters.',
+      urlLabel: 'See the current score (in Chinese)',
+      imageAlt: 'The ten-year bet site: battle cards for my mother-in-law and me, plus the scoreboard',
+    },
   },
   {
     id: 'tong-cat-island',
@@ -68,6 +105,14 @@ export const projects: Project[] = [
     image: '/images/projects/tong-cat-island.jpg',
     imageAlt: '桐桐貓貓島：桐桐用鉛筆畫的貓貓島設計圖',
     featured: true,
+    en: {
+      name: "Tongtong's Cat Island",
+      summary:
+        'Tongtong drew the design and I turned it into a playable 3D cat island: 50 cats doing high jumps, putting on shows and writing diaries, plus math lessons with Zhuyin.',
+      flavor: 'Island owner: Tongtong. Engineer: Dad.',
+      urlLabel: 'Visit the island (in Chinese)',
+      imageAlt: "Tongtong's pencil drawing of her cat island design",
+    },
   },
   {
     id: 'tongba-diary',

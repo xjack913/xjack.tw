@@ -1,7 +1,17 @@
 ---
 // 首頁「世界頻道」：粉專精選三篇（風格、領域各不同）。資料由 scripts/sync-fb-featured.mjs 產生。
 // 不用臉書官方的貼文嵌入：沒登入臉書的訪客只會看到空框。
+// 英文頁：貼文本身是中文，標籤和內文包 lang="zh-Hant-TW"，日期旁加「in Chinese」標籤
 import feed from '../data/fb-featured.json';
+import type { Lang } from '../i18n/lang';
+import { t } from '../i18n/ui';
+
+interface Props {
+  lang?: Lang;
+}
+const { lang = 'zh' } = Astro.props;
+const en = lang === 'en';
+const zhAttr = en ? 'zh-Hant-TW' : undefined;
 
 const fmt = new Intl.DateTimeFormat('zh-TW', {
   timeZone: 'Asia/Taipei',
@@ -20,11 +30,12 @@ const date = (iso: string) => fmt.format(new Date(iso)).replaceAll('/', '.');
           {p.image && <img src={p.image} alt="" loading="lazy" decoding="async" width="720" height="495" />}
           <span class="body">
             <span class="meta">
-              <span class="tag">{p.tag}</span>
+              <span class="tag" lang={zhAttr}>{p.tag}</span>
               <time class="num" datetime={p.date}>{date(p.date)}</time>
+              {en && <span class="zh-label">{t(lang, 'inChinese')}</span>}
             </span>
-            <span class="text">{p.text}</span>
-            <span class="go">看完整貼文</span>
+            <span class="text" lang={zhAttr}>{p.text}</span>
+            <span class="go">{t(lang, 'fbReadMore')}</span>
           </span>
         </a>
       </li>
