@@ -44,9 +44,9 @@ export const milestones: Milestone[] = [
     text: '出生在臺北的雲林人，到花蓮唸國立東華大學資訊工程學系。大學、碩士加上博士班，在東華待了十二年，也是在東華認識了桐媽。',
     lap: true,
     en: {
-      title: 'Enrolled in NDHU Computer Science',
+      title: 'Spawned in the starting zone: NDHU Computer Science',
       short: 'NDHU CSIE',
-      text: "I'm a Yunlin kid born in Taipei, and I went to Hualien to study at National Dong Hwa University's Department of Computer Science and Information Engineering. Bachelor's, master's and PhD added up to twelve years at NDHU. It's also where I met my wife.",
+      text: "I'm a Yunlin kid born in Taipei, and I went to Hualien to study at National Dong Hwa University's Department of Computer Science and Information Engineering. Bachelor's, master's and PhD program added up to twelve years at NDHU. It's also where I met my wife.",
     },
   },
   {
@@ -182,7 +182,7 @@ export const milestones: Milestone[] = [
       title: 'Paper: "Fractal Territory Board Game"',
       short: 'IGIC paper',
       text: 'Published at the 2011 IEEE International Games Innovation Conference (Chapman University, USA).',
-      linkLabel: 'Publication list',
+      linkLabel: 'Publication list (in Chinese)',
     },
   },
   {
@@ -252,7 +252,7 @@ export const milestones: Milestone[] = [
     en: {
       title: 'The Runlevel calculator goes live',
       short: 'Runlevel calc',
-      text: 'A Runlevel calculator I built with Kuo-Feng Hsu and Yi-Ying Tseng: enter a race result and it gives you your Runlevel, paces for five training intensities, and heart rate zones. This is where RQ began.',
+      text: 'A Runlevel calculator I built with Kuo-Feng Hsu and a teammate: enter a race result and it gives you your Runlevel, paces for five training intensities, and heart rate zones. This is where RQ began.',
       linkLabel: "Kuo-Feng's article (in Chinese)",
     },
   },
@@ -435,7 +435,7 @@ export const milestones: Milestone[] = [
     linkLabel: '看報導',
     en: {
       title: 'Interviewed as a certified heart rate coach',
-      text: 'Interviewed by running.biji.co together with Wen-Yen Yu, Yi-Yuan Lin and Cheng-Han Chen about why breaking your PB starts with heart rate training.',
+      text: 'Interviewed by running.biji.co together with three fellow certified heart rate coaches about why breaking your PB starts with heart rate training.',
       linkLabel: 'News story (in Chinese)',
     },
   },
@@ -544,7 +544,7 @@ export const milestones: Milestone[] = [
     link: '/blog/b-201806-blog-post/',
     linkLabel: '讀文章',
     en: {
-      title: 'First run with a visually impaired running group',
+      title: 'First run with a running group for visually impaired runners',
       text: 'Discovering the beauty of Kaohsiung on foot.',
       linkLabel: 'Read (in Chinese)',
     },
@@ -649,7 +649,7 @@ export const milestones: Milestone[] = [
     linkLabel: '讀回顧文',
     en: {
       title: 'RQ project: coaching everyday runners',
-      text: 'Coach Lo U Ian launched RQ project, recruiting everyday runners for full one-on-one online coaching and publishing all of their training. The same year we started sponsoring athlete Chi-Ju Li.',
+      text: 'Coach Lo U Ian launched RQ project, recruiting everyday runners for full one-on-one online coaching and publishing all of their training. The same year we started sponsoring an elite runner.',
       linkLabel: 'Look-back post (in Chinese)',
     },
   },
@@ -662,7 +662,7 @@ export const milestones: Milestone[] = [
     linkLabel: '看貼文',
     en: {
       title: 'Ran the Tianzhong Marathon with my fiancée in a bridal veil',
-      text: "A few months before our wedding, my wife-to-be ran the Tianzhong Marathon with me, wearing a bridal veil the whole way. I ran Tianzhong five years in a row, and it's still number one in my heart.",
+      text: "A few months before our wedding, my wife-to-be ran the Tianzhong Marathon with me in a bridal veil. I ran Tianzhong five years in a row, and it's still number one in my heart.",
       linkLabel: 'Post (in Chinese)',
     },
   },
@@ -677,9 +677,9 @@ export const milestones: Milestone[] = [
     major: true,
     lap: true,
     en: {
-      title: 'Married my wife',
+      title: 'Got married',
       short: 'Married',
-      text: 'Married my wife, whom I met at NDHU. We built our wedding around a road race.',
+      text: 'Married my wife, whom I met at NDHU, with a wedding built around a road race.',
       linkLabel: 'Post (in Chinese)',
     },
   },
@@ -705,7 +705,7 @@ export const milestones: Milestone[] = [
     linkLabel: '讀回顧文',
     en: {
       title: 'Exclusive distributor of STRYD running power meters',
-      text: "So runners in Taiwan could actually buy running power meters and understand how to use them, with after-sales support that lasts longer than the manufacturer's own. RQ started doing power analysis too.",
+      text: "Making sure runners in Taiwan could buy running power meters and actually understand them, with after-sales support that lasts longer than the manufacturer's. RQ started doing power analysis too.",
       linkLabel: 'Look-back post (in Chinese)',
     },
   },
@@ -718,7 +718,7 @@ export const milestones: Milestone[] = [
     linkLabel: '看貼文',
     en: {
       title: 'Moved our training camps online',
-      text: 'COVID stopped every in-person group workout, so RQ went from just providing the system to getting in the game ourselves, moving workouts, data and discussion boards online as one package. After that, Kuo-Feng Hsu and I ran a series of online training camps: 5K speed, sub-4 first marathon, and full marathon.',
+      text: 'COVID shut down every in-person group workout, so RQ went from just providing the system to getting in the game ourselves, moving workouts, data and discussion boards online as one package. After that, Kuo-Feng Hsu and I ran a series of online training camps: 5K speed, sub-4 first marathon, and full marathon.',
       linkLabel: 'Post (in Chinese)',
     },
   },
@@ -743,7 +743,7 @@ export const milestones: Milestone[] = [
     link: 'https://www.runningquotient.com/announcement/view/31',
     linkLabel: '看公告',
     en: {
-      title: 'RQ workouts sync automatically to Garmin watches',
+      title: 'RQ workouts now sync to Garmin watches automatically',
       linkLabel: 'Announcement (in Chinese)',
     },
   },
@@ -759,7 +759,7 @@ export const milestones: Milestone[] = [
     en: {
       title: 'Online courses during the pandemic',
       short: 'Online courses',
-      text: "When Taiwan raised its COVID alert level, I invited our core coaches to launch a series of online courses: Kuo-Feng Hsu's key strength for runners, live run-in-place sessions and KFCS coach training; Wen-Yen Yu's bodyweight training; and Cheng-Han Chen's Taipei Marathon race prep.",
+      text: "When Taiwan raised its COVID alert level, I invited our core coaches to launch a series of online courses: Kuo-Feng Hsu's key strength for runners, live run-in-place sessions and KFCS coach training, plus bodyweight training and Taipei Marathon race prep from two more of our coaches.",
       linkLabel: 'Look-back post (in Chinese)',
     },
   },
@@ -771,8 +771,8 @@ export const milestones: Milestone[] = [
     link: '/blog/1277/',
     linkLabel: '讀文章',
     en: {
-      title: "Tongtong's running-themed first birthday grab",
-      text: 'We held her zhuazhou at home during the pandemic. In this first-birthday tradition the baby grabs an object that "predicts" her future, and we matched each of the 12 professions with a little running item.',
+      title: "Tongtong's running-themed zhuazhou",
+      text: 'We held her zhuazhou, the first-birthday tradition where a baby picks an item that "predicts" her future, at home during the pandemic. Each of the 12 professions on the table got its own little running item.',
       linkLabel: 'Read (in Chinese)',
     },
   },
@@ -874,8 +874,8 @@ export const milestones: Milestone[] = [
     link: 'https://www.runningquotient.com/announcement/view/105',
     linkLabel: '看公告',
     en: {
-      title: 'Rebranded as RQ RunningQuotient',
-      text: 'A brand refresh: the new logo added an arcsecond mark (″) to stand for precision in time, and we locked in our slogan, Make Every Second Count.',
+      title: "RQ's big rebrand: new logo, new slogan",
+      text: "A brand refresh that made RQ's Chinese name official. The new logo added an arcsecond mark (″) to stand for precision in time, and we locked in our slogan, Make Every Second Count.",
       linkLabel: 'Announcement (in Chinese)',
     },
   },
@@ -928,7 +928,7 @@ export const milestones: Milestone[] = [
     linkLabel: '聽節目',
     en: {
       title: 'Interviewed on the TriYang podcast',
-      text: 'Episode 116, hosted by Chih-Hsiang Yang.',
+      text: "Episode 116: a one-on-one interview with the show's host.",
       linkLabel: 'Listen (in Chinese)',
     },
   },
@@ -980,7 +980,7 @@ export const milestones: Milestone[] = [
     linkLabel: '看貼文',
     en: {
       title: 'Turned 40',
-      text: '"Forty, the age of no more doubts. Maybe it\'s true." The barbershop auntie stopped calling me "little bro," but luckily the breakfast shop auntie still calls me "handsome."',
+      text: '"Maybe I really am past the age of doubt." The barbershop auntie stopped calling me "little bro," but luckily the breakfast shop auntie still calls me "handsome."',
       linkLabel: 'Post (in Chinese)',
     },
   },
@@ -1379,7 +1379,7 @@ export const milestones: Milestone[] = [
     linkLabel: '看貼文',
     en: {
       title: 'AI joins RQ development',
-      text: 'Over the nine-day Lunar New Year break I pushed the product forward with AI and shipped 20-plus PRs. Over the next three weeks we got through what used to be three months of development.',
+      text: 'Over the nine-day Lunar New Year break I pushed the product forward with AI and worked through 20-plus PRs. Over the next three weeks we got through what used to be three months of development.',
       linkLabel: 'Post (in Chinese)',
     },
   },
@@ -1496,7 +1496,7 @@ export const milestones: Milestone[] = [
     link: fb('1498809428926943'),
     linkLabel: '看講稿',
     en: {
-      title: 'Parent speech at a graduation ceremony',
+      title: "Spoke for the parents at Tongtong's graduation",
       text: 'I was invited to speak for the parents at Tongtong\'s kindergarten graduation. The three-minute speech went through 30-plus drafts. "What really makes kids love school isn\'t the classroom or the toys. It\'s the teachers."',
       linkLabel: 'Speech (in Chinese)',
     },
@@ -1549,7 +1549,7 @@ export const milestones: Milestone[] = [
     linkLabel: '看貼文',
     en: {
       title: 'Dad drops out of the ten-year bet',
-      text: '"We can compete over money for ten years. With health, I want to keep going with you much longer."',
+      text: '"We can race each other on money for ten years. On health, I want to keep racing alongside you for a lot longer."',
       linkLabel: 'Post (in Chinese)',
     },
   },
@@ -1588,7 +1588,7 @@ export const milestones: Milestone[] = [
     linkLabel: '看貼文',
     en: {
       title: 'AI workout of the day goes live',
-      text: '"Coach Kuo-Feng Hsu × AI Today\'s Workout": tap when you feel like running and only then does it give you a workout, and it will also tell you to rest today. I was my own guinea pig and went from running once a week to at least three times.',
+      text: '"Coach Kuo-Feng Hsu × AI Today\'s Workout": it only hands you a workout when you tap because you feel like running, and it may tell you to take today off instead. I was my own guinea pig and went from running once a week to at least three times a week.',
       linkLabel: 'Post (in Chinese)',
     },
   },

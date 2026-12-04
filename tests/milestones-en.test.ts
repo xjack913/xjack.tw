@@ -6,7 +6,8 @@ import { milestones } from '../src/data/milestones.ts';
 
 const TRANSLATED_UNTIL = Infinity;
 
-const CJK = /[㐀-鿿豈-﫿　-〿＀-￯]/;
+// 中日韓：漢字、相容漢字、全形標點與符號，另加假名（3040–30FF）、注音（3100–312F）、韓文音節（AC00–D7AF）
+const CJK = /[㐀-鿿豈-﫿　-〿＀-￯\u3040-\u30ff\u3100-\u312f\uac00-\ud7af]/;
 const yearOf = (date: string) => Number(date.slice(0, 4));
 const scope = milestones.filter((m) => yearOf(m.date) <= TRANSLATED_UNTIL);
 

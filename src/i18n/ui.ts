@@ -168,7 +168,7 @@ export const ui = {
     timelinePoints: 'Achievement Points',
     timelineFilterAria: 'Filter achievements by category',
     timelineFilterAll: 'All',
-    timelineFilterStatus: '{0} achievements unlocked in this category',
+    timelineFilterStatus: 'Achievements unlocked in this category: {0}',
     timelinePts: '{0} points',
     timelineLinkDefault: 'See the record',
   },
