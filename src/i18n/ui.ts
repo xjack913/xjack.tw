@@ -125,7 +125,7 @@ export const ui = {
     blogNewer: '較新的一篇',
     blogOrigin: '原刊於',
     // 只在英文頁出現（單篇文章日期旁，說明內文是中文）；中文頁不顯示，值只是對照用
-    blogPostNote: '這篇是中文，保留當年寫的樣子。',
+    blogPostNote: '這篇是中文，保留原本寫的樣子。',
     // 主題頁：{0} 是主題名、{1} 是篇數
     blogTagTitle: '{0}｜冒險日誌',
     blogTagIntro: '標記「{0}」的冒險日誌，一共 {1} 篇，新的在前面。',
@@ -217,7 +217,7 @@ export const ui = {
     toolsOthers: 'More tools',
     blogHome: 'Home',
     blogIntro:
-      "My old save files, basically. Everything I've written in Chinese over the years lives here: the blogs I used to keep on {0}, plus the posts from my {1}. That's {2} posts, kept just as I wrote them back then, words and tone included, so the menus are in English but the posts are in Chinese. Some photos and links were adjusted for privacy or during the move.",
+      "My old save files, basically. This is where I collected the posts from the blogs I used to keep on {0}, plus selected posts from my {1}. That's {2} posts, kept just as I wrote them back then, words and tone included, so the menus are in English but the posts are in Chinese. Some photos and links were adjusted for privacy or during the move.",
     blogFacebook: 'Facebook page',
     blogByTopic: 'Browse by topic',
     blogTopicsAria: 'Adventure Log topics',
@@ -229,7 +229,7 @@ export const ui = {
     blogOlder: 'Older post',
     blogNewer: 'Newer post',
     blogOrigin: 'Originally published on',
-    blogPostNote: 'This post is in Chinese, kept just as I wrote it back then.',
+    blogPostNote: 'This post is in Chinese, kept just as I wrote it.',
     blogTagTitle: '{0} | Adventure Log',
     blogTagIntro: 'Adventure Log posts tagged "{0}": {1} in all, newest first. The posts are in Chinese.',
     blogOthers: 'Other topics',

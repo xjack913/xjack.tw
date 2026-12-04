@@ -1,7 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import { formatDate, postUrl, type Post } from '../lib/blog';
-import { originsEn } from '../data/topics';
+import { originsEnShort } from '../data/topics';
 import type { Lang } from '../i18n/lang';
 import { t } from '../i18n/ui';
 
@@ -17,8 +17,8 @@ interface Props {
 const { posts, compact = false, lang = 'zh' } = Astro.props;
 const en = lang === 'en';
 const zhAttr = en ? 'zh-Hant-TW' : undefined;
-// 出處：英文頁有英文說法就用英文，沒有就照原文並標中文
-const originOf = (origin: string) => (en && originsEn[origin] ? { text: originsEn[origin], lang: undefined } : { text: origin, lang: zhAttr });
+// 出處：英文頁有英文說法就用英文短名，沒有就照原文並標中文
+const originOf = (origin: string) => (en && originsEnShort[origin] ? { text: originsEnShort[origin], lang: undefined } : { text: origin, lang: zhAttr });
 ---
 
 <ol class:list={['posts', { compact }]}>

@@ -1,5 +1,6 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import type { Lang } from '../i18n/lang';
+import { TOPIC_MIN_POSTS } from '../data/topics';
 
 export type Post = CollectionEntry<'blog'>;
 
@@ -16,7 +17,7 @@ export async function getPosts() {
 }
 
 // ── 主題頁：文章數夠多的標籤才開一頁，太少的頁面對讀者和搜尋都沒用 ──
-const TOPIC_MIN_POSTS = 4;
+// 門檻 TOPIC_MIN_POSTS 放在 src/data/topics.ts（跟測試共用同一份）
 
 export const tagSlug = (tag: string) => tag.trim().replace(/\s+/g, '-');
 

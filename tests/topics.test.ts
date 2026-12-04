@@ -1,12 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { originsEn, topicsEn, topicName } from '../src/data/topics.ts';
+import { join, relative } from 'node:path';
+import { originsEn, originsEnShort, topicsEn, topicName, TOPIC_MIN_POSTS } from '../src/data/topics.ts';
 import { CJK } from '../src/i18n/cjk.ts';
 
-// 跟 src/lib/blog.ts 的 TOPIC_MIN_POSTS 一樣：文章數 4 篇以上的標籤才有主題頁
-const TOPIC_MIN_POSTS = 4;
 const BLOG_DIR = join(import.meta.dirname, '..', 'src', 'content', 'blog');
 
 function markdownFiles(dir: string): string[] {
@@ -15,20 +13,80 @@ function markdownFiles(dir: string): string[] {
   );
 }
 
-// 讀每篇文章 frontmatter 的 tags（匯入腳本寫成一行 JSON 陣列）
-function topicTagsFromContent(): string[] {
-  const count = new Map<string, number>();
-  for (const file of markdownFiles(BLOG_DIR)) {
-    const front = readFileSync(file, 'utf8').split(/^---\s*$/m)[1] ?? '';
-    const line = front.match(/^tags:\s*(\[.*\])\s*$/m);
-    if (!line) continue;
-    for (const tag of JSON.parse(line[1]) as string[]) count.set(tag, (count.get(tag) ?? 0) + 1);
+const unquote = (s: string): string => {
+  const v = s.trim();
+  if (v.startsWith('"')) return JSON.parse(v) as string;
+  if (v.startsWith("'") && v.endsWith("'") && v.length >= 2) return v.slice(1, -1).replace(/''/g, "'");
+  return v;
+};
+
+// 讀 frontmatter 的一個鍵：一行陣列（tags: ["a", "b"]）、YAML 區塊清單（tags: 換行接「  - a」）、純量（origin: "x" 或 origin: x）。
+// 有這個鍵但讀不懂就丟錯，讓測試失敗，免得新文章的標籤或出處被默默略過（2026-12-04 Task 2 審查 M1）
+function readFrontKey(source: string, key: string, where = ''): string[] | string | undefined {
+  const parts = source.split(/^---\s*$/m);
+  if (parts.length < 3) throw new Error(`${where} 沒有 frontmatter`);
+  const lines = parts[1].split(/\r?\n/);
+  const i = lines.findIndex((l) => l.startsWith(`${key}:`));
+  if (i < 0) return undefined;
+  const rest = lines[i].slice(key.length + 1).trim();
+  const fail = (): never => {
+    throw new Error(`${where} 的 ${key} 讀不懂：「${lines[i]}」。請寫成一行 JSON 陣列、YAML 區塊清單或引號字串`);
+  };
+  if (rest.startsWith('[')) {
+    try {
+      const arr = JSON.parse(rest);
+      if (Array.isArray(arr) && arr.every((x) => typeof x === 'string')) return arr;
+    } catch {
+      // 落到下面 fail
+    }
+    return fail();
   }
-  return [...count].filter(([, n]) => n >= TOPIC_MIN_POSTS).map(([tag]) => tag);
+  if (rest === '') {
+    const items: string[] = [];
+    for (const l of lines.slice(i + 1)) {
+      if (/^\s*$/.test(l)) continue;
+      const m = l.match(/^\s+-\s+(.+?)\s*$/);
+      if (!m) break;
+      items.push(unquote(m[1]));
+    }
+    return items.length ? items : fail();
+  }
+  if (/^["']/.test(rest)) {
+    try {
+      return unquote(rest);
+    } catch {
+      return fail();
+    }
+  }
+  return rest;
 }
 
+const posts = markdownFiles(BLOG_DIR).map((file) => {
+  const where = relative(BLOG_DIR, file);
+  const source = readFileSync(file, 'utf8');
+  const tags = readFrontKey(source, 'tags', where) ?? [];
+  const origin = readFrontKey(source, 'origin', where);
+  assert.ok(Array.isArray(tags), `${where} 的 tags 不是清單`);
+  assert.ok(origin === undefined || typeof origin === 'string', `${where} 的 origin 不是字串`);
+  return { tags, origin };
+});
+
+test('frontmatter 讀法：一行陣列、區塊清單、純量都讀得懂，讀不懂就丟錯', () => {
+  const doc = (body: string) => `---\ntitle: "x"\n${body}\n---\n內文`;
+  assert.deepEqual(readFrontKey(doc('tags: ["跑步", "馬拉松"]'), 'tags'), ['跑步', '馬拉松']);
+  assert.deepEqual(readFrontKey(doc('tags:\n  - 跑步\n  - "AI 與開發"\norigin: Medium'), 'tags'), ['跑步', 'AI 與開發']);
+  assert.equal(readFrontKey(doc('origin: Medium'), 'origin'), 'Medium');
+  assert.equal(readFrontKey(doc("origin: 'xjack.tw 舊站'"), 'origin'), 'xjack.tw 舊站');
+  assert.equal(readFrontKey(doc('origin: "運動筆記"'), 'origin'), '運動筆記');
+  assert.equal(readFrontKey(doc('title2: y'), 'tags'), undefined);
+  assert.throws(() => readFrontKey(doc("tags: ['跑步', 馬拉松]"), 'tags'));
+  assert.throws(() => readFrontKey(doc('tags:\norigin: x'), 'tags'));
+});
+
 test('每個有主題頁的標籤都有英文名，且英文名不含中日韓文字', () => {
-  const tags = topicTagsFromContent();
+  const count = new Map<string, number>();
+  for (const p of posts) for (const tag of p.tags as string[]) count.set(tag, (count.get(tag) ?? 0) + 1);
+  const tags = [...count].filter(([, n]) => n >= TOPIC_MIN_POSTS).map(([tag]) => tag);
   assert.ok(tags.length > 0, '沒有讀到任何主題標籤');
   for (const tag of tags) {
     const name = topicsEn[tag];
@@ -47,16 +105,13 @@ test('topicName：中文頁回原標籤，英文頁回英文名', () => {
   assert.equal(topicName('跑步', 'en'), 'Running');
 });
 
-test('每個文章出處都有英文說法，且不含中日韓文字', () => {
-  const origins = new Set<string>();
-  for (const file of markdownFiles(BLOG_DIR)) {
-    const front = readFileSync(file, 'utf8').split(/^---\s*$/m)[1] ?? '';
-    const line = front.match(/^origin:\s*"(.*)"\s*$/m);
-    if (line) origins.add(line[1]);
-  }
+test('每個文章出處都有英文全名與短名，且不含中日韓文字', () => {
+  const origins = new Set(posts.map((p) => p.origin).filter((o): o is string => typeof o === 'string'));
   assert.ok(origins.size > 0, '沒有讀到任何出處');
   for (const origin of origins) {
-    const name = originsEn[origin];
-    assert.ok(name && !CJK.test(name), `出處「${origin}」缺英文說法或含中文：${name}`);
+    for (const [label, map] of [['全名', originsEn], ['短名', originsEnShort]] as const) {
+      const name = map[origin];
+      assert.ok(name && !CJK.test(name), `出處「${origin}」缺英文${label}或含中文：${name}`);
+    }
   }
 });

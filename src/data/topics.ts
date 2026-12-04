@@ -4,6 +4,10 @@
 // 注意：本檔不得有無副檔名的 import，讓 Node 測試能直接執行。
 import type { Lang } from '../i18n/lang';
 
+// 主題頁門檻：文章數夠多的標籤才開一頁，太少的頁面對讀者和搜尋都沒用。
+// 只放這一份：src/lib/blog.ts 的 topicTags 與 tests/topics.test.ts 都從這裡 import（blog.ts 依賴 astro:content，Node 測試不能直接 import）
+export const TOPIC_MIN_POSTS = 4;
+
 export const topicsEn: Record<string, string> = {
   家庭與桐爸: 'Family & Tong Dad',
   跑步: 'Running',
@@ -38,6 +42,12 @@ export const originsEn: Record<string, string> = {
   'xjack.tw 舊站': 'the old xjack.tw',
   運動筆記: 'Running Biji',
   '叉傑克 XJack 粉專': 'my Facebook page',
+};
+
+// 文章列表日期旁的小字只放短名（Blogger 全名太長，手機上會換好幾行）；全名留在單篇頁「Originally published on」與日誌首頁介紹
+export const originsEnShort: Record<string, string> = {
+  ...originsEn,
+  '叉傑克-進化科學跑者之路（Blogger）': 'Blogger',
 };
 
 /** 主題顯示名稱：中文頁用原標籤，英文頁用英文名（缺英文時退回原標籤，交給 check-i18n 抓） */
