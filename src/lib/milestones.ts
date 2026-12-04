@@ -14,6 +14,21 @@ export const categories: Record<MilestoneCategory, string> = {
   life: '人生',
 };
 
+const categoriesEn: Record<MilestoneCategory, string> = {
+  rq: 'Business',
+  study: 'Study',
+  running: 'Running',
+  family: 'Family',
+  investing: 'Investing',
+  creative: 'Creative',
+  fanpage: 'Fan Page',
+  media: 'Media & Talks',
+  life: 'Life',
+};
+
+/** 成就分類的顯示名稱（篩選鈕、每筆成就的分類標籤） */
+export const categoriesFor = (lang: Lang): Record<MilestoneCategory, string> => (lang === 'en' ? categoriesEn : categories);
+
 const key = (m: Milestone) => m.date.padEnd(10, '-');
 
 /** 由新到舊 */

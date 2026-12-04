@@ -118,6 +118,11 @@ export const pageDescriptions = {
   tools: '叉傑克 XJack 自己常用的免費線上小工具：PDF 轉圖片（高解析 PNG）、對準中原標準時間的搶票大時鐘。免註冊、檔案不上傳。',
 };
 
+// 英文頁的描述（有英文版的頁面才放，其他頁沒有英文版）
+export const pageDescriptionsEn: Partial<Record<keyof typeof pageDescriptions, string>> = {
+  timeline: 'Every achievement XJack has unlocked, from the NDHU starting zone to co-founding RQ RunningQuotient, becoming Tong Dad, and today.',
+};
+
 // 選單文字在 src/i18n/ui.ts（遊戲角色檔案的說法；桐爸日記是連載名，2026-11-02 XJack；小工具 2026-11-28 加）。
 // 英文版的冒險日誌與桐爸日記沒有英文版，連到中文頁並標 zhOnly（頁首加「中文」小標籤）
 export function navFor(lang: Lang): { href: string; label: string; zhOnly?: boolean }[] {

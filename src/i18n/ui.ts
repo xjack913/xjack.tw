@@ -82,6 +82,19 @@ export const ui = {
     aboutMedia: '上過的媒體與舞台',
     // 只在英文頁出現（說明媒體標題是中文原標題）；中文頁不顯示，值只是對照用
     aboutMediaNote: '多數是中文媒體，保留原標題，底下附一句英文說明。',
+    // ── 成就（Task 6）：中文值就是 /timeline/ 現在的字，改了中文頁就會變 ──
+    timelineIntro: '從東華新手村到今天，人生每解鎖一件事就記一筆，能找到當時紀錄的，也一起附上。一般成就 10 點，橘色的傳說級成就 50 點。',
+    // 只在英文頁出現（說明連結多半是中文）；中文頁不顯示，值只是對照用
+    timelineNote: '附上的貼文和文章多半是中文。',
+    timelineUnlocked: '已解鎖',
+    timelineLegendary: '傳說級',
+    timelinePoints: '成就點數',
+    timelineFilterAria: '依成就分類篩選',
+    timelineFilterAll: '全部',
+    // 篩選後的提示（前端腳本用，{0} 換成件數）
+    timelineFilterStatus: '這個分類解鎖了 {0} 個成就',
+    timelinePts: '{0} 點',
+    timelineLinkDefault: '看紀錄',
   },
   en: {
     skipLink: 'Skip to main content',
@@ -148,6 +161,16 @@ export const ui = {
     aboutPapersNote: 'Computer graphics and game research with Prof. Wen-Kai Tai from my GAMELab days at NDHU, published as Hung-Wei Hsu.',
     aboutMedia: 'Media & Stage Appearances',
     aboutMediaNote: 'Most of these are Chinese-language outlets. Original titles are kept, each with a one-line English summary.',
+    timelineIntro: 'From the NDHU starting zone to today: every time life unlocks something, I log it here, with the record from back then attached whenever I could find it. Regular achievements are worth 10 points, orange Legendary ones 50.',
+    timelineNote: 'Most of the linked posts and articles are in Chinese.',
+    timelineUnlocked: 'Unlocked',
+    timelineLegendary: 'Legendary',
+    timelinePoints: 'Achievement Points',
+    timelineFilterAria: 'Filter achievements by category',
+    timelineFilterAll: 'All',
+    timelineFilterStatus: '{0} achievements unlocked in this category',
+    timelinePts: '{0} points',
+    timelineLinkDefault: 'See the record',
   },
 } as const;
 
