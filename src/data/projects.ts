@@ -65,7 +65,8 @@ export const projects: Project[] = [
       summary:
         'Turns the data on your watch into training you can actually understand: Runlevel, workouts, training load. Over 100,000 runners have used it, and now "Coach Kuo-Feng Hsu × AI," our AI coach, trains with you.',
       flavor: 'I just wanted to write Coach Kuo-Feng Hsu a little program to calculate Runlevel. It turned into a company.',
-      urlLabel: 'Visit RQ RunningQuotient',
+      // 官網是中文（html lang="zh-TW"，2026-12-04 查過），所以標 (in Chinese)
+      urlLabel: 'Visit RQ RunningQuotient (in Chinese)',
       imageAlt:
         'RQ RunningQuotient card: 2013 Runlevel calculator launched, 2016 co-founded, 2019 second-gen real-time Runlevel, 2023 over 100,000 sign-ups, 2026 10th anniversary',
     },
@@ -127,6 +128,15 @@ export const projects: Project[] = [
     // 預覽圖：雲端「桐爸日記漫畫」典藏裡三篇已發表的（260301、260303、260312）
     image: '/images/projects/tongba-diary.jpg',
     imageAlt: '三篇桐爸日記漫畫：〈升級只差 2396 步〉、〈桐桐的人生優先順序〉、〈男子廁所守護神〉',
+    en: {
+      name: "Tong Dad's Diary",
+      summary:
+        'I turn the one-liners Tongtong comes up with every day and the little things at home into multi-panel comics, posted on my Facebook page every Monday and Thursday.',
+      flavor: "Material provided by Tongtong, royalty-free. Dad's job is getting roasted.",
+      urlLabel: 'Read all the comics (in Chinese)',
+      imageAlt:
+        'Three Tong Dad\'s Diary comics: "Just 2,396 Steps to Level Up," "Tongtong\'s Life Priorities," and "Guardian of the Men\'s Restroom"',
+    },
   },
   {
     id: 'line-stickers',
@@ -140,6 +150,14 @@ export const projects: Project[] = [
     // 預覽圖：已上架的 A 版（RQ 款）挑 6 張
     image: '/images/projects/line-stickers.jpg',
     imageAlt: '桐爸日記 LINE 貼圖六張：讚啦！、哈哈哈、我錯了、你說呢？、加油！、掰掰',
+    en: {
+      name: "Tong Dad's Diary LINE Stickers",
+      summary:
+        'I turned the Tong Dad\'s Diary characters into LINE stickers, 40 to a set. The first set, "Big Text for Every Day," is on sale now.',
+      urlLabel: 'LINE Sticker Shop (in Chinese)',
+      imageAlt:
+        'Six Tong Dad\'s Diary LINE stickers with Chinese captions meaning "Awesome!", "Hahaha", "My bad", "What do you think?", "You got this!" and "Bye-bye"',
+    },
   },
   {
     id: 'blog',
@@ -155,5 +173,14 @@ export const projects: Project[] = [
     // 預覽圖：六篇不同年份舊文章的封面（2014 都蘭、2015 開網誌、2017 初馬、2018 功率計、2020 臺北馬數據、2022 RQ 六歲），沒有桐桐的照片
     image: '/images/projects/blog.jpg',
     imageAlt: '六篇舊文章的封面：2014 都蘭初半馬、2015 鍵盤上的小貓、2017 初馬完賽、2018 跑步功率計、2020 臺北馬數據圖、2022 RQ 團隊合照',
+    en: {
+      name: 'Ten Years of Blogging',
+      summary:
+        'Training logs, race reports, marathon data and startup life, written on my Blogger blog "XJack: The Road to Evolving into a Science-Based Runner," on Medium, on the old xjack.tw and on running.biji.co. All 52 posts now live in the Adventure Log.',
+      flavor: 'The complete walkthrough: from chubby nerd to full-marathon finisher.',
+      urlLabel: 'Read the Adventure Log (in Chinese)',
+      imageAlt:
+        'Covers of six old posts: 2014 first half marathon in Dulan, 2015 a kitten on the keyboard, 2017 first marathon finish, 2018 running power meter, 2020 Taipei Marathon data chart, 2022 RQ RunningQuotient team photo',
+    },
   },
 ];

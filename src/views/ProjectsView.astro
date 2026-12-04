@@ -1,0 +1,49 @@
+---
+// 裝備（作品）：版面在這裡，中文 src/pages/projects.astro、英文 src/pages/en/projects.astro 都只是一行呼叫。
+// 英文版差別：標題、導言取 ui；卡片內容取 projects 的 en；說明段落下多一行「網站多半是中文」；
+// 連到中文網站的卡片（英文 urlLabel 以「(in Chinese)」結尾）由 ProjectRow 加 hreflang。
+import Base from '../layouts/Base.astro';
+import ProjectRow from '../components/ProjectRow.astro';
+import { projects } from '../data/projects';
+import { pageDescriptions, pageDescriptionsEn } from '../data/site';
+import type { Lang } from '../i18n/lang';
+import { t } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const en = lang === 'en';
+---
+
+<Base title={t(lang, 'navGear')} lang={lang} description={en ? pageDescriptionsEn.projects : pageDescriptions.projects}>
+  <section class="section">
+    <div class="wrap">
+      <header class="page-head read">
+        <h1>{t(lang, 'gearHeading')}</h1>
+        <p class="muted">
+          {t(lang, 'gearIntro')}
+        </p>
+        {en && <p class="muted">{t(lang, 'gearNote')}</p>}
+      </header>
+      <div class="list">
+        {projects.map((p) => <ProjectRow project={p} level={2} lang={lang} />)}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .page-head {
+    margin-bottom: 2.5rem;
+  }
+
+  .page-head h1 {
+    margin-bottom: 0.6rem;
+  }
+
+  .list {
+    display: grid;
+    gap: 1.75rem;
+  }
+</style>

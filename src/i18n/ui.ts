@@ -60,6 +60,11 @@ export const ui = {
     fbFollow: '追蹤粉專',
     // ── 裝備卡 ──
     gearGo: '看看',
+    // ── 裝備頁（Task 7）：中文值就是 /projects/ 現在的字，改了中文頁就會變 ──
+    gearHeading: '裝備欄',
+    gearIntro: '這些是我一路打造出來、你現在就點得到的東西。有工作做的、陪家人做的，也有純粹自己好玩做的。品質是我自己評的，傳說級只有一件。',
+    // 只在英文頁出現（說明連過去的網站多半是中文）；中文頁不顯示，值只是對照用
+    gearNote: '連過去的網站多半是中文。',
     // ── Work with me（英文首頁、英文角色檔案；中文頁目前不用）──
     workTitle: '合作邀約',
     workLinkedin: '合作請到 LinkedIn 找我。',
@@ -143,6 +148,9 @@ export const ui = {
     fbReadMore: 'Read the full post',
     fbFollow: 'Follow',
     gearGo: 'Take a look',
+    gearHeading: 'Gear',
+    gearIntro: "Everything here is something I crafted along the way, and you can click on all of it right now. Some I built for work, some with my family, and some purely for fun. I rated the quality myself, and there's only one Legendary.",
+    gearNote: 'Most of the sites these link to are in Chinese.',
     workTitle: 'Work with me',
     workLinkedin: 'For partnerships, reach me on LinkedIn.',
     workSocial: "Just want to party up and chat? DM my Facebook page and I'll reply personally.",
