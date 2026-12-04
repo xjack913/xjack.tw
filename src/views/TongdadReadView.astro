@@ -1,0 +1,352 @@
+---
+// 桐爸日記連續閱讀：中文 src/pages/tongdad/read.astro、英文 src/pages/en/tongdad/read.astro 都只是一行呼叫這裡。
+// 連續閱讀：像看漫畫一樣一頁一話，左右滑（或點畫面左右邊、方向鍵）翻到上一話、下一話。
+// 2026-11-02 XJack 看過直向捲動版，覺得每話之間的標題、日期、文字中斷感太重，改成翻頁式；
+// 貼文文字也不放（他：「就是不要有爸爸的話」），要看文字到單篇頁。
+// 網址會跟著換成目前這一話（#網址），看到哪一話也記在瀏覽器裡，列表頁的「接著上次看」讀同一筆。
+// 2026-12-01 XJack：每話都獨立、後面畫得比較好也比較穩，改成從最新一話開始、往舊的翻（話數照舊，第 1 話還是最早那篇）。
+// 英文版（XJack 2026-12-04 核准）：介面英文，漫畫標題與替代文字照中文原文並包 lang="zh-Hant-TW"；跟中文頁成對互標 hreflang。
+// 前端腳本由 Astro 打包成一份中英文共用，所以畫面訊息放在頁面的 #tool-msgs JSON，腳本裡不寫任何語言的字；
+// 閱讀進度的 localStorage key 中英文共用同一個。
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import { links } from '../data/site';
+import { getEpisodes } from '../lib/tongdad';
+import { msgsJson } from '../lib/tool-msgs';
+import { localePath, type Lang } from '../i18n/lang';
+import { t, tParts } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const en = lang === 'en';
+const zhAttr = en ? 'zh-Hant-TW' : undefined;
+
+const episodes = (await getEpisodes()).reverse();
+const total = episodes.length;
+const [first] = episodes;
+const homeHref = localePath(lang, '/tongdad/');
+const epParts = tParts(lang, 'tongdadEpShort');
+const endParts = tParts(lang, 'tongdadEndTitle');
+const endNoteParts = tParts(lang, 'tongdadEndNote');
+// 腳本換頁時用的訊息：{0} 換成話數（數字包在 .num 裡，跟頁面一開始輸出的一樣）
+const msgs = {
+  no: `${epParts[0]}<span class="num">{0}</span>${epParts[1]}`,
+  done: t(lang, 'tongdadDone'),
+};
+
+const jsonLd = [
+  {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: t(lang, 'blogHome'), item: en ? new URL('/en/', Astro.site).href : Astro.site?.href },
+      { '@type': 'ListItem', position: 2, name: t(lang, 'navTongdad'), item: new URL(homeHref, Astro.site).href },
+      { '@type': 'ListItem', position: 3, name: t(lang, 'tongdadRead') },
+    ],
+  },
+];
+---
+
+<Base title={t(lang, 'tongdadReadTitle')} description={t(lang, 'tongdadReadDesc')} jsonLd={jsonLd} lang={lang} bare>
+  <script type="application/json" id="tool-msgs" data-i18n set:html={msgsJson(msgs)} />
+  <div class="reader">
+    {/* 畫面上不顯示，給螢幕閱讀器和搜尋引擎一個頁面標題 */}
+    <h1 class="visually-hidden">{t(lang, 'tongdadReadH1')}</h1>
+    <header class="bar top">
+      <a class="back" href={homeHref}>{t(lang, 'navTongdad')}</a>
+      <p class="now" aria-live="polite">
+        <span class="now-no">{epParts[0]}<span class="num">{first.no}</span>{epParts[1]}</span>
+        <span class="now-title" lang={zhAttr}>{first.comic.data.title}</span>
+      </p>
+      <span class="count num"><span class="count-no">{first.no}</span> / {total}</span>
+    </header>
+
+    <ol class="pages" aria-label={t(lang, 'tongdadPagesAria')}>
+      {
+        episodes.map(({ comic, no }, i) => (
+          <li
+            class="page"
+            id={comic.id}
+            data-no={no}
+            data-title={comic.data.title}
+            aria-label={en ? tParts(lang, 'tongdadEpisode').join(String(no)) : `第 ${no} 話：${comic.data.title}`}
+          >
+            <Image
+              src={comic.data.image}
+              alt={comic.data.alt}
+              lang={zhAttr}
+              widths={[720, 1080, Math.min(1400, comic.data.image.width)]}
+              sizes="(min-width: 760px) 720px, 100vw"
+              loading={i < 2 ? 'eager' : 'lazy'}
+            />
+          </li>
+        ))
+      }
+      <li class="page end" id="end" aria-label={t(lang, 'tongdadDone')}>
+        <div class="end-card">
+          <p class="end-title">{endParts[0]}<span class="num">1</span>{endParts[1]}</p>
+          {
+            en ? (
+              <p class="muted">
+                {endNoteParts[0]}<a href={links.facebook.url} rel="noopener" target="_blank">{t(lang, 'tongdadFacebook')}</a>{endNoteParts[1]}
+              </p>
+            ) : (
+              <p class="muted">
+                新的一話每週一、四先在{' '}
+                <a href={links.facebook.url} rel="noopener" target="_blank">Facebook 粉絲專頁</a>連載。
+              </p>
+            )
+          }
+          <p><a class="btn ghost" href={homeHref}>{t(lang, 'tongdadBack')}</a></p>
+        </div>
+      </li>
+    </ol>
+
+    <nav class="bar bottom" aria-label={t(lang, 'tongdadTurnAria')}>
+      <button class="prev" type="button" disabled>{t(lang, 'tongdadPrev')}</button>
+      <button class="next" type="button">{t(lang, 'tongdadNext')}</button>
+    </nav>
+  </div>
+</Base>
+
+<script>
+  import { fill, readMsgs } from '../lib/tool-msgs';
+
+  const msgs = readMsgs();
+  const pages = document.querySelector<HTMLOListElement>('.pages')!;
+  const items = [...pages.children] as HTMLElement[];
+  const total = items.filter((el) => el.dataset.no).length;
+  const nowNo = document.querySelector<HTMLElement>('.now-no')!;
+  const nowTitle = document.querySelector<HTMLElement>('.now-title')!;
+  const countNo = document.querySelector<HTMLElement>('.count-no')!;
+  const prev = document.querySelector<HTMLButtonElement>('.prev')!;
+  const next = document.querySelector<HTMLButtonElement>('.next')!;
+  // 跟列表頁「接著上次看」同一個 key（中英文頁共用）
+  const key = 'tongdad-last-read';
+  const behavior: ScrollBehavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+  let current = -1;
+
+  const clamp = (i: number) => Math.min(Math.max(i, 0), items.length - 1);
+  // 一頁的寬度用實際量的（手機常是 390.4 這種小數，用整數的 clientWidth 翻到後面會偏掉）
+  const pageWidth = () => items[0].getBoundingClientRect().width;
+  const go = (i: number) => pages.scrollTo({ left: clamp(i) * pageWidth(), behavior });
+
+  function update() {
+    const i = clamp(Math.round(pages.scrollLeft / pageWidth()));
+    if (i === current) return;
+    current = i;
+    const el = items[i];
+    const no = el.dataset.no;
+    // 訊息是伺服器端輸出的固定字（只有話數是變數），可以用 innerHTML
+    nowNo.innerHTML = no ? fill(msgs.no, [no]) : msgs.done;
+    nowTitle.textContent = el.dataset.title ?? '';
+    countNo.textContent = no ?? '1';
+    prev.disabled = i === 0;
+    next.disabled = i === items.length - 1;
+    if (no) {
+      history.replaceState(null, '', `#${el.id}`);
+      // 瀏覽器不給存（無痕、關掉網站資料）就算了，照常能看
+      try {
+        localStorage.setItem(key, JSON.stringify({ id: el.id, no: Number(no) }));
+      } catch {}
+    }
+    // 這一話優先載入，前一話和後兩話也先載，翻過去就有圖
+    el.querySelector('img')?.setAttribute('fetchpriority', 'high');
+    for (let j = i - 1; j <= i + 2; j++) {
+      const img = items[j]?.querySelector('img');
+      if (img && img.loading !== 'eager') img.loading = 'eager';
+    }
+  }
+
+  let ticking = false;
+  pages.addEventListener(
+    'scroll',
+    () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        ticking = false;
+        update();
+      });
+    },
+    { passive: true },
+  );
+
+  prev.addEventListener('click', () => go(current - 1));
+  next.addEventListener('click', () => go(current + 1));
+
+  // 點畫面右邊三分之一翻下一話、左邊三分之一翻上一話，跟漫畫 App 一樣
+  pages.addEventListener('click', (e) => {
+    if ((e.target as HTMLElement).closest('a, button')) return;
+    const x = e.clientX / pages.clientWidth;
+    if (x > 2 / 3) go(current + 1);
+    else if (x < 1 / 3) go(current - 1);
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') {
+      e.preventDefault();
+      go(current + 1);
+    } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+      e.preventDefault();
+      go(current - 1);
+    }
+  });
+
+  // 轉手機方向、拉視窗大小時停在同一話
+  addEventListener('resize', () => {
+    pages.scrollLeft = current * pageWidth();
+  });
+
+  // 網址帶 #某一話（從單篇頁或「接著上次看」來的）就直接翻到那一話
+  const start = items.findIndex((el) => el.dataset.no && el.id === decodeURIComponent(location.hash.slice(1)));
+  if (start > 0) pages.scrollLeft = start * pageWidth();
+  update();
+</script>
+
+<style>
+  .reader {
+    display: grid;
+    /* 欄寬要明講 minmax(0, 1fr)，不然標題列不換行的長標題會把整頁撐寬 */
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    height: 100vh;
+    height: 100dvh;
+    background: var(--mist);
+  }
+
+  .bar {
+    background: var(--paper);
+    padding: 0.4rem var(--gutter);
+  }
+
+  .top {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    border-bottom: var(--frame);
+  }
+
+  .back {
+    flex: none;
+    font-weight: 700;
+  }
+
+  .now {
+    /* width: 0 讓長標題不算進最小寬度，只用剩下的空間、超出的用「…」 */
+    flex: 1;
+    width: 0;
+    min-width: 0;
+    margin: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-family: var(--font-head);
+    font-weight: 700;
+    color: var(--navy);
+  }
+
+  .now-no {
+    color: var(--ember);
+    margin-right: 0.4rem;
+  }
+
+  .count {
+    flex: none;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--slate);
+  }
+
+  .pages {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+
+  .pages::-webkit-scrollbar {
+    display: none;
+  }
+
+  .page {
+    flex: 0 0 100%;
+    height: 100%;
+    scroll-snap-align: center;
+    /* 用力滑也只翻一頁 */
+    scroll-snap-stop: always;
+    /* 用 flex 置中，圖的 max-height: 100% 才量得到這一頁的高度（grid 置中會量不到，電腦上直式漫畫被切掉） */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.75rem;
+    user-select: none;
+  }
+
+  .page :global(img) {
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    background: var(--paper);
+    box-shadow: 0 1px 4px rgb(20 38 63 / 0.18);
+  }
+
+  .end-card {
+    max-width: 26rem;
+    text-align: center;
+    user-select: text;
+  }
+
+  .end-title {
+    font-family: var(--font-head);
+    font-weight: 900;
+    font-size: var(--step-2);
+    color: var(--navy);
+    margin-bottom: 0.5rem;
+  }
+
+  .bottom {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+    border-top: var(--frame);
+    padding-bottom: max(0.4rem, env(safe-area-inset-bottom));
+  }
+
+  .bottom button {
+    min-height: 48px;
+    padding: 0.3rem 1rem;
+    border: 2px solid var(--navy);
+    border-radius: 8px;
+    background: var(--paper);
+    color: var(--navy);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .bottom .next {
+    background: var(--navy);
+    color: #fff;
+  }
+
+  .bottom button:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+
+  @media (min-width: 760px) {
+    .page {
+      padding: 1.25rem;
+    }
+  }
+</style>

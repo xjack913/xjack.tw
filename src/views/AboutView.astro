@@ -22,9 +22,7 @@ interface Props {
 }
 const { lang } = Astro.props;
 const en = lang === 'en';
-// 英文連到中文頁的連結（延伸閱讀的桐爸日記）標 hreflang；
-// 冒險日誌的文章、主題頁有英文介面（/en/blog/…），連過去不標 hreflang，文章標題仍包 lang="zh-Hant-TW"
-const zhHreflang = en ? 'zh-Hant-TW' : undefined;
+// 冒險日誌的文章、主題頁和桐爸日記都有英文介面（/en/blog/…、/en/tongdad/），連過去不標 hreflang，文章標題仍包 lang="zh-Hant-TW"
 
 // 論文、專利這種「原文可能本來就是英文」的欄位：有 en 用 en；沒有的話，原文含中文才算缺英文
 const enOr = (zh: string, enValue: string | undefined): Localized =>
@@ -57,7 +55,7 @@ const mediaLd = media
 
 // 每章的延伸閱讀：站內網址換成標題，找不到就讓建置失敗，免得放出死連結
 // 英文版：文章連到英文介面的文章頁、標題包 lang="zh-Hant-TW"；主題頁連到英文主題頁、寫「Topic: 英文主題名」；
-// 桐爸日記用英文名、連中文頁
+// 桐爸日記用英文名、連英文介面的漫畫首頁（第二期 Task 3）
 const posts = await getPosts();
 const tags = topicTags(posts).map((t) => t.tag);
 const pages: Record<string, { zh: string; en: string }> = { '/tongdad/': { zh: '桐爸日記', en: t('en', 'navTongdad') } };
@@ -72,7 +70,7 @@ const readingLink = (href: string): Reading => {
     const name = topicName(tag, lang);
     return { href: en ? tagUrl(tag, lang) : href, kind: 'tag', text: name, label: `${topicParts[0]}${name}${topicParts[1]}` };
   }
-  if (page) return { href, kind: 'page', text: page[lang], label: page[lang] };
+  if (page) return { href: localePath(lang, href), kind: 'page', text: page[lang], label: page[lang] };
   throw new Error(`角色檔案的延伸閱讀找不到 ${href}`);
 };
 const chapters = story.map((s, i) => {
@@ -184,7 +182,7 @@ const moreParts = tParts(lang, 'aboutMore');
                   {s.links.map((l, j) => [
                     j ? t(lang, 'aboutReadingSep') : '',
                     !en || l.kind === 'page' ? (
-                      <a href={l.href} hreflang={zhHreflang}>{l.label}</a>
+                      <a href={l.href}>{l.label}</a>
                     ) : l.kind === 'post' ? (
                       <a href={l.href} lang="zh-Hant-TW">
                         {l.text}

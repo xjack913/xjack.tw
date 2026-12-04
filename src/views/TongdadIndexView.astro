@@ -1,0 +1,235 @@
+---
+// 桐爸日記首頁：中文 src/pages/tongdad/index.astro、英文 src/pages/en/tongdad/index.astro 都只是一行呼叫這裡。
+// 英文版（XJack 2026-12-04 核准）：介面英文、漫畫照中文原文（標題包 lang="zh-Hant-TW"），介紹改寫成英文、說明漫畫是中文；
+// 跟中文頁成對互標 hreflang（Base 依網址處理）。
+// 「接著上次看」的前端腳本由 Astro 打包成一份中英文共用，所以畫面訊息放在頁面的 #tool-msgs JSON，腳本裡不寫任何語言的字。
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import { links, pageDescriptions, pageDescriptionsEn } from '../data/site';
+import { comicUrl, getComics, monthLabel, seriesId, type Comic } from '../lib/tongdad';
+import { msgsJson } from '../lib/tool-msgs';
+import { localePath, type Lang } from '../i18n/lang';
+import { t, tParts } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const en = lang === 'en';
+const zhAttr = en ? 'zh-Hant-TW' : undefined;
+
+const comics = await getComics();
+// 依月份分段，新的月份在前
+const byMonth = new Map<string, Comic[]>();
+for (const c of comics) {
+  const key = monthLabel(c.data.date, lang);
+  byMonth.set(key, [...(byMonth.get(key) ?? []), c]);
+}
+const title = t(lang, 'navTongdad');
+const description = en ? pageDescriptionsEn.tongdad! : pageDescriptions.tongdad;
+const introParts = tParts(lang, 'tongdadIntro');
+const readHref = localePath(lang, '/tongdad/read/');
+const msgs = { resume: t(lang, 'tongdadResumeAt') };
+
+// 合集頁＋「桐爸日記」這個連載本身（固定 @id，每一話的 isPartOf 指回來），作者是 Base 裡的那個人。
+// 連載本身是中文作品，英文頁也用同一份（同一個 @id 的內容要一致），只有合集頁和麵包屑換英文
+const url = new URL(localePath(lang, '/tongdad/'), Astro.site).href;
+const zhUrl = new URL('/tongdad/', Astro.site).href;
+const jsonLd = [
+  {
+    '@type': 'CollectionPage',
+    '@id': url,
+    name: title,
+    description,
+    url,
+    inLanguage: en ? 'en' : 'zh-Hant-TW',
+    isPartOf: { '@id': new URL(en ? '/en/#website' : '/#website', Astro.site).href },
+    about: { '@id': seriesId(Astro.site) },
+  },
+  {
+    '@type': 'CreativeWorkSeries',
+    '@id': seriesId(Astro.site),
+    name: '桐爸日記',
+    alternateName: "Tong Dad's Diary",
+    description: pageDescriptions.tongdad,
+    url: zhUrl,
+    genre: '漫畫',
+    inLanguage: 'zh-Hant-TW',
+    author: { '@id': new URL('/#person', Astro.site).href },
+  },
+  {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: t(lang, 'blogHome'), item: en ? new URL('/en/', Astro.site).href : Astro.site?.href },
+      { '@type': 'ListItem', position: 2, name: title },
+    ],
+  },
+];
+---
+
+<Base title={title} description={description} jsonLd={jsonLd} lang={lang}>
+  <script type="application/json" id="tool-msgs" data-i18n set:html={msgsJson(msgs)} />
+  <section class="section">
+    <div class="wrap">
+      <header class="page-head read">
+        <h1>{title}</h1>
+        {
+          en ? (
+            <p class="muted">
+              {introParts[0]}<a href={links.facebook.url} rel="noopener" target="_blank">{t(lang, 'tongdadFacebook')}</a>{introParts[1]}<span class="num">{comics.length}</span>{introParts[2]}
+            </p>
+          ) : (
+            <p class="muted">
+              把桐桐每天冒出來的金句和家裡的小事畫成漫畫，每週一、四在{' '}
+              <a href={links.facebook.url} rel="noopener" target="_blank">Facebook 粉絲專頁</a>連載，一共{' '}
+              <span class="num">{comics.length}</span> 篇。素材由桐桐無償提供，爸爸負責被吐槽。
+            </p>
+          )
+        }
+        <p class="actions">
+          <a class="btn" href={readHref}>{t(lang, 'tongdadLatest')}</a>
+          <a class="btn ghost" href={readHref} data-resume hidden>{t(lang, 'tongdadResume')}</a>
+        </p>
+      </header>
+      {
+        [...byMonth].map(([month, list]) => (
+          <section class="month" aria-label={month}>
+            <h2 class="num">{month}</h2>
+            <ol class="grid">
+              {list.map((c) => (
+                <li>
+                  <a class="card" href={comicUrl(c, lang)}>
+                    <span class="frame-img">
+                      <Image src={c.data.image} alt="" width={360} height={450} fit="cover" position="top" loading="lazy" />
+                    </span>
+                    <span class="title" lang={zhAttr}>{c.data.title}</span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </section>
+        ))
+      }
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { fill, readMsgs } from '../lib/tool-msgs';
+
+  // 連續閱讀頁記下的進度（同一個 key，中英文頁共用），有看過才出現「接著上次看」
+  const msgs = readMsgs();
+  const resume = document.querySelector<HTMLAnchorElement>('[data-resume]');
+  try {
+    const last = JSON.parse(localStorage.getItem('tongdad-last-read') ?? 'null');
+    if (resume && /^\d{6}(-\d+)?$/.test(last?.id) && Number.isInteger(last?.no)) {
+      // 按鈕本來的 href 就是這一版的連續閱讀頁（中文 /tongdad/read/、英文 /en/tongdad/read/）
+      resume.href = `${resume.getAttribute('href')}#${last.id}`;
+      resume.textContent = fill(msgs.resume, [last.no]);
+      resume.hidden = false;
+    }
+  } catch {}
+</script>
+
+<style>
+  .page-head {
+    margin-bottom: 2.5rem;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin: 1.5rem 0 0;
+  }
+
+  /* .btn 的 display 會蓋過 hidden，要明講 */
+  .actions [hidden] {
+    display: none;
+  }
+
+  .month + .month {
+    margin-top: 3rem;
+  }
+
+  .month h2 {
+    font-size: var(--step-2);
+    margin-bottom: 1rem;
+    color: var(--navy);
+  }
+
+  .grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem 1rem;
+  }
+
+  @media (min-width: 640px) {
+    .grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 960px) {
+    .grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 2rem 1.5rem;
+    }
+  }
+
+  .card {
+    display: grid;
+    gap: 0.6rem;
+    text-decoration: none;
+    color: var(--ink);
+  }
+
+  .frame-img {
+    display: block;
+    border: var(--frame);
+    border-radius: 6px;
+    overflow: hidden;
+    background: var(--mist);
+    transition: box-shadow 0.15s ease, transform 0.15s ease;
+  }
+
+  .frame-img :global(img) {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    object-position: top;
+  }
+
+  .card:hover .frame-img,
+  .card:focus-visible .frame-img {
+    box-shadow: var(--frame-shadow);
+    transform: translate(-2px, -2px);
+  }
+
+  .title {
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: var(--step--1);
+    line-height: 1.5;
+    color: var(--navy);
+  }
+
+  .card:hover .title {
+    text-decoration: underline;
+    text-decoration-color: var(--orange);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .frame-img {
+      transition: none;
+    }
+
+    .card:hover .frame-img,
+    .card:focus-visible .frame-img {
+      transform: none;
+    }
+  }
+</style>

@@ -24,8 +24,8 @@ const imageAlt = en ? (p.en?.imageAlt ?? '') : (p.imageAlt ?? '');
 const urlLabel = p.urlLabel ? f('urlLabel') : { value: t(lang, 'gearGo'), fallback: false };
 const Heading = `h${level}`;
 const external = p.url && !p.url.startsWith('/');
-// 站內的冒險日誌有英文介面（文章仍是中文），英文頁改連 /en/blog/；其他網址照原樣
-const href = p.url?.startsWith('/blog/') ? localePath(lang, p.url) : trackRq(p.url);
+// 站內的冒險日誌、桐爸日記有英文介面（文章、漫畫仍是中文），英文頁改連 /en/blog/、/en/tongdad/；其他網址照原樣
+const href = p.url?.startsWith('/blog/') || p.url?.startsWith('/tongdad/') ? localePath(lang, p.url) : trackRq(p.url);
 // 英文頁連到中文網站（英文 urlLabel 以「(in Chinese)」結尾，或缺英文退回中文）：連結標 hreflang，跟成就頁同一套規則；
 // 連到英文介面（/en/…）的不標
 const hreflang = p.url && isZhTarget(lang, urlLabel, href) ? 'zh-Hant-TW' : undefined;

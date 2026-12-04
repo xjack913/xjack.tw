@@ -1,0 +1,10 @@
+---
+// 桐爸日記單話頁（英文介面，漫畫照中文原文）：版面跟中文共用 src/views/TongdadEpisodeView.astro
+import TongdadEpisodeView from '../../../views/TongdadEpisodeView.astro';
+import { comicPaths } from '../../../lib/tongdad';
+
+export const getStaticPaths = comicPaths;
+type Props = Awaited<ReturnType<typeof comicPaths>>[number]['props'];
+---
+
+<TongdadEpisodeView lang="en" {...Astro.props} />

@@ -125,6 +125,8 @@ export const pageDescriptionsEn: Partial<Record<keyof typeof pageDescriptions, s
   timeline: 'Every achievement XJack has unlocked, from the NDHU starting zone to co-founding RQ RunningQuotient, becoming Tong Dad, and today.',
   // 冒險日誌的文章是中文，描述要講清楚
   blog: 'Training logs, race reports, marathon data analysis, startup life, parenting and investing: ten years of posts by XJack, in Chinese.',
+  // 桐爸日記的漫畫也是中文，描述要講清楚
+  tongdad: "Tong Dad's Diary: XJack turns his daughter Tongtong's one-liners and little family moments into comics, posted every Monday and Thursday. The comics are in Chinese.",
 };
 
 // 選單文字在 src/i18n/ui.ts（遊戲角色檔案的說法；桐爸日記是連載名，2026-11-02 XJack；小工具 2026-11-28 加）。
