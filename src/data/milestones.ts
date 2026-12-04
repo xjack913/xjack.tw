@@ -809,6 +809,12 @@ export const milestones: Milestone[] = [
     link: fb('1347515167389704'),
     linkLabel: '看貼文',
     lap: true,
+    en: {
+      title: 'Crypto went to zero, so I switched to 0050',
+      short: 'Buying 0050',
+      text: 'My very first try at crypto ended with the exchange going bust and my money going to zero. After learning from two Taiwanese index-investing bloggers and Prof. Robin K. Chou, I started a regular monthly investment in 0050. That was the start of me as a buy-the-whole-market guy.',
+      linkLabel: 'Post (in Chinese)',
+    },
   },
   {
     date: '2022-04-18',
@@ -817,6 +823,11 @@ export const milestones: Milestone[] = [
     text: '寫下 RQ 從 2016 到 2022 每一年的轉折。',
     link: RQ_6_YEARS,
     linkLabel: '讀文章',
+    en: {
+      title: 'RQ turns six',
+      text: 'I wrote down the turning point of every year for RQ, from 2016 to 2022.',
+      linkLabel: 'Read (in Chinese)',
+    },
   },
   {
     date: '2022-05-15',
@@ -825,6 +836,11 @@ export const milestones: Milestone[] = [
     text: '交往十週年這天，三代同堂組了「三桐樂團」：桐桐主唱兼烏克麗麗、桐嬤月琴、我吉他、桐媽打鼓。之後逢年過節就出一首，端午唱〈大象〉、春節唱〈恭喜恭喜〉。',
     link: me('videos/1037234040231568/'),
     linkLabel: '看影片',
+    en: {
+      title: 'Our three-generation family band forms',
+      text: 'On our 10th anniversary as a couple, three generations formed a family band (the name roughly means "Three Tongs Band"): Tongtong on lead vocals and ukulele, her grandma on yueqin (a Chinese moon guitar), me on guitar, and my wife on drums. Since then we drop a song every holiday, like the kids\' song "Elephant" for the Dragon Boat Festival and "Gong Xi Gong Xi" for Lunar New Year.',
+      linkLabel: 'Watch (in Chinese)',
+    },
   },
   {
     date: '2022-07-14',
@@ -833,6 +849,11 @@ export const milestones: Milestone[] = [
     text: '全台首創 STRYD、羅譽寅教練、RQ、COROS 四方合作的功率馬拉松訓練營。',
     link: 'https://www.runningquotient.com/video/t?id=501',
     linkLabel: '看說明會',
+    en: {
+      title: 'A four-way power marathon training camp',
+      text: "Taiwan's first power-based marathon training camp built as a four-way team-up: STRYD, Coach Lo U Ian, RQ and COROS.",
+      linkLabel: 'Watch the info session (in Chinese)',
+    },
   },
   {
     // 個人臉書 2022-08-31（只給朋友看）；2024-07-07 那篇也寫「剛滿 2 歲開始就上公立幼稚園」
@@ -840,6 +861,10 @@ export const milestones: Milestone[] = [
     cat: 'family',
     title: '桐桐上幼幼班',
     text: '桐桐剛滿兩歲就上幼幼班，全家直接變成早睡早起的晨型人。',
+    en: {
+      title: 'Tongtong starts toddler class',
+      text: 'Tongtong started toddler class right after turning two, and the whole family instantly became early-to-bed, early-to-rise morning people.',
+    },
   },
   {
     date: '2022-12-01',
@@ -848,6 +873,11 @@ export const milestones: Milestone[] = [
     text: '品牌改版，新 LOGO 加入象徵時間精度的「角秒符號」，確立標語 Make Every Second Count。',
     link: 'https://www.runningquotient.com/announcement/view/105',
     linkLabel: '看公告',
+    en: {
+      title: 'Rebranded as RQ RunningQuotient',
+      text: 'A brand refresh: the new logo added an arcsecond mark (″) to stand for precision in time, and we locked in our slogan, Make Every Second Count.',
+      linkLabel: 'Announcement (in Chinese)',
+    },
   },
   {
     date: '2023-01-02',
@@ -857,6 +887,11 @@ export const milestones: Milestone[] = [
     text: 'RQ 七週年前夕，註冊人數突破 10 萬、累積上千萬筆跑步數據；第三版跑力演算法只要跑 200 公尺就能算跑力。',
     // 出處：動一動專訪 don1don.com/archives/206098。網域已被註冊商停放、可能被別人買走，又沒有網頁存檔，先不放連結（2026-10-30）
     lap: true,
+    en: {
+      title: 'RQ passes 100,000 sign-ups',
+      short: '100K sign-ups',
+      text: "Just before RQ's 7th anniversary, sign-ups passed 100,000 and we'd collected over ten million running records. Our third-gen Runlevel algorithm could work out your Runlevel from just 200 meters of running.",
+    },
   },
   {
     date: '2023-02-01',
@@ -865,6 +900,11 @@ export const milestones: Milestone[] = [
     text: '和國內運動科學博士合作，簽下能量專利演算法，讓跑者看見訓練時的脂肪與醣類消耗。',
     link: 'https://www.runningquotient.com/announcement/view/115',
     linkLabel: '看公告',
+    en: {
+      title: 'Fat & Carb Meter goes live',
+      text: 'We partnered with a Taiwanese sports science PhD and licensed a patented energy algorithm, so runners can see how much fat and carbohydrate they burn in training.',
+      linkLabel: 'Announcement (in Chinese)',
+    },
   },
   {
     date: '2023-03',
@@ -873,6 +913,11 @@ export const milestones: Milestone[] = [
     text: '總獎金超過 10 萬元的年度挑戰賽。',
     link: 'https://www.runningquotient.com/web/race2023',
     linkLabel: '看活動頁',
+    en: {
+      title: 'RQ Marathon Elite Challenge #2023',
+      text: 'Our annual challenge, with total prize money of over NT$100,000.',
+      linkLabel: 'Event page (in Chinese)',
+    },
   },
   {
     date: '2023-03-30',
@@ -881,6 +926,11 @@ export const milestones: Milestone[] = [
     text: '#116 專訪，主持人楊志祥。',
     link: 'https://open.firstory.me/story/clfucxzz001y201uq48p7hp2z',
     linkLabel: '聽節目',
+    en: {
+      title: 'Interviewed on the TriYang podcast',
+      text: 'Episode 116, hosted by Chih-Hsiang Yang.',
+      linkLabel: 'Listen (in Chinese)',
+    },
   },
   {
     date: '2023',
@@ -889,6 +939,11 @@ export const milestones: Milestone[] = [
     text: '訂下一條很無聊的規則：每年過年紅包全買 0050、配息再投入，然後什麼都不做。',
     link: fb('1516014880539731'),
     linkLabel: '看貼文',
+    en: {
+      title: 'Opened a brokerage account for Tongtong',
+      text: 'We set one very boring rule: every Lunar New Year, all her red envelope money goes into 0050, dividends get reinvested, and then we do absolutely nothing.',
+      linkLabel: 'Post (in Chinese)',
+    },
   },
   {
     date: '2023-08-27',
@@ -897,6 +952,11 @@ export const milestones: Milestone[] = [
     text: '「我想要跟阿嬤一樣上台表演。」暑假回阿嬤家住兩個月，常常跟著阿嬤去舞蹈社練舞，開學前真的上台伴舞〈愛你一萬年〉。',
     link: me('videos/1701766963657915/'),
     linkLabel: '看影片',
+    en: {
+      title: "Tongtong's first time on stage",
+      text: '"I want to perform on stage like Grandma." She spent two summer months at her grandma\'s place, often tagging along to Grandma\'s dance club practice, and before school started she really did go on stage as a backup dancer for "Love You for Ten Thousand Years."',
+      linkLabel: 'Watch (in Chinese)',
+    },
   },
   {
     date: '2024-07-07',
@@ -905,6 +965,11 @@ export const milestones: Milestone[] = [
     text: '我有 100% 記帳的習慣，桐桐 4 歲生日這天把四年的帳攤開：總支出 28 萬 6,083 元，平均每月 5,960 元，比當年預估的 7,900 元還省。',
     link: me('posts/pfbid09wdFBB9TYoZkLaDAxZQNL2jGDiDfo1jV81tLS2ei5jH5dCDp8St34PAPK325HeoGl'),
     linkLabel: '看貼文',
+    en: {
+      title: "Published four years of Tongtong's costs",
+      text: "I track 100% of my spending, so on Tongtong's 4th birthday I laid out four years of her costs: NT$286,083 in total, an average of NT$5,960 a month, even less than the NT$7,900 I'd estimated back then.",
+      linkLabel: 'Post (in Chinese)',
+    },
   },
   {
     date: '2024-09-13',
@@ -913,6 +978,11 @@ export const milestones: Milestone[] = [
     text: '「或許真的不惑了。」理髮廳阿姨不再叫我弟弟，還好早餐店阿姨還是叫我帥哥。',
     link: me('posts/pfbid0YJ4NT3c4Dng27msSvnbQmfPHbjqXRLM1tX4NmwySkXB3mH2Wooz8BML6prA1xh7Tl'),
     linkLabel: '看貼文',
+    en: {
+      title: 'Turned 40',
+      text: '"Forty, the age of no more doubts. Maybe it\'s true." The barbershop auntie stopped calling me "little bro," but luckily the breakfast shop auntie still calls me "handsome."',
+      linkLabel: 'Post (in Chinese)',
+    },
   },
   {
     date: '2024-12',
@@ -923,6 +993,12 @@ export const milestones: Milestone[] = [
     link: fb('1372434584897762'),
     linkLabel: '看貼文',
     lap: true,
+    en: {
+      title: 'Switched my pension contributions to index funds',
+      short: 'Pension to index',
+      text: 'Stopped my voluntary 6% pension contribution and switched to a monthly regular investment of 70% 0050 + 30% VT.',
+      linkLabel: 'Post (in Chinese)',
+    },
   },
   {
     date: '2024-12-31',
@@ -931,6 +1007,11 @@ export const milestones: Milestone[] = [
     text: '〈當自己公司的替代役是甚麼體驗？〉役男、老闆都是我。',
     link: 'https://www.1111.com.tw/news/jobns/159050',
     linkLabel: '看專訪',
+    en: {
+      title: '1111 Job Bank interview on startup alternative service',
+      text: '"What\'s it like to do alternative service at your own company?" I was both the conscript and the boss.',
+      linkLabel: 'Interview (in Chinese)',
+    },
   },
 
   // ── 2025 ───────────────────────────────────
@@ -941,6 +1022,11 @@ export const milestones: Milestone[] = [
     text: '以跑力 App 開發者的身分，談研發替代役與創業時機。',
     link: 'https://news.tvbs.com.tw/life/2781744',
     linkLabel: '看新聞',
+    en: {
+      title: 'Interviewed on TVBS News',
+      text: 'As a running app developer, I talked about R&D alternative service and when to start a company.',
+      linkLabel: 'News (in Chinese)',
+    },
   },
   {
     // 個人臉書 2025-03-08（只給朋友看）
@@ -948,6 +1034,10 @@ export const milestones: Milestone[] = [
     cat: 'family',
     title: '桐桐第一次路跑 6K 完賽',
     text: '帶全家回花蓮跑桐桐人生第一場路跑，特地挑當年 2014 東海岸馬拉松的路線，那也是 RQ 創業的起點。',
+    en: {
+      title: "Tongtong's first road race: 6K, finished",
+      text: "Took the whole family back to Hualien for Tongtong's first-ever road race, picked on purpose for running the route of the 2014 East Coast Marathon, which was also where the RQ startup story began.",
+    },
   },
   {
     date: '2025-03-15',
@@ -956,6 +1046,11 @@ export const milestones: Milestone[] = [
     text: '週年慶限量徽章（終身白金會員）競標價再創新高。',
     link: fb('1102923471848876'),
     linkLabel: '看貼文',
+    en: {
+      title: 'RQ turns 9',
+      text: 'The bidding for our limited-edition anniversary badge (lifetime Platinum membership) set a new record.',
+      linkLabel: 'Post (in Chinese)',
+    },
   },
   {
     date: '2025-03-29',
@@ -964,6 +1059,11 @@ export const milestones: Milestone[] = [
     text: '第一次把桐桐的童言童語用 AI 畫成漫畫，後來變成每週連載的「桐爸日記」。',
     link: fb('1420573573417196'),
     linkLabel: '看貼文',
+    en: {
+      title: "First Tong Dad's Diary comic drawn with AI",
+      text: "The first time I used AI to turn Tongtong's funny kid sayings into a comic. It later became Tong Dad's Diary, a weekly series.",
+      linkLabel: 'Post (in Chinese)',
+    },
   },
   {
     date: '2025-04-26',
@@ -972,6 +1072,11 @@ export const milestones: Milestone[] = [
     text: '分享「如何用 RQ 進行馬拉松科學化訓練」，和跑者面對面討論實戰問題。整理稿是目前最完整的創業自述。',
     link: 'https://www.runningquotient.com/article/single/291',
     linkLabel: '讀整理稿',
+    en: {
+      title: 'Talk for the Taipei City long-distance running association',
+      text: 'I spoke on science-based marathon training with RQ and talked through real training problems face to face with runners. The transcript is the most complete telling of my startup story so far.',
+      linkLabel: 'Read the transcript (in Chinese)',
+    },
   },
   {
     // 黑包那段出自個人臉書 2025-05-18 的貼文
@@ -981,6 +1086,11 @@ export const milestones: Milestone[] = [
     text: '在難波獨自帶桐桐逛街，收她的玩具時把用了九年的 UA 大黑包拉鍊整個扯壞，只好當場在日本買新包。',
     link: me('posts/pfbid09EzxD22Q2wSjsPSinu3f5USSaZHmLuQCdeRgnFJBgsNe2wTUVgaWyeB5CgwSSZGRl'),
     linkLabel: '看貼文',
+    en: {
+      title: 'Family trip to Osaka',
+      text: "Solo-parenting Tongtong around the shops in Namba, I was packing up her toys when I ripped the zipper clean off the big black UA bag I'd used for nine years. Had to buy a new bag right there in Japan.",
+      linkLabel: 'Post (in Chinese)',
+    },
   },
   {
     date: '2025-07-16',
@@ -989,6 +1099,11 @@ export const milestones: Milestone[] = [
     text: '把長跑協會演講剪成 30 分鐘精華影片在 YouTube 首播，和徐國峰一起線上回答跑者問題。',
     link: 'https://youtu.be/Tp3UF9AALSU',
     linkLabel: '看影片',
+    en: {
+      title: 'Talk highlights video premieres',
+      text: "Cut the running association talk into a 30-minute highlights video and premiered it on YouTube, answering runners' questions live with Kuo-Feng Hsu.",
+      linkLabel: 'Watch (in Chinese)',
+    },
   },
   {
     date: '2025-07-25',
@@ -997,6 +1112,11 @@ export const milestones: Milestone[] = [
     text: '與生鮮時書合作，徐國峰把多年研究整理成線上課程《跑力提升：科學化跑步訓練》。',
     link: fb('1211626697645219'),
     linkLabel: '看貼文',
+    en: {
+      title: "Kuo-Feng's online course launches",
+      text: 'Working with a Taiwanese online course platform, Kuo-Feng Hsu turned years of research into an online course, "Raise Your Runlevel: Science-Based Running Training."',
+      linkLabel: 'Post (in Chinese)',
+    },
   },
   {
     date: '2025-08-16',
@@ -1005,6 +1125,11 @@ export const milestones: Milestone[] = [
     text: '一位小學生寫信邀訪「跑步訓練和領導人」，15 分鐘要問完 10 題，得用小學生聽得懂的話講 RQ 和創業。',
     link: fb('1229857495822139'),
     linkLabel: '看貼文',
+    en: {
+      title: 'Interviewed by a 10-year-old',
+      text: 'An elementary schooler wrote asking to interview me about "running training and leaders." Ten questions in 15 minutes, so I had to explain RQ and startups in words a kid could follow.',
+      linkLabel: 'Post (in Chinese)',
+    },
   },
   {
     date: '2025-09-09',
@@ -1013,6 +1138,11 @@ export const milestones: Milestone[] = [
     text: 'ep.261〈跑兩百公尺就能算出全馬成績？〉，聊跟徐國峰相識、第一間公司半年就解散、後來轉做 RQ 的經過。',
     link: 'https://podcasts.apple.com/tw/podcast/id1530709615?i=1000725802243',
     linkLabel: '聽節目',
+    en: {
+      title: 'Guest on a Taiwanese running podcast',
+      text: 'Episode 261, "Can running 200 meters predict your full marathon time?" We talked about how I met Kuo-Feng Hsu, how my first company broke up after six months, and how I moved on to RQ.',
+      linkLabel: 'Listen (in Chinese)',
+    },
   },
   {
     date: '2025-09',
@@ -1021,6 +1151,11 @@ export const milestones: Milestone[] = [
     text: '考上恩師戴文凱教授（已轉任臺科大資工系）的博士班，重新成為戴老師的博士生。',
     link: fb('1551364220338130'),
     linkLabel: '看貼文',
+    en: {
+      title: 'Back to the PhD, back to GAMELab',
+      text: 'Got into the PhD program of my mentor Prof. Wen-Kai Tai (now at the computer science department of National Taiwan University of Science and Technology) and became his PhD student all over again.',
+      linkLabel: 'Post (in Chinese)',
+    },
   },
   {
     date: '2025-09',
@@ -1029,6 +1164,11 @@ export const milestones: Milestone[] = [
     text: '跑完同步後自動解讀心率、配速、訓練壓力與恢復，背後是徐國峰的訓練方法論。',
     link: fb('1408141917993695'),
     linkLabel: '看貼文',
+    en: {
+      title: 'Started testing an AI running coach',
+      text: "After each run syncs, it automatically reads your heart rate, pace, training stress and recovery, all built on Kuo-Feng Hsu's training methodology.",
+      linkLabel: 'Post (in Chinese)',
+    },
   },
   {
     date: '2025-10-01',
@@ -1037,6 +1177,11 @@ export const milestones: Milestone[] = [
     text: '徐國峰花了好幾年整理的跑者訓練動作庫，正式建置在 RQ 跑力上。',
     link: fb('1268432181964670'),
     linkLabel: '看貼文',
+    en: {
+      title: 'Runner exercise library goes live',
+      text: 'The library of training exercises for runners that Kuo-Feng Hsu spent years putting together is now officially built into RQ RunningQuotient.',
+      linkLabel: 'Post (in Chinese)',
+    },
   },
   {
     date: '2025-11-28',
@@ -1045,6 +1190,11 @@ export const milestones: Milestone[] = [
     text: '一眼看出有沒有跑出 Negative Split，靈感來自訓練營教練常用的區段分析。',
     link: fb('1319741296833758'),
     linkLabel: '看貼文',
+    en: {
+      title: 'First half vs. second half analysis goes live',
+      text: 'See at a glance whether you ran a negative split. Inspired by the split analysis our training camp coaches use all the time.',
+      linkLabel: 'Post (in Chinese)',
+    },
   },
   {
     date: '2025-12-03',
@@ -1056,6 +1206,12 @@ export const milestones: Milestone[] = [
     linkLabel: '看開台文',
     major: true,
     lap: true,
+    en: {
+      title: 'Renamed my Facebook page to XJack',
+      short: 'Page renamed',
+      text: 'The content grew from running data to startups, family and life. It was also our 6th wedding anniversary.',
+      linkLabel: 'Launch post (in Chinese)',
+    },
   },
   {
     date: '2025-12-10',
@@ -1064,6 +1220,11 @@ export const milestones: Milestone[] = [
     text: '桐爸日記〈我們家終於開了第一次「家庭會議」〉觸及約 27.8 萬人、4,641 次互動。',
     link: fb('1328867749254446'),
     linkLabel: '看貼文',
+    en: {
+      title: 'First viral post: "Family Meeting"',
+      text: 'The Tong Dad\'s Diary post "Our family finally held its first-ever family meeting" reached about 278,000 people, with 4,641 interactions.',
+      linkLabel: 'Post (in Chinese)',
+    },
   },
   {
     date: '2025-12-16',
@@ -1071,6 +1232,10 @@ export const milestones: Milestone[] = [
     title: '粉絲專頁取得驗證標章',
     link: fb('1335273261947228'),
     linkLabel: '看貼文',
+    en: {
+      title: 'My Facebook page got verified',
+      linkLabel: 'Post (in Chinese)',
+    },
   },
   {
     date: '2025-12-18',
@@ -1079,6 +1244,11 @@ export const milestones: Milestone[] = [
     text: '認真經營不到半個月、追蹤約一千人時，收到 Facebook 邀請成為創作者。',
     link: fb('1335273261947228'),
     linkLabel: '看貼文',
+    en: {
+      title: 'Unlocked content monetization',
+      text: 'Less than half a month into running the page seriously, at about 1,000 followers, Facebook invited me to become a creator.',
+      linkLabel: 'Post (in Chinese)',
+    },
   },
   {
     date: '2025-12-18',
@@ -1087,6 +1257,11 @@ export const milestones: Milestone[] = [
     text: '延續獨家代理，讓跑者「用得久、用得懂、有人撐」。',
     link: 'https://www.facebook.com/reel/1096425209123255/',
     linkLabel: '看影片',
+    en: {
+      title: 'Brought in STRYD 5.0',
+      text: 'Still the exclusive distributor, so runners can "use it for years, understand it, and have someone backing them up."',
+      linkLabel: 'Watch (in Chinese)',
+    },
   },
   {
     date: '2025-12-21',
@@ -1095,6 +1270,11 @@ export const milestones: Milestone[] = [
     text: '睽違兩年再跑超過 10 公里，備賽期週跑量不到 7 公里，照 RQ 建議配速以 2:24:43 完賽。「一個我還在跑的確認。」',
     link: fb('1338117878329433'),
     linkLabel: '看貼文',
+    en: {
+      title: 'Back on the Taipei Marathon half course',
+      text: 'My first run over 10 kilometers in two years, on less than 7 kilometers a week of training. I followed RQ\'s suggested pace and finished in 2:24:43. "A confirmation that I\'m still running."',
+      linkLabel: 'Post (in Chinese)',
+    },
   },
   {
     date: '2025-12-29',
@@ -1103,6 +1283,11 @@ export const milestones: Milestone[] = [
     text: '用 RQ 跑者數據拆解臺北馬半馬各完賽區間的跑力、步頻、步幅與觸地時間，觸及約 13 萬人。',
     link: fb('1343199934487894'),
     linkLabel: '看貼文',
+    en: {
+      title: 'Taipei Marathon data breakdown',
+      text: 'I used RQ runner data to break down Runlevel, cadence, stride length and ground contact time for each finish-time group in the Taipei Marathon half. It reached about 130,000 people.',
+      linkLabel: 'Post (in Chinese)',
+    },
   },
 
   // ── 2026 ───────────────────────────────────
@@ -1114,6 +1299,11 @@ export const milestones: Milestone[] = [
     link: fb('1347515167389704'),
     linkLabel: '看開賽文',
     major: true,
+    en: {
+      title: 'The ten-year bet with my dad begins',
+      text: 'My dad, a veteran swing trader, and I agreed to put in NT$1 million each and compare our investment returns, settling up in public every six months. I went 70% 0050 + 30% VT: buy it, then never touch it.',
+      linkLabel: 'Kickoff post (in Chinese)',
+    },
   },
   {
     date: '2026-01-01',
@@ -1122,6 +1312,11 @@ export const milestones: Milestone[] = [
     text: '原則是「好玩最重要，跑不動就停、累了就抱」，真正要訓練的是爸媽。',
     link: fb('1361802815960939'),
     linkLabel: '看貼文',
+    en: {
+      title: "Ran a New Year's Day 3K with Tongtong",
+      text: 'The rule: "Fun comes first. Stop when you can\'t run, get carried when you\'re tired." The ones who really need the training are the parents.',
+      linkLabel: 'Post (in Chinese)',
+    },
   },
   {
     date: '2026-01-18',
@@ -1130,6 +1325,11 @@ export const milestones: Milestone[] = [
     text: 'RQ 是 AppWorks 653 家活躍新創團隊之一。',
     link: fb('1359094496231771'),
     linkLabel: '看貼文',
+    en: {
+      title: "RQ listed among AppWorks' active startups",
+      text: "RQ is one of AppWorks' 653 active startup teams.",
+      linkLabel: 'Post (in Chinese)',
+    },
   },
   {
     date: '2026-01-24',
@@ -1138,6 +1338,11 @@ export const milestones: Milestone[] = [
     text: '認真經營約一個月時的一個檢查點。',
     link: fb('1363933675747853'),
     linkLabel: '看貼文',
+    en: {
+      title: 'My Facebook page passed 1 million views in a month',
+      text: 'A checkpoint about one month into running the page seriously.',
+      linkLabel: 'Post (in Chinese)',
+    },
   },
   {
     date: '2026-02-15',
@@ -1146,6 +1351,11 @@ export const milestones: Milestone[] = [
     text: '把「叫老婆先退追蹤好截圖」的插曲寫成〈兩千人追蹤的瞬間〉，觸及約 43 萬人。',
     link: fb('1384463170361570'),
     linkLabel: '看貼文',
+    en: {
+      title: 'Passed 2,000 followers',
+      text: 'I turned the "asking my wife to unfollow first so I could get the screenshot" episode into a post, "The moment we hit 2,000 followers," which reached about 430,000 people.',
+      linkLabel: 'Post (in Chinese)',
+    },
   },
   {
     date: '2026-02-21',
@@ -1154,6 +1364,11 @@ export const milestones: Milestone[] = [
     text: '一篇 AI 時事哏貼文觸及約 196 萬人、8,851 次互動，到現在還是粉絲專頁觸及最高的一篇。',
     link: fb('1389468073194413'),
     linkLabel: '看貼文',
+    en: {
+      title: 'Biggest viral post: "I\'m canceling Gemini right now!"',
+      text: "A post riffing on AI news reached about 1.96 million people with 8,851 interactions. It's still my page's highest-reach post to this day.",
+      linkLabel: 'Post (in Chinese)',
+    },
   },
   {
     date: '2026-02-22',
@@ -1162,6 +1377,11 @@ export const milestones: Milestone[] = [
     text: '春節九天和 AI 一起推進產品、更新 20 多個 PR；之後三週就做完過去三個月的開發量。',
     link: fb('1390626626411891'),
     linkLabel: '看貼文',
+    en: {
+      title: 'AI joins RQ development',
+      text: 'Over the nine-day Lunar New Year break I pushed the product forward with AI and shipped 20-plus PRs. Over the next three weeks we got through what used to be three months of development.',
+      linkLabel: 'Post (in Chinese)',
+    },
   },
   {
     date: '2026-02-26',
@@ -1170,6 +1390,11 @@ export const milestones: Milestone[] = [
     text: '選修戴文凱教授的《網頁遊戲引擎原理與實作》，用 Cocos Creator 動手做小時候就想做的遊戲。',
     link: fb('1394154352725785'),
     linkLabel: '看貼文',
+    en: {
+      title: 'Took a class to live my game-dev dream',
+      text: 'Took Prof. Wen-Kai Tai\'s course "Web Game Engines: Principles and Practice" and used Cocos Creator to build the kind of game I\'d wanted to make since I was a kid.',
+      linkLabel: 'Post (in Chinese)',
+    },
   },
   {
     date: '2026-03-04',
@@ -1178,6 +1403,11 @@ export const milestones: Milestone[] = [
     text: '把粉絲專頁累積的 143.23 美金內容分潤全數換成 RQ 幣，回饋給 23 位跑者。',
     link: fb('1399313778876509'),
     linkLabel: '看貼文',
+    en: {
+      title: 'Gave away all my creator earnings as red envelopes',
+      text: "I turned all US$143.23 of my page's content earnings into RQ coins and gave them back to 23 runners.",
+      linkLabel: 'Post (in Chinese)',
+    },
   },
   {
     date: '2026-03-15',
@@ -1189,6 +1419,12 @@ export const milestones: Milestone[] = [
     linkLabel: '看十週年貼文',
     major: true,
     lap: true,
+    en: {
+      title: 'RQ turns 10, AI coach goes live',
+      short: 'RQ turns 10',
+      text: 'RQ RunningQuotient turned 10, with well over 100,000 runners using it. The same day, we publicly launched version 1 of "Coach Kuo-Feng Hsu × AI," our online AI running coach.',
+      linkLabel: '10th anniversary post (in Chinese)',
+    },
   },
   {
     date: '2026-03-18',
@@ -1197,12 +1433,21 @@ export const milestones: Milestone[] = [
     text: '從 12 月一路寫到 RQ 十週年。讀者從做產品時八成男性，變成七成女性，很多人是因為桐桐漫畫而來。',
     link: fb('1410658937741993'),
     linkLabel: '看貼文',
+    en: {
+      title: '100 days of posting in a row',
+      text: "I wrote every day from December all the way to RQ's 10th anniversary. My readers went from 80% men back in my product days to 70% women, and many came for the Tongtong comics.",
+      linkLabel: 'Post (in Chinese)',
+    },
   },
   {
     date: '2026-04-03',
     cat: 'family',
     title: '桐桐學會騎腳踏車',
     text: '回鄉下拆掉輔助輪，學過滑步車的桐桐沒多久就會騎了。',
+    en: {
+      title: 'Tongtong learned to ride a bike',
+      text: "Back in the countryside we took off the training wheels, and Tongtong, who'd already ridden a balance bike, was riding in no time.",
+    },
   },
   {
     date: '2026-05-17',
@@ -1211,6 +1456,11 @@ export const milestones: Milestone[] = [
     text: '受邀在 TASM 2026 馬拉松科學研討會主講，最後因為時間喬不攏沒能出席。',
     link: fb('1462027282605158'),
     linkLabel: '看貼文',
+    en: {
+      title: 'Invited to speak at TASM 2026',
+      text: "I was invited to give a talk at TASM 2026, a marathon science conference, but in the end the scheduling didn't work out and I couldn't make it.",
+      linkLabel: 'Post (in Chinese)',
+    },
   },
   {
     date: '2026-06-07',
@@ -1219,6 +1469,11 @@ export const milestones: Milestone[] = [
     text: '和田中馬官方合作，把跑者的 RQ 跑力換算成「田中馬力」，並合辦訓練營。',
     link: 'https://www.facebook.com/photo.php?fbid=1480026264138593&set=a.365966678877896&type=3',
     linkLabel: '看貼文',
+    en: {
+      title: 'RQ × Tianzhong Marathon: "Tianzhong Horsepower"',
+      text: 'An official partnership with the Tianzhong Marathon: we converted runners\' RQ Runlevel into "Tianzhong Horsepower" and ran a training camp together.',
+      linkLabel: 'Post (in Chinese)',
+    },
   },
   {
     date: '2026-06-20',
@@ -1227,6 +1482,11 @@ export const milestones: Milestone[] = [
     text: 'AI 讓開發大幅加速，指導教授也預計兩年內退休。決定把時間花在真正熱愛的事情上，把 RQ 待辦清單上五百多條任務一條一條做完。',
     link: fb('1492194812921738'),
     linkLabel: '看貼文',
+    en: {
+      title: 'Took leave from the PhD again',
+      text: "AI had sped up development massively, and my advisor was expected to retire within two years. So I decided to spend my time on what I truly love: clearing the 500-plus tasks on RQ's to-do list, one by one.",
+      linkLabel: 'Post (in Chinese)',
+    },
   },
   {
     date: '2026-06-27',
@@ -1235,6 +1495,11 @@ export const milestones: Milestone[] = [
     text: '受邀在桐桐的幼兒園畢業典禮擔任家長代表。三分鐘的講稿改了 30 多版，「真正讓孩子愛上學的，不是教室，也不是玩具，而是老師。」',
     link: fb('1498809428926943'),
     linkLabel: '看講稿',
+    en: {
+      title: 'Parent speech at a graduation ceremony',
+      text: 'I was invited to speak for the parents at Tongtong\'s kindergarten graduation. The three-minute speech went through 30-plus drafts. "What really makes kids love school isn\'t the classroom or the toys. It\'s the teachers."',
+      linkLabel: 'Speech (in Chinese)',
+    },
   },
   {
     date: '2026-07-01',
@@ -1243,6 +1508,11 @@ export const milestones: Milestone[] = [
     text: '老爸 +14%、我 +50%，被動暫時大勝；這局遇上大多頭，運氣成分很大。',
     link: fb('1502605518547334'),
     linkLabel: '看結算文',
+    en: {
+      title: 'Ten-year bet, round 1 results',
+      text: 'Dad +14%, me +50%. Passive investing is way ahead for now, though this round hit a huge bull market, so luck played a big part.',
+      linkLabel: 'Results post (in Chinese)',
+    },
   },
   {
     date: '2026-07-05',
@@ -1251,6 +1521,11 @@ export const milestones: Milestone[] = [
     text: '和徐國峰聯手的「徐國峰 × AI 單次跑步課表產生器」：六大結構、超過 33 種組合，可以生出超過 1,000 萬種課表。',
     link: fb('1506442244830328'),
     linkLabel: '看貼文',
+    en: {
+      title: 'Ten-million-workout generator goes live',
+      text: 'Built with Kuo-Feng Hsu: the "Coach Kuo-Feng Hsu × AI" single-run workout generator. Six core structures and over 33 combinations can produce more than 10 million different workouts.',
+      linkLabel: 'Post (in Chinese)',
+    },
   },
   {
     date: '2026-07-15',
@@ -1259,6 +1534,11 @@ export const milestones: Milestone[] = [
     text: '把她六年壓歲錢的投資報酬率整理成生日禮物，留下三句話：「每件事情的出現，都有它的意義」「看不懂的東西，就不要碰」「理財要很主動，投資要很被動」。',
     link: fb('1516014880539731'),
     linkLabel: '看貼文',
+    en: {
+      title: "Tongtong's investment report card at 6",
+      text: 'I put together the returns on six years of her red envelope money as a birthday present, with three lines for her: "Everything that comes along has its meaning." "Don\'t touch what you don\'t understand." "Be active with your money, passive with your investing."',
+      linkLabel: 'Post (in Chinese)',
+    },
   },
   {
     date: '2026-07-18',
@@ -1267,6 +1547,11 @@ export const milestones: Milestone[] = [
     text: '「錢，我們可以比十年。健康，我想陪你比更久。」',
     link: fb('1518831753591377'),
     linkLabel: '看貼文',
+    en: {
+      title: 'Dad drops out of the ten-year bet',
+      text: '"We can compete over money for ten years. With health, I want to keep going with you much longer."',
+      linkLabel: 'Post (in Chinese)',
+    },
   },
   {
     date: '2026-08-05',
@@ -1275,6 +1560,11 @@ export const milestones: Milestone[] = [
     text: 'AI 開發額度到期前，七天開了 73 個 issue、合併 71 個 PR，把公司的規劃文件全部梳理一輪。',
     link: fb('1534700795337806'),
     linkLabel: '看貼文',
+    en: {
+      title: '71 PRs merged in seven days',
+      text: 'Before my AI dev credits ran out, I opened 73 issues and merged 71 PRs in seven days, and went through every planning doc at the company.',
+      linkLabel: 'Post (in Chinese)',
+    },
   },
   {
     date: '2026-08-05',
@@ -1283,6 +1573,11 @@ export const milestones: Milestone[] = [
     text: '小額月投走 009826、大筆買 VWRA，舊部位一股不賣。「舊的不動，新的轉向。」',
     link: fb('1535007375307148'),
     linkLabel: '看貼文',
+    en: {
+      title: '009826 + VWRA, two tracks',
+      text: 'Small monthly investments go into 009826, big lump sums into VWRA, and I\'m not selling a single share of my old holdings. "Leave the old alone, steer the new."',
+      linkLabel: 'Post (in Chinese)',
+    },
   },
   {
     date: '2026-08-15',
@@ -1291,6 +1586,11 @@ export const milestones: Milestone[] = [
     text: '「徐國峰 × AI 今日課表」：想跑時按一下才給課表，也會叫你今天休息。我自己當白老鼠，從一週跑一次變成至少三次。',
     link: fb('1552325080242044'),
     linkLabel: '看貼文',
+    en: {
+      title: 'AI workout of the day goes live',
+      text: '"Coach Kuo-Feng Hsu × AI Today\'s Workout": tap when you feel like running and only then does it give you a workout, and it will also tell you to rest today. I was my own guinea pig and went from running once a week to at least three times.',
+      linkLabel: 'Post (in Chinese)',
+    },
   },
   {
     date: '2026-09',
@@ -1299,6 +1599,11 @@ export const milestones: Milestone[] = [
     text: '開學前把老師給的用品清單拆成 25 樣，分享給其他家長。',
     link: fb('1554254246715794'),
     linkLabel: '看貼文',
+    en: {
+      title: 'Tongtong starts first grade',
+      text: "Before school started, I broke the teacher's supply list down into 25 items and shared it with other parents.",
+      linkLabel: 'Post (in Chinese)',
+    },
   },
   {
     date: '2026-09-01',
@@ -1307,6 +1612,11 @@ export const milestones: Milestone[] = [
     text: 'RQ 跑力在認證的運動 App 之列；另外做了幫跑者找出符合條件紀錄、下載佐證圖片的功能。',
     link: fb('1560328782775007'),
     linkLabel: '看貼文',
+    en: {
+      title: "RQ joins the Ministry of Sports' workout rewards program",
+      text: "RQ RunningQuotient is on the list of certified sports apps. I also built a feature that finds runners' qualifying records and lets them download images as proof.",
+      linkLabel: 'Post (in Chinese)',
+    },
   },
   {
     date: '2026-09-05',
@@ -1315,6 +1625,11 @@ export const milestones: Milestone[] = [
     text: '只有約百人追蹤的 IG，靠桐桐大舅舅做的戰鬥陀螺衝到 30 萬瀏覽，第一次破萬讚。',
     link: fb('1564206319053920'),
     linkLabel: '看貼文',
+    en: {
+      title: '300,000 views on one Instagram post',
+      text: "My Instagram, with only about a hundred followers, hit 300,000 views thanks to a battle top made by Tongtong's eldest uncle, and passed 10,000 likes for the first time.",
+      linkLabel: 'Post (in Chinese)',
+    },
   },
   {
     date: '2026-09-14',
@@ -1323,6 +1638,11 @@ export const milestones: Milestone[] = [
     text: '徐國峰在 RQ 帶的最後一屆全馬線上訓練營開訓，之後他要專心投入訓練演算法與 AI 教練；同一天「徐國峰 × AI 週期化訓練計畫」開放。',
     link: fb('1579159970891888'),
     linkLabel: '看貼文',
+    en: {
+      title: "Kuo-Feng's last marathon training camp",
+      text: 'The last online marathon training camp Kuo-Feng Hsu will lead at RQ kicked off. After this he\'s focusing on training algorithms and the AI coach. The same day, "Coach Kuo-Feng Hsu × AI" periodized training plans opened up.',
+      linkLabel: 'Post (in Chinese)',
+    },
   },
   {
     date: '2026-09-30',
@@ -1331,6 +1651,11 @@ export const milestones: Milestone[] = [
     text: '老爸退出後，岳母 aka 波段操作派主動接手：各拿 100 萬，2026 年 10 月 1 日開打，比到 2036 年。同時上線公開戰績網站。',
     link: 'https://bet.xjack.tw/',
     linkLabel: '看比數',
+    en: {
+      title: 'My mother-in-law takes over the ten-year bet',
+      text: 'After Dad dropped out, my mother-in-law, aka the swing trader, stepped up on her own: NT$1 million each, starting October 1, 2026 and running through 2036. A public scoreboard site went live at the same time.',
+      linkLabel: 'See the score (in Chinese)',
+    },
   },
   {
     date: '2026-10-06',
@@ -1339,6 +1664,11 @@ export const milestones: Milestone[] = [
     text: '桐桐自編自唱，零 NG 唱了兩分多鐘，副歌是「改天啊，改天啊，今天沒有時間啦」。',
     link: 'https://www.facebook.com/1468991118575441/videos/2142211603316987',
     linkLabel: '聽歌',
+    en: {
+      title: 'Tongtong writes "The Some Other Day Song"',
+      text: 'Tongtong made it up and sang it herself: over two minutes in one take, zero flubs. The chorus goes "Some other day, some other day, there\'s no time today!"',
+      linkLabel: 'Listen (in Chinese)',
+    },
   },
   {
     date: '2026-10-07',
@@ -1347,6 +1677,11 @@ export const milestones: Milestone[] = [
     text: '網友每局猜岳母或我誰贏，純好玩、不用錢、沒有獎品。',
     link: fb('1597087492432469'),
     linkLabel: '看貼文',
+    en: {
+      title: 'Ten-year bet opens sideline betting',
+      text: 'Each round, people online guess whether my mother-in-law or I will win. Purely for fun: no money, no prizes.',
+      linkLabel: 'Post (in Chinese)',
+    },
   },
   {
     date: '2026-10-08',
@@ -1355,6 +1690,11 @@ export const milestones: Milestone[] = [
     text: '把〈改天歌〉做成桐爸日記動態漫畫 MV，用桐桐的原句【到底要說到民國幾年！】當標題。',
     link: 'https://www.facebook.com/1468991118575441/videos/1105651955726520',
     linkLabel: '看 MV',
+    en: {
+      title: '"The Some Other Day Song" motion comic MV',
+      text: 'Turned "The Some Other Day Song" into a Tong Dad\'s Diary motion comic MV, titled with Tongtong\'s own line: "How many more years are you going to keep saying that?!"',
+      linkLabel: 'Watch the MV (in Chinese)',
+    },
   },
   {
     date: '2026-10-12',
@@ -1363,6 +1703,11 @@ export const milestones: Milestone[] = [
     text: '免費的 LINE 社群，跑者各練各的課表、每週打卡互相打氣。',
     link: fb('1601875031953715'),
     linkLabel: '看貼文',
+    en: {
+      title: 'The RQ Starting Line community kicks off',
+      text: 'A free LINE community where runners each follow their own workouts, check in every week and cheer each other on.',
+      linkLabel: 'Post (in Chinese)',
+    },
   },
   {
     date: '2026-10-16',
@@ -1371,6 +1716,11 @@ export const milestones: Milestone[] = [
     text: '用桐爸日記的角色畫了 40 張「桐爸日記｜萬用日常大字」，審核通過、已經在 LINE 開賣。',
     link: 'https://store.line.me/stickershop/product/37327326/zh-Hant',
     linkLabel: '到貼圖小舖',
+    en: {
+      title: "Tong Dad's Diary LINE stickers launch",
+      text: 'I drew a set of 40 stickers with the Tong Dad\'s Diary characters, "Tong Dad\'s Diary | Big Text for Every Day." It passed review and is on sale on LINE now.',
+      linkLabel: 'LINE Sticker Shop (in Chinese)',
+    },
   },
   {
     date: '2026-10-26',
@@ -1379,6 +1729,11 @@ export const milestones: Milestone[] = [
     text: '把桐桐親手畫的設計圖做成 3D 貓貓島：50 隻貓跳高、表演、寫日記，還有附注音的數學課。',
     link: 'https://tong.xjack.tw/',
     linkLabel: '上島玩',
+    en: {
+      title: "Tongtong's Cat Island goes live",
+      text: "I turned Tongtong's own hand-drawn design into a 3D cat island: 50 cats doing high jumps, putting on shows and writing diaries, plus math lessons with Zhuyin (Taiwanese phonetic symbols).",
+      linkLabel: 'Visit the island (in Chinese)',
+    },
   },
   {
     date: '2026-10-29',
@@ -1387,5 +1742,10 @@ export const milestones: Milestone[] = [
     text: 'xjack.tw 從 RQ 官網系統搬出來，變成獨立的個人網站，舊文章全部跟著搬家。',
     link: '/',
     linkLabel: '就是這裡',
+    en: {
+      title: 'My personal site moved out',
+      text: 'xjack.tw moved off the RQ website system and became a standalone personal site, with all my old posts moving along with it.',
+      linkLabel: "You're here",
+    },
   },
 ];
