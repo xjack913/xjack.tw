@@ -31,14 +31,16 @@ export const ui = {
     homeQuests: '任務日誌',
     homeUpdated: '更新於 {0}',
     homeChannel: '世界頻道',
-    // 以下三句只在英文頁出現（說明區塊內容是中文）；中文頁不顯示，值只是對照用
+    // 只在英文頁出現（說明這區內容是中文）；中文頁不顯示，值只是對照用
     homeChannelNote: '粉絲專頁的精選貼文，內容是中文。',
     homeGear: '裝備欄',
     homeGearMore: '看全部裝備',
     homeLog: '冒險日誌',
     homeLogText: '訓練日誌、比賽心得、馬拉松數據、創業和育兒，十年寫了 {0} 篇。',
+    // 只在英文頁出現；中文頁不顯示，值只是對照用
     homeLogNote: '冒險日誌是用中文寫的。',
     homeLogMore: '翻開日誌',
+    // 只在英文頁出現（中文內容旁的小標籤）；中文頁不顯示，值只是對照用
     inChinese: '中文',
     // ── 首頁角色卡 ──
     cardAria: '叉傑克的角色卡',
@@ -93,12 +95,12 @@ export const ui = {
     homeLog: 'Adventure Log',
     homeLogText: 'Training logs, race reports, marathon data, startup life and parenting: {0} posts in ten years.',
     homeLogNote: 'My Adventure Log is written in Chinese.',
-    homeLogMore: 'Open the log (in Chinese)',
+    homeLogMore: 'Open the log',
     inChinese: 'in Chinese',
     cardAria: "XJack's character card",
     cardTitle: 'Title: ',
     cardClassesAria: 'Classes',
-    cardXpYear: 'RQ RunningQuotient, year {0}',
+    cardXpYear: 'Year {0} of RQ RunningQuotient',
     cardXpLeft: '{0} days to the next anniversary',
     cardXpAria: "RQ RunningQuotient's XP this year",
     cardAchievements: 'See my achievements',
@@ -112,7 +114,7 @@ export const ui = {
     gearGo: 'Take a look',
     workTitle: 'Work with me',
     workLinkedin: 'For partnerships, reach me on LinkedIn.',
-    workSocial: 'Just want to party up and chat? Message my Facebook page. I reply myself.',
+    workSocial: "Just want to party up and chat? DM my Facebook page and I'll reply personally.",
   },
 } as const;
 

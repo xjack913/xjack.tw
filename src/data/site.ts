@@ -54,7 +54,7 @@ export const person = {
       'Co-founder and CEO of RQ RunningQuotient',
       'Advocate of science-based running training',
       "Tongtong's dad",
-      'Buy-the-whole-market index investor',
+      'Index investor: buy it all, never sell',
       'Longtime World of Warcraft player',
     ],
     // 順序跟 classes 一樣：主職、興趣、本命
@@ -64,12 +64,12 @@ export const person = {
       { kind: 'True calling', name: 'WoW player' },
     ],
     hello:
-      "I co-founded RQ RunningQuotient to bring science-based training to everyday runners. It began as a little Runlevel calculator I wrote for Coach Kuo-Feng Hsu and somehow became a company. Now I lead the team by day, build games with my daughter Tongtong by night, and raid in Azeroth after midnight, twenty years and counting.",
+      "I co-founded RQ RunningQuotient to bring science-based training to everyday runners. It began as a little Runlevel calculator I wrote for Coach Kuo-Feng Hsu and somehow became a company. Now I lead the team by day, build games with my daughter Tongtong by night, and log back into Azeroth after midnight to raid, like I have for 20 years.",
     // 順序跟 stats 一樣，數值共用中文那邊的 value；跑步那格是真的 Runlevel，不是自評
     stats: [
-      { name: 'Coding', note: 'Been coding since GAMELab at NDHU' },
-      { name: 'Gaming', note: 'Was leading raids in Azeroth 20 years ago' },
-      { name: 'Running', note: 'Runlevel, half marathon 1:53, still training' },
+      { name: 'Coding', note: 'Since my GAMELab days at NDHU' },
+      { name: 'Gaming', note: 'Already raid-leading in Azeroth 20 years ago' },
+      { name: 'Running', note: 'Runlevel from a 1:53 half. Still training.' },
       { name: 'Dad', note: 'Final score is up to Tongtong' },
       { name: 'Money', note: 'Buys the whole market, then never touches it' },
     ],
@@ -81,7 +81,7 @@ export const person = {
       'Software development',
       'Running a startup',
     ],
-    portraitAlt: 'XJack in a black RQ RunningQuotient T-shirt, arms crossed, half-length photo',
+    portraitAlt: 'Waist-up photo of XJack in a black RQ RunningQuotient T-shirt, arms crossed',
   },
 };
 

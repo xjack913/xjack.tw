@@ -21,7 +21,7 @@ export const now: Quest[] = [
     en: {
       kind: 'Main quest',
       label: 'RQ RunningQuotient: year 11',
-      text: 'Our AI coach, "Coach Kuo-Feng Hsu × AI", went live for our 10th anniversary. Next up: clearing the 500-plus quests on my to-do list, one at a time.',
+      text: '"Coach Kuo-Feng Hsu × AI," our AI coach, went live for our 10th anniversary. Next up: clearing the 500-plus quests on my to-do list, one at a time.',
       progress: 'In progress',
     },
   },
@@ -33,7 +33,7 @@ export const now: Quest[] = [
     en: {
       kind: 'Side quest',
       label: 'Partying up with AI to code',
-      text: 'In June 2026 I took my second leave from the PhD program and partied up with AI to build RQ instead. We cleared three months of work in three weeks. My teammate never sleeps.',
+      text: 'In June 2026 I took my second leave of absence from my PhD and partied up with AI to build RQ instead. We cleared three months of work in three weeks. My teammate never sleeps.',
       progress: 'In progress',
     },
   },
@@ -45,7 +45,7 @@ export const now: Quest[] = [
     en: {
       kind: 'Weekly quest',
       label: "Tong Dad's Diary",
-      text: 'Every Monday and Thursday I post a new family comic about Tongtong on my <a href="https://www.facebook.com/rqxjack" target="_blank" rel="noopener">Facebook page</a>. All material generously donated by Tongtong, free of charge. There are LINE stickers too.',
+      text: 'Every Monday and Thursday I post a new family comic about Tongtong on my <a href="https://www.facebook.com/rqxjack" target="_blank" rel="noopener">Facebook page</a>. All material provided by Tongtong, royalty-free. LINE stickers are out too.',
       progress: 'Mon & Thu',
     },
   },
@@ -69,7 +69,7 @@ export const now: Quest[] = [
     en: {
       kind: 'Just for fun',
       label: 'World of Warcraft',
-      text: 'I was leading raids in Azeroth twenty years ago, and I still run M+ today. My wife plays too.',
+      text: 'I started leading raids in Azeroth 20 years ago and still run M+ today. My wife plays too.',
       progress: 'Never graduating',
     },
   },

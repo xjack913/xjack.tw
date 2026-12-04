@@ -63,7 +63,7 @@ export const projects: Project[] = [
     en: {
       name: 'RQ RunningQuotient',
       summary:
-        'Turns the data on your watch into training you can actually understand: Runlevel, workouts, training load. Over 100,000 runners have used it, and now an AI coach, "Coach Kuo-Feng Hsu × AI", trains with you.',
+        'Turns the data on your watch into training you can actually understand: Runlevel, workouts, training load. Over 100,000 runners have used it, and now "Coach Kuo-Feng Hsu × AI," our AI coach, trains with you.',
       flavor: 'I just wanted to write Coach Kuo-Feng Hsu a little program to calculate Runlevel. It turned into a company.',
       urlLabel: 'Visit RQ RunningQuotient',
       imageAlt:
@@ -108,7 +108,7 @@ export const projects: Project[] = [
     en: {
       name: "Tongtong's Cat Island",
       summary:
-        'Tongtong drew the design and I turned it into a playable 3D cat island: 50 cats doing high jumps, putting on shows and writing diaries, plus math lessons with Zhuyin.',
+        'Tongtong drew the design and I turned it into a playable 3D cat island: 50 cats doing high jumps, putting on shows and writing diaries, plus math lessons with Zhuyin (Taiwanese phonetic symbols).',
       flavor: 'Island owner: Tongtong. Engineer: Dad.',
       urlLabel: 'Visit the island (in Chinese)',
       imageAlt: "Tongtong's pencil drawing of her cat island design",
