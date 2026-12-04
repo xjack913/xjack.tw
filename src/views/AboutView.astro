@@ -1,0 +1,667 @@
+---
+// 角色檔案版面：中文 src/pages/about.astro、英文 src/pages/en/about.astro 都只是一行呼叫這裡。
+// 本名只在這一頁（和首頁）出現，中英文都一樣。
+// 英文版差別：開頭多一段導言（原本中文頁底部的英文簡介搬過來）、延伸閱讀和媒體標題是中文（包 lang 並標示）、
+// 最底下的「有事密我」換成 Work with me（LinkedIn 排第一）。
+import Base from '../layouts/Base.astro';
+import Tx from '../components/Tx.astro';
+import WorkWithMe from '../components/WorkWithMe.astro';
+import { person, links, trackRq } from '../data/site';
+import { getPosts, postUrl, tagUrl, topicTags } from '../lib/blog';
+import { profile, story, beliefs } from '../data/about';
+import { media, mediaKindFor } from '../data/media';
+import { education, publications, patents } from '../data/academic';
+import { localePath, type Lang } from '../i18n/lang';
+import { pick, type Localized } from '../i18n/localize';
+import { t, tParts } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const en = lang === 'en';
+
+// 英文導言：原本中文角色檔案底部「In English」那段簡介（已上線、是譯名的依據），公司名改成 RQ RunningQuotient（2026-12-04 雙語化）
+const introEn = `XJack Hsu (Hung-Wei Hsu) is the co-founder and CEO of RQ RunningQuotient, a running analytics and training platform he started in 2016 with coaches Kuo-Feng Hsu and Lo U Ian. Trained in computer graphics at National Dong Hwa University's GAMELab, he turns watch data into training that runners can actually use. He also draws "Tong Dad's Diary", a comic about his daughter, runs a public ten-year index-investing challenge, and has been playing World of Warcraft for twenty years.`;
+
+// 論文、專利這種「原文可能本來就是英文」的欄位：有 en 用 en；沒有的話，原文含中文才算缺英文
+const CJK = /[㐀-鿿豈-﫿　-〿＀-￯]/;
+const enOr = (zh: string, enValue: string | undefined): Localized =>
+  !en ? { value: zh, fallback: false } : enValue ? { value: enValue, fallback: false } : { value: zh, fallback: CJK.test(zh) };
+
+const contactLinks = [links.facebook, links.instagram, links.youtube, links.medium, links.linkedin, links.github];
+// 個人簡介頁：告訴搜尋引擎這一頁的主角就是 Base 裡的那個人
+const profileLd = {
+  '@type': 'ProfilePage',
+  url: new URL(localePath(lang, '/about/'), Astro.site).href,
+  ...(en && { inLanguage: 'en' }),
+  mainEntity: { '@id': new URL('/#person', Astro.site).href },
+};
+
+// 有原始網址的媒體報導、Podcast、演講，寫進人物的 subjectOf：第三方來源幫忙證明「叉傑克是誰」。
+// 影片和演講用一般的 CreativeWork，免得 Google 拿影片的必填欄位（縮圖、上傳日期）來挑錯
+// 英文頁也用中文原標題：這是報導本身的名稱
+const mediaLd = media
+  .filter((m) => m.url)
+  .map((m) => ({
+    '@type': m.kind === 'Podcast' ? 'PodcastEpisode' : m.kind === '報導' || m.kind === '專訪' ? 'Article' : 'CreativeWork',
+    name: m.title,
+    url: m.url,
+    datePublished: m.date,
+    ...(m.outlet &&
+      (m.kind === 'Podcast'
+        ? { partOfSeries: { '@type': 'PodcastSeries', name: m.outlet } }
+        : { publisher: { '@type': 'Organization', name: m.outlet } })),
+  }));
+
+// 每章的延伸閱讀：站內網址換成標題，找不到就讓建置失敗，免得放出死連結
+// 連到的都是中文頁：英文版標題包 lang="zh-Hant-TW"，主題頁寫「Topic: 標籤名」，桐爸日記用英文名
+const posts = await getPosts();
+const tags = topicTags(posts).map((t) => t.tag);
+const pages: Record<string, { zh: string; en: string }> = { '/tongdad/': { zh: '桐爸日記', en: t('en', 'navTongdad') } };
+const topicParts = tParts(lang, 'aboutTopic');
+type Reading = { href: string; kind: 'post' | 'tag' | 'page'; text: string; label: string };
+const readingLink = (href: string): Reading => {
+  const post = posts.find((p) => postUrl(p) === href);
+  const tag = tags.find((t) => decodeURI(tagUrl(t)) === href);
+  const page = pages[href];
+  if (post) return { href, kind: 'post', text: `〈${post.data.title}〉`, label: `〈${post.data.title}〉` };
+  if (tag) return { href, kind: 'tag', text: tag, label: `${topicParts[0]}${tag}${topicParts[1]}` };
+  if (page) return { href, kind: 'page', text: page[lang], label: page[lang] };
+  throw new Error(`角色檔案的延伸閱讀找不到 ${href}`);
+};
+const chapters = story.map((s, i) => {
+  // 英文缺整章時退回中文，交給 Tx 標示
+  const missing = en && !s.en;
+  const src = en && s.en ? s.en : s;
+  return {
+    heading: { value: src.heading, fallback: missing } as Localized,
+    paragraphs: src.paragraphs.map((p) => ({ value: p, fallback: missing }) as Localized),
+    field: `story[${i}]`,
+    links: s.reading.map(readingLink),
+  };
+});
+const chapterParts = tParts(lang, 'aboutChapter');
+const moreParts = tParts(lang, 'aboutMore');
+---
+
+<Base
+  title={t(lang, 'navCharacter')}
+  fullIdentity
+  lang={lang}
+  description={en
+    ? `${person.nameEn} (${person.realNameEn}): ${person.en.intro}`
+    : `${person.name} ${person.nameEn}（本名${person.realName}）：${person.intro}`}
+  jsonLd={[profileLd]}
+  personExtra={{ subjectOf: mediaLd }}
+>
+  <section class="section band">
+    <div class="wrap">
+      <div class="sheet frame">
+        <div class="portrait">
+          <img
+            src="/images/xjack-portrait.jpg"
+            alt={en ? person.en.portraitAlt : '叉傑克穿著 RQ 跑力黑色 T 恤、雙手抱胸的半身照'}
+            width="960"
+            height="960"
+          />
+          <span class="level num">{person.level}</span>
+        </div>
+        <div>
+          <p class="kicker">{t(lang, 'navCharacter')}</p>
+          {
+            en ? (
+              <h1>
+                <span class="num">{person.nameEn}</span> <span lang="zh-Hant-TW">{person.name}</span>
+              </h1>
+            ) : (
+              <h1>
+                {person.name} <span class="num">{person.nameEn}</span>
+              </h1>
+            )
+          }
+          {en && <p class="intro">{introEn}</p>}
+          <dl class="profile">
+            {
+              profile.map((p, i) => (
+                <div>
+                  <dt>
+                    <Tx v={pick(p, 'label', lang)} field={`profile[${i}].label`} />
+                  </dt>
+                  <dd>
+                    <Tx v={pick(p, 'value', lang)} field={`profile[${i}].value`} />
+                    {en && p.en?.zhAside && (
+                      <>
+                        {' ('}
+                        <span lang="zh-Hant-TW">{p.en.zhAside}</span>)
+                      </>
+                    )}
+                  </dd>
+                </div>
+              ))
+            }
+          </dl>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2 class="block-title">{t(lang, 'aboutStory')}</h2>
+      <ol class="story">
+        {
+          chapters.map((s, i) => (
+            <li class="chapter">
+              <p class="num idx">
+                {chapterParts[0]}
+                {i + 1}
+                {chapterParts[1]}
+              </p>
+              <div class="read">
+                <h3>
+                  <Tx v={s.heading} field={`${s.field}.heading`} />
+                </h3>
+                {s.paragraphs.map((p, j) => (
+                  <p>
+                    <Tx v={p} field={`${s.field}.paragraphs[${j}]`} />
+                  </p>
+                ))}
+                <p class="see">
+                  {t(lang, 'aboutReading')}
+                  {s.links.map((l, j) => [
+                    j ? t(lang, 'aboutReadingSep') : '',
+                    !en || l.kind === 'page' ? (
+                      <a href={l.href}>{l.label}</a>
+                    ) : l.kind === 'post' ? (
+                      <a href={l.href} lang="zh-Hant-TW">
+                        {l.text}
+                      </a>
+                    ) : (
+                      <a href={l.href}>
+                        {topicParts[0]}
+                        <span lang="zh-Hant-TW">{l.text}</span>
+                        {topicParts[1]}
+                      </a>
+                    ),
+                  ])}
+                </p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+      <p class="next read">
+        {moreParts[0]}<a href={localePath(lang, '/timeline/')}>{t(lang, 'navAchievements')}</a>{moreParts[1]}
+      </p>
+    </div>
+  </section>
+
+  <section class="section band">
+    <div class="wrap">
+      <h2 class="block-title">{t(lang, 'aboutBeliefs')}</h2>
+      <div class="beliefs">
+        {
+          beliefs.map((b, i) => (
+            <blockquote>
+              <p class="quote">
+                <Tx v={pick(b, 'title', lang)} field={`beliefs[${i}].title`} />
+              </p>
+              <p class="muted">
+                <Tx v={pick(b, 'text', lang)} field={`beliefs[${i}].text`} />
+              </p>
+            </blockquote>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="research">
+    <div class="wrap">
+      <h2 class="block-title">{t(lang, 'aboutResearch')}</h2>
+      <div class="edu-grid">
+        <div>
+          <h3 class="sub">{t(lang, 'aboutEducation')}</h3>
+          <ol class="edu">
+            {
+              education.map((e, i) => (
+                <li>
+                  <span class="num yrs">{e.years}</span>
+                  <span>
+                    <Tx v={pick(e, 'school', lang)} field={`education[${i}].school`} />
+                    {en ? (
+                      <span class="muted">
+                        {' ('}
+                        <Tx v={pick(e, 'degree', lang)} field={`education[${i}].degree`} />)
+                      </span>
+                    ) : (
+                      <span class="muted">（{e.degree}）</span>
+                    )}
+                  </span>
+                </li>
+              ))
+            }
+          </ol>
+          <h3 class="sub">{t(lang, 'aboutPatents')}</h3>
+          <ul class="plain">
+            {
+              patents.map((p, i) => (
+                <li>
+                  <span class="num yrs">{p.year}</span> <Tx v={enOr(p.title, p.en?.title)} field={`patents[${i}].title`} />
+                  {en ? (
+                    // 發明人照中文原名（另外兩位的英文拼法查不到，不自己拼）
+                    <span class="muted">
+                      {' ('}
+                      <span lang="zh-Hant-TW">{p.authors}</span>)
+                    </span>
+                  ) : (
+                    <span class="muted">（{p.authors}）</span>
+                  )}
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+        <div>
+          <h3 class="sub">{t(lang, 'aboutPapers')}</h3>
+          <p class="muted note">{t(lang, 'aboutPapersNote')}</p>
+          <ol class="pubs">
+            {
+              publications.map((p, i) => {
+                const title = enOr(p.title, p.en?.title);
+                return (
+                  <li>
+                    <span class="num yrs">{p.year}</span>
+                    <span>
+                      {p.url ? (
+                        <a href={trackRq(p.url)} target="_blank" rel="noopener" lang="en">
+                          {en ? <Tx v={title} field={`publications[${i}].title`} /> : p.title}
+                        </a>
+                      ) : (
+                        <span lang="en">{en ? <Tx v={title} field={`publications[${i}].title`} /> : p.title}</span>
+                      )}
+                      <span class="venue">
+                        <Tx v={enOr(p.venue, p.en?.venue)} field={`publications[${i}].venue`} />
+                      </span>
+                      <span class="muted authors" lang="en">
+                        <Tx v={enOr(p.authors, p.en?.authors)} field={`publications[${i}].authors`} />
+                      </span>
+                    </span>
+                  </li>
+                );
+              })
+            }
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {
+    media.length > 0 && (
+      <section class="section band" id="media">
+        <div class="wrap">
+          <h2 class="block-title">{t(lang, 'aboutMedia')}</h2>
+          {en && <p class="muted media-note">{t(lang, 'aboutMediaNote')}</p>}
+          <ol class="media">
+            {media.map((m, i) => (
+              <li>
+                <span class="num date">{m.date.replaceAll('-', '.')}</span>
+                <span class="kind">{mediaKindFor(lang, m.kind)}</span>
+                {en ? (
+                  <span class="what">
+                    {m.url ? (
+                      <a href={trackRq(m.url)} target="_blank" rel="noopener" lang="zh-Hant-TW">
+                        {m.title}
+                      </a>
+                    ) : (
+                      <span lang="zh-Hant-TW">{m.title}</span>
+                    )}
+                    {m.en ? (
+                      <span class="muted en-note">{m.en.note}</span>
+                    ) : (
+                      <span class="muted en-note">
+                        <Tx v={{ value: m.outlet ?? '', fallback: true }} field={`media[${i}].note`} />
+                      </span>
+                    )}
+                  </span>
+                ) : (
+                  <span class="what">
+                    {m.url ? (
+                      <a href={trackRq(m.url)} target="_blank" rel="noopener">
+                        {m.title}
+                      </a>
+                    ) : (
+                      m.title
+                    )}
+                    {m.outlet && <span class="muted">（{m.outlet}）</span>}
+                  </span>
+                )}
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    en ? (
+      <section class="section" id="contact">
+        <div class="wrap read">
+          <WorkWithMe lang={lang} />
+        </div>
+      </section>
+    ) : (
+      <section class="section" id="contact">
+        <div class="wrap two">
+          <div>
+            <h2 class="block-title">有事密我</h2>
+            <p>演講、訪談、合作邀約，或只是想組隊聊天，私訊我的 Facebook 粉絲專頁最快，我會親自回。</p>
+            <ul class="contact">
+              {contactLinks.map((l) => (
+                <li>
+                  <a href={l.url} target="_blank" rel="me noopener">
+                    {l.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+          {/* 原本的英文簡介搬到 /en/about/ 開頭當導言，這裡只留一行連過去（2026-12-04 雙語化） */}
+          <div class="en-link">
+            <p>
+              <a href="/en/about/" hreflang="en" lang="en">Read this page in English →</a>
+            </p>
+          </div>
+        </div>
+      </section>
+    )
+  }
+</Base>
+
+<style>
+  .sheet {
+    display: grid;
+    grid-template-columns: minmax(0, 16rem) minmax(0, 1fr);
+    gap: 2rem 3rem;
+    padding: clamp(1.25rem, 3vw, 2.25rem);
+    align-items: start;
+  }
+
+  .portrait {
+    position: relative;
+  }
+
+  .portrait img {
+    width: 100%;
+    border-radius: 10px;
+    border: var(--frame);
+  }
+
+  .level {
+    position: absolute;
+    right: -0.6rem;
+    bottom: -0.8rem;
+    background: var(--orange);
+    color: var(--ink);
+    border: var(--frame);
+    border-radius: 999px;
+    padding: 0.1rem 0.8rem;
+    font-size: 1.35rem;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  .kicker {
+    display: inline-block;
+    margin: 0 0 0.4rem;
+    padding: 0 0.7rem;
+    border-radius: 6px;
+    background: var(--orange-soft);
+    color: var(--ember);
+    font-weight: 700;
+    font-size: var(--step--1);
+  }
+
+  h1 {
+    font-size: var(--step-4);
+    line-height: 1.1;
+    margin-bottom: 1.25rem;
+  }
+
+  h1 .num {
+    font-weight: 700;
+  }
+
+  .profile {
+    margin: 0;
+    display: grid;
+    gap: 0;
+  }
+
+  .profile div {
+    display: grid;
+    grid-template-columns: 6.5rem 1fr;
+    gap: 0 1rem;
+    padding: 0.55rem 0;
+    border-top: 1px solid var(--rule);
+  }
+
+  .profile dt {
+    font-weight: 700;
+    color: var(--navy);
+  }
+
+  .profile dd {
+    margin: 0;
+  }
+
+  .block-title {
+    margin-bottom: 2rem;
+  }
+
+  .story {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 2.5rem;
+  }
+
+  .chapter {
+    display: grid;
+    grid-template-columns: 6rem 1fr;
+    gap: 1.5rem;
+  }
+
+  .idx {
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--navy);
+    border-top: 6px solid var(--orange);
+    padding-top: 0.5rem;
+    margin: 0;
+  }
+
+  .chapter h3 {
+    font-size: var(--step-2);
+    font-weight: 900;
+    margin-bottom: 0.75rem;
+  }
+
+  .see {
+    font-size: var(--step--1);
+    line-height: 1.8;
+    color: var(--slate);
+    margin-top: 0.25rem;
+  }
+
+  .next {
+    margin-top: 2.5rem;
+    font-weight: 700;
+  }
+
+  .beliefs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: 1.25rem;
+  }
+
+  blockquote {
+    margin: 0;
+    padding: 1rem 1.25rem;
+    background: var(--paper);
+    border: var(--frame);
+    border-radius: 12px;
+  }
+
+  .quote {
+    font-weight: 900;
+    font-size: var(--step-1);
+    line-height: 1.5;
+    color: var(--navy);
+    margin-bottom: 0.4rem;
+  }
+
+  blockquote .muted {
+    margin: 0;
+  }
+
+  .edu-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+    gap: 2rem 4rem;
+  }
+
+  .sub {
+    font-size: var(--step-1);
+    margin: 0 0 0.75rem;
+  }
+
+  .sub:not(:first-child) {
+    margin-top: 2rem;
+  }
+
+  .edu,
+  .pubs,
+  .plain,
+  .media {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .edu li,
+  .pubs li,
+  .plain li {
+    display: grid;
+    grid-template-columns: 7.5rem 1fr;
+    gap: 0.2rem 1rem;
+    padding: 0.6rem 0;
+    border-top: 1px solid var(--rule);
+  }
+
+  .pubs li {
+    grid-template-columns: 3.5rem 1fr;
+  }
+
+  .plain li {
+    display: block;
+  }
+
+  .yrs {
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: var(--navy);
+  }
+
+  .venue,
+  .authors {
+    display: block;
+    font-size: var(--step--1);
+    line-height: 1.6;
+  }
+
+  .note {
+    font-size: var(--step--1);
+  }
+
+  .media li {
+    display: grid;
+    grid-template-columns: 7.5rem 6rem 1fr;
+    gap: 0.25rem 1.25rem;
+    padding: 0.8rem 0;
+    border-top: 1px solid var(--rule);
+  }
+
+  .media .date {
+    font-weight: 700;
+    font-size: 1.15rem;
+    color: var(--navy);
+  }
+
+  .media .kind {
+    font-weight: 700;
+    color: var(--ember);
+  }
+
+  .two {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem 4rem;
+  }
+
+  .contact {
+    padding-left: 1.2em;
+  }
+
+  .intro {
+    line-height: 1.7;
+    margin-bottom: 1.25rem;
+  }
+
+  .media-note {
+    margin: -1.25rem 0 1.5rem;
+  }
+
+  .en-note {
+    display: block;
+    font-size: var(--step--1);
+    line-height: 1.6;
+  }
+
+  @media (max-width: 760px) {
+    .sheet {
+      grid-template-columns: 1fr;
+    }
+
+    .portrait {
+      width: min(70%, 15rem);
+    }
+
+    .profile div {
+      grid-template-columns: 1fr;
+    }
+
+    .chapter {
+      grid-template-columns: 1fr;
+      gap: 0.5rem;
+    }
+
+    .idx {
+      width: 6rem;
+    }
+
+    .edu-grid,
+    .two {
+      grid-template-columns: 1fr;
+    }
+
+    .media li {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
