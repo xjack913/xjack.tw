@@ -117,3 +117,36 @@ test('中文頁指到的英文頁不存在：一般模式警告，嚴格模式�
     else process.env.I18N_STRICT = prev;
   }
 });
+
+test('lang 範圍結束後的中文算錯誤', () => {
+  assert.equal(run('/en/about/', enPage('<span lang="zh-Hant-TW">中</span><p>你好</p>')).errors.length, 1);
+});
+
+test('中文範圍內有 void 標籤不會提早離開範圍', () => {
+  assert.deepEqual(run('/en/about/', enPage('<span lang="zh-Hant-TW"><br>中文</span>')).errors, []);
+});
+
+test('巢狀同名標籤：內層結束仍在中文範圍，外層結束後離開', () => {
+  const r = run('/en/about/', enPage('<div lang="zh-Hant-TW"><div>x</div>中文</div><p>中</p>'));
+  assert.equal(r.errors.length, 1);
+});
+
+test('沒有 data-i18n 的 script 內容忽略，字串裡的結尾標籤不影響', () => {
+  const r = run('/en/about/', enPage('<script>var s="</span>中";</script><p>ok</p>'));
+  assert.deepEqual(r.errors, []);
+});
+
+test('自閉合 img 的 alt 帶中文算錯誤', () => {
+  assert.equal(run('/en/about/', enPage('<img src="a.png" alt="中" />')).errors.length, 1);
+});
+
+test('中文頁的 html lang 不是 zh-Hant-TW 算錯誤', () => {
+  const r = run('/blog/1/', '<html lang="en"><head></head><body>文章</body></html>');
+  assert.ok(r.errors.some((e) => /lang/.test(e)));
+});
+
+test('同一語言的 hreflang 重複算錯誤', () => {
+  const dup = '<link rel="alternate" hreflang="en" href="https://xjack.tw/en/about/">';
+  const r = run('/en/about/', enPage('<p>Hello</p>', { head: alts('/about/', '/en/about/') + dup }));
+  assert.ok(r.errors.some((e) => /重複/.test(e)));
+});
