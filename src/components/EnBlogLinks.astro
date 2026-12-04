@@ -1,0 +1,15 @@
+---
+// 英文頁的文章內文：Markdown 內文裡連到其他冒險日誌文章的站內連結（例：〔接上集〕(/blog/fb-…/)），
+// 改連英文介面的同一篇（/en/blog/…），讀者才不會點一下就跳回中文介面。
+// 只改 <a href="/blog/…">，其他連結（外部網址、圖片）照原樣。中文頁不用這個元件，輸出完全不變。
+interface Props {
+  /** 預設 /blog/；之後其他有英文介面的區段可以沿用 */
+  prefix?: string;
+}
+const { prefix = '/blog/' } = Astro.props;
+const html = await Astro.slots.render('default');
+const escaped = prefix.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
+const localized = html.replace(new RegExp(`(<a\\b[^>]*?\\shref=")(${escaped})`, 'g'), '$1/en$2');
+---
+
+<Fragment set:html={localized} />

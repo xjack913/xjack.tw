@@ -1,34 +1,40 @@
 ---
 import { Image } from 'astro:assets';
 import { formatDate, postUrl, type Post } from '../lib/blog';
+import { originsEn } from '../data/topics';
 import type { Lang } from '../i18n/lang';
 import { t } from '../i18n/ui';
 
 interface Props {
   posts: Post[];
   compact?: boolean;
-  /** 英文頁：文章本身是中文，標題、出處、摘要包 lang="zh-Hant-TW"，標題前加「in Chinese」標籤 */
+  /**
+   * 英文頁：連到英文介面的文章頁（/en/blog/…），但文章本身是中文：標題、摘要包 lang="zh-Hant-TW"，
+   * 日期旁加「in Chinese」標籤；出處用英文說法。連過去的頁面是英文介面，所以 <a> 不帶 hreflang
+   */
   lang?: Lang;
 }
 const { posts, compact = false, lang = 'zh' } = Astro.props;
 const en = lang === 'en';
 const zhAttr = en ? 'zh-Hant-TW' : undefined;
+// 出處：英文頁有英文說法就用英文，沒有就照原文並標中文
+const originOf = (origin: string) => (en && originsEn[origin] ? { text: originsEn[origin], lang: undefined } : { text: origin, lang: zhAttr });
 ---
 
 <ol class:list={['posts', { compact }]}>
   {
     posts.map((post) => (
       <li class="post">
-        <a class="hit" href={postUrl(post)} hreflang={zhAttr}>
+        <a class="hit" href={postUrl(post, lang)}>
           {post.data.cover && !compact ? (
             <Image class="cover" src={post.data.cover} alt="" width={320} height={200} fit="cover" loading="lazy" />
           ) : null}
           <span class="body">
             <span class="meta">
               <time class="num date" datetime={post.data.date.toISOString().slice(0, 10)}>
-                {formatDate(post.data.date)}
+                {formatDate(post.data.date, lang)}
               </time>
-              {post.data.origin && !compact ? <span class="origin" lang={zhAttr}>{post.data.origin}</span> : null}
+              {post.data.origin && !compact ? <span class="origin" lang={originOf(post.data.origin).lang}>{originOf(post.data.origin).text}</span> : null}
               {en && <span class="zh-label">{t(lang, 'inChinese')}</span>}
             </span>
             <span class="title" lang={zhAttr}>{post.data.title}</span>

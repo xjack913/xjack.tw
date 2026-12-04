@@ -1,0 +1,10 @@
+---
+// 冒險日誌單篇文章（英文介面，內文照中文原文）：版面跟中文共用 src/views/BlogPostView.astro
+import BlogPostView from '../../../views/BlogPostView.astro';
+import { postPaths } from '../../../lib/blog';
+
+export const getStaticPaths = postPaths;
+type Props = Awaited<ReturnType<typeof postPaths>>[number]['props'];
+---
+
+<BlogPostView lang="en" {...Astro.props} />

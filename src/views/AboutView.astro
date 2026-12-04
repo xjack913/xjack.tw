@@ -12,6 +12,7 @@ import { profile, story, beliefs, introEn } from '../data/about';
 import { media, mediaKindFor } from '../data/media';
 import { education, publications, patents } from '../data/academic';
 import { localePath, type Lang } from '../i18n/lang';
+import { topicName } from '../data/topics';
 import { hasCjk } from '../i18n/cjk';
 import { pick, type Localized } from '../i18n/localize';
 import { t, tParts } from '../i18n/ui';
@@ -21,7 +22,8 @@ interface Props {
 }
 const { lang } = Astro.props;
 const en = lang === 'en';
-// 英文連到中文內容的連結（延伸閱讀的文章、主題頁、桐爸日記）標 hreflang
+// 英文連到中文頁的連結（延伸閱讀的桐爸日記）標 hreflang；
+// 冒險日誌的文章、主題頁有英文介面（/en/blog/…），連過去不標 hreflang，文章標題仍包 lang="zh-Hant-TW"
 const zhHreflang = en ? 'zh-Hant-TW' : undefined;
 
 // 論文、專利這種「原文可能本來就是英文」的欄位：有 en 用 en；沒有的話，原文含中文才算缺英文
@@ -54,7 +56,8 @@ const mediaLd = media
   }));
 
 // 每章的延伸閱讀：站內網址換成標題，找不到就讓建置失敗，免得放出死連結
-// 連到的都是中文頁：英文版標題包 lang="zh-Hant-TW"，主題頁寫「Topic: 標籤名」，桐爸日記用英文名
+// 英文版：文章連到英文介面的文章頁、標題包 lang="zh-Hant-TW"；主題頁連到英文主題頁、寫「Topic: 英文主題名」；
+// 桐爸日記用英文名、連中文頁
 const posts = await getPosts();
 const tags = topicTags(posts).map((t) => t.tag);
 const pages: Record<string, { zh: string; en: string }> = { '/tongdad/': { zh: '桐爸日記', en: t('en', 'navTongdad') } };
@@ -64,8 +67,11 @@ const readingLink = (href: string): Reading => {
   const post = posts.find((p) => postUrl(p) === href);
   const tag = tags.find((t) => decodeURI(tagUrl(t)) === href);
   const page = pages[href];
-  if (post) return { href, kind: 'post', text: `〈${post.data.title}〉`, label: `〈${post.data.title}〉` };
-  if (tag) return { href, kind: 'tag', text: tag, label: `${topicParts[0]}${tag}${topicParts[1]}` };
+  if (post) return { href: en ? postUrl(post, lang) : href, kind: 'post', text: `〈${post.data.title}〉`, label: `〈${post.data.title}〉` };
+  if (tag) {
+    const name = topicName(tag, lang);
+    return { href: en ? tagUrl(tag, lang) : href, kind: 'tag', text: name, label: `${topicParts[0]}${name}${topicParts[1]}` };
+  }
   if (page) return { href, kind: 'page', text: page[lang], label: page[lang] };
   throw new Error(`角色檔案的延伸閱讀找不到 ${href}`);
 };
@@ -180,15 +186,11 @@ const moreParts = tParts(lang, 'aboutMore');
                     !en || l.kind === 'page' ? (
                       <a href={l.href} hreflang={zhHreflang}>{l.label}</a>
                     ) : l.kind === 'post' ? (
-                      <a href={l.href} lang="zh-Hant-TW" hreflang="zh-Hant-TW">
+                      <a href={l.href} lang="zh-Hant-TW">
                         {l.text}
                       </a>
                     ) : (
-                      <a href={l.href} hreflang="zh-Hant-TW">
-                        {topicParts[0]}
-                        <span lang="zh-Hant-TW">{l.text}</span>
-                        {topicParts[1]}
-                      </a>
+                      <a href={l.href}>{l.label}</a>
                     ),
                   ])}
                 </p>

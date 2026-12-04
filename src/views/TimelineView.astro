@@ -27,7 +27,7 @@ const used = new Set(years.flatMap(([, list]) => list.map((m) => m.cat)));
 const filters = Object.entries(categories).filter(([k]) => used.has(k as MilestoneCategory));
 // 連到舊部落格、Medium 的成就，若文章已搬來就改連站內
 const resolve = await legacyLinkMap();
-// 站內連結有英文版的（目前只有首頁）換成英文網址，其他站內文章維持中文頁
+// 站內連結有英文版的換成英文網址（首頁；第二期起冒險日誌文章也有英文介面，內文仍是中文）
 const hrefOf = (m: Milestone) => {
   if (!m.link) return undefined;
   const href = trackRq(resolve(m.link)!);
@@ -77,8 +77,9 @@ const field = (m: Milestone, key: string) => `milestones[${m.date}].${key}`;
                 const href = hrefOf(m);
                 const external = href && !href.startsWith('/');
                 const label = linkLabelOf(m);
-                // 英文頁連到中文內容：英文連結文字標了 (in Chinese)，連結也標 hreflang
-                const zhTarget = isZhTarget(lang, label);
+                // 英文頁連到中文內容：英文連結文字標了 (in Chinese)，連到中文頁的連結也標 hreflang
+                // （連到 /en/blog/… 英文介面的不標，見 isZhTarget）
+                const zhTarget = isZhTarget(lang, label, href);
                 return (
                   <li class:list={['ach', { major: m.major }]} data-cat={m.cat}>
                     <span class="badge" aria-hidden="true">

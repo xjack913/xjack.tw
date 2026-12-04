@@ -121,7 +121,7 @@ const logParts = tParts(lang, 'homeLogText');
         <h2>{t(lang, 'homeLog')}</h2>
         {en && <p class="note">{t(lang, 'homeLogNote')}</p>}
         <p class="muted">{logParts[0]}{allPosts.length}{logParts[1]}</p>
-        <p><a class="more" href="/blog/" hreflang={en ? 'zh-Hant-TW' : undefined}>{t(lang, 'homeLogMore')}</a></p>
+        <p><a class="more" href={localePath(lang, '/blog/')}>{t(lang, 'homeLogMore')}</a></p>
       </div>
       <PostList posts={posts} compact lang={lang} />
     </div>

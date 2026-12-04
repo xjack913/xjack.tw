@@ -107,6 +107,29 @@ export const ui = {
     toolsHowTo: '怎麼用',
     toolsFaq: '常見問題',
     toolsOthers: '其他小工具',
+    // ── 冒險日誌（第二期 Task 2）：中文值就是 /blog/ 各頁現在的字，改了中文頁就會變 ──
+    // 文章本身是中文：英文頁只換介面，標題、內文、摘要照原文並包 lang="zh-Hant-TW"
+    blogHome: '首頁',
+    // 只在英文頁出現（日誌首頁的介紹：{0} 舊部落格名單、{1} 粉專連結、{2} 篇數；tParts 照出現順序切）；
+    // 中文頁的介紹另外寫在 view（舊站名從資料算出來），值只是對照用
+    blogIntro: '以前寫在{0}的日誌，和{1}上的文章，都收在這裡，一共 {2} 篇，保留當年的文字與語氣；部分照片與連結因隱私和搬家調整過。',
+    blogFacebook: 'Facebook 粉絲專頁',
+    blogByTopic: '依主題看',
+    blogTopicsAria: '冒險日誌的主題',
+    blogPostTopicsAria: '這篇文章的主題',
+    blogTopics: '主題',
+    blogRelated: '相關的冒險日誌',
+    blogMoreAria: '延伸閱讀',
+    blogPagerAria: '上一篇與下一篇',
+    blogOlder: '較舊的一篇',
+    blogNewer: '較新的一篇',
+    blogOrigin: '原刊於',
+    // 只在英文頁出現（單篇文章日期旁，說明內文是中文）；中文頁不顯示，值只是對照用
+    blogPostNote: '這篇是中文，保留當年寫的樣子。',
+    // 主題頁：{0} 是主題名、{1} 是篇數
+    blogTagTitle: '{0}｜冒險日誌',
+    blogTagIntro: '標記「{0}」的冒險日誌，一共 {1} 篇，新的在前面。',
+    blogOthers: '其他主題',
   },
   en: {
     skipLink: 'Skip to main content',
@@ -192,6 +215,24 @@ export const ui = {
     toolsHowTo: 'How to use it',
     toolsFaq: 'FAQ',
     toolsOthers: 'More tools',
+    blogHome: 'Home',
+    blogIntro:
+      "My old save files, basically. Everything I've written in Chinese over the years lives here: the blogs I used to keep on {0}, plus the posts from my {1}. That's {2} posts, kept just as I wrote them back then, words and tone included, so the menus are in English but the posts are in Chinese. Some photos and links were adjusted for privacy or during the move.",
+    blogFacebook: 'Facebook page',
+    blogByTopic: 'Browse by topic',
+    blogTopicsAria: 'Adventure Log topics',
+    blogPostTopicsAria: 'Topics of this post',
+    blogTopics: 'Topics',
+    blogRelated: 'Related entries',
+    blogMoreAria: 'Further reading',
+    blogPagerAria: 'Previous and next posts',
+    blogOlder: 'Older post',
+    blogNewer: 'Newer post',
+    blogOrigin: 'Originally published on',
+    blogPostNote: 'This post is in Chinese, kept just as I wrote it back then.',
+    blogTagTitle: '{0} | Adventure Log',
+    blogTagIntro: 'Adventure Log posts tagged "{0}": {1} in all, newest first. The posts are in Chinese.',
+    blogOthers: 'Other topics',
   },
 } as const;
 

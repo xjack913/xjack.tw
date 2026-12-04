@@ -123,6 +123,8 @@ export const pageDescriptionsEn: Partial<Record<keyof typeof pageDescriptions, s
   projects: "Things XJack has built: RQ RunningQuotient, a ten-year bet with his mother-in-law, Tongtong's Cat Island, Tong Dad's Diary and more.",
   tools: "XJack's free online tools: a PDF to PNG converter (high-res images) and a ticket drop clock synced to Taiwan time (UTC+8). No sign-up, and your files are never uploaded.",
   timeline: 'Every achievement XJack has unlocked, from the NDHU starting zone to co-founding RQ RunningQuotient, becoming Tong Dad, and today.',
+  // 冒險日誌的文章是中文，描述要講清楚
+  blog: 'Training logs, race reports, marathon data analysis, startup life, parenting and investing: ten years of posts by XJack, in Chinese.',
 };
 
 // 選單文字在 src/i18n/ui.ts（遊戲角色檔案的說法；桐爸日記是連載名，2026-11-02 XJack；小工具 2026-11-28 加）。

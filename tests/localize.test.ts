@@ -23,6 +23,14 @@ test('isZhTarget：英文連結文字以 (in Chinese) 結尾或缺英文才算�
   assert.equal(isZhTarget('zh', { value: `看貼文 ${ZH_SUFFIX}`, fallback: false }), false);
 });
 
+test('isZhTarget：連到英文介面（/en/…）的中文文章，文字仍標 (in Chinese)，但不算連到中文頁', () => {
+  const label = { value: `Read the post ${ZH_SUFFIX}`, fallback: false };
+  assert.equal(isZhTarget('en', label, '/en/blog/1310/'), false);
+  assert.equal(isZhTarget('en', label, '/blog/1310/'), true);
+  assert.equal(isZhTarget('en', label, 'https://medium.com/@xjack'), true);
+  assert.equal(isZhTarget('en', { value: '看貼文', fallback: true }, '/en/blog/'), false);
+});
+
 test('CJK：抓得到漢字、全形標點、假名、注音、韓文，英文與半形符號不算', () => {
   for (const s of ['中', '，', '「', 'ア', 'ㄅ', '한']) assert.equal(hasCjk(s), true, s);
   for (const s of ['Tong Dad', '1:53:08 → PB', 'café ±0.1 s', '—']) assert.equal(hasCjk(s), false, s);

@@ -1,21 +1,26 @@
 ---
 // 冒險日誌的主題連結：外觀跟成就頁的分類按鈕一樣，但這裡是連到主題頁的一般連結
+// 英文頁：顯示主題的英文名、連到英文主題頁（網址 slug 跟中文一樣）
 import { tagUrl } from '../lib/blog';
+import { topicName } from '../data/topics';
+import type { Lang } from '../i18n/lang';
+import { t } from '../i18n/ui';
 
 interface Props {
   tags: string[];
   /** 目前所在的主題頁，標成目前位置 */
   current?: string;
   label?: string;
+  lang?: Lang;
 }
-const { tags, current, label = '冒險日誌的主題' } = Astro.props;
+const { tags, current, lang = 'zh', label = t(lang, 'blogTopicsAria') } = Astro.props;
 ---
 
 <nav class="topics" aria-label={label}>
   {
     tags.map((tag) => (
-      <a href={tagUrl(tag)} aria-current={tag === current ? 'page' : undefined}>
-        {tag}
+      <a href={tagUrl(tag, lang)} aria-current={tag === current ? 'page' : undefined}>
+        {topicName(tag, lang)}
       </a>
     ))
   }

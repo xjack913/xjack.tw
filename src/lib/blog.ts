@@ -1,10 +1,14 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
+import type { Lang } from '../i18n/lang';
 
 export type Post = CollectionEntry<'blog'>;
 
 export const postSlug = (post: Post) => post.data.slug ?? String(post.data.legacyId ?? post.id);
 
-export const postUrl = (post: Post) => `/blog/${postSlug(post)}/`;
+// 英文介面的網址加 /en 前綴（文章本身照中文原文，canonical 指回中文頁）
+const prefix = (lang: Lang) => (lang === 'en' ? '/en' : '');
+
+export const postUrl = (post: Post, lang: Lang = 'zh') => `${prefix(lang)}/blog/${postSlug(post)}/`;
 
 export async function getPosts() {
   const posts = await getCollection('blog');
@@ -16,7 +20,7 @@ const TOPIC_MIN_POSTS = 4;
 
 export const tagSlug = (tag: string) => tag.trim().replace(/\s+/g, '-');
 
-export const tagUrl = (tag: string) => `/blog/tag/${tagSlug(tag)}/`;
+export const tagUrl = (tag: string, lang: Lang = 'zh') => `${prefix(lang)}/blog/tag/${tagSlug(tag)}/`;
 
 /** 有主題頁的標籤，文章多的排前面 */
 export function topicTags(posts: Post[]) {
@@ -28,6 +32,30 @@ export function topicTags(posts: Post[]) {
     .filter(([, list]) => list.length >= TOPIC_MIN_POSTS)
     .sort((a, b) => b[1].length - a[1].length)
     .map(([tag, list]) => ({ tag, posts: list }));
+}
+
+/** 單篇文章頁的 getStaticPaths（中英文頁共用）：較新／較舊、相關文章、主題 */
+export async function postPaths() {
+  const posts = await getPosts();
+  const topics = new Set(topicTags(posts).map((t) => t.tag));
+  return posts.map((post, i) => ({
+    params: { slug: postSlug(post) },
+    props: {
+      post,
+      newer: posts[i - 1],
+      older: posts[i + 1],
+      related: relatedPosts(post, posts),
+      // 只列有主題頁的標籤，點了才有東西看
+      topics: post.data.tags.filter((t) => topics.has(t)),
+    },
+  }));
+}
+
+/** 主題頁的 getStaticPaths（中英文頁共用，網址 slug 中英相同） */
+export async function tagPaths() {
+  const topics = topicTags(await getPosts());
+  const allTags = topics.map((t) => t.tag);
+  return topics.map(({ tag, posts }) => ({ params: { tag: tagSlug(tag) }, props: { tag, posts, allTags } }));
 }
 
 /** 相關文章：共同標籤越多越前面，一樣多就挑日期近的 */
@@ -89,5 +117,10 @@ export function postSummary(post: Post, max = 120) {
   return end >= 60 ? head.slice(0, end + 1) : `${chars.slice(0, max - 1).join('')}…`;
 }
 
-export const formatDate = (d: Date) =>
-  `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
+const MONTHS_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+// 中文 2026.12.04；英文 Dec 4, 2026（兩種用同一套年月日取值，不會因語言差一天）
+export const formatDate = (d: Date, lang: Lang = 'zh') =>
+  lang === 'en'
+    ? `${MONTHS_EN[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`
+    : `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;

@@ -1,0 +1,10 @@
+---
+// 冒險日誌的主題頁（英文介面）：版面跟中文共用 src/views/BlogTagView.astro，網址 slug 跟中文一樣
+import BlogTagView from '../../../../views/BlogTagView.astro';
+import { tagPaths } from '../../../../lib/blog';
+
+export const getStaticPaths = tagPaths;
+type Props = Awaited<ReturnType<typeof tagPaths>>[number]['props'];
+---
+
+<BlogTagView lang="en" {...Astro.props} />
