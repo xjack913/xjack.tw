@@ -234,6 +234,17 @@ const jsonLd = [
     font-weight: 700;
   }
 
+  /* 英文的「Tong Dad's Diary」在窄手機上會把漫畫標題擠到剩一兩個字：只在英文頁截短（2026-12-04 XJack 同意）；中文「桐爸日記」夠短不受影響 */
+  @media (max-width: 420px) {
+    :global(html[lang='en']) .back {
+      max-width: 6.5em;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 0.85rem;
+    }
+  }
+
   .now {
     /* width: 0 讓長標題不算進最小寬度，只用剩下的空間、超出的用「…」 */
     flex: 1;
