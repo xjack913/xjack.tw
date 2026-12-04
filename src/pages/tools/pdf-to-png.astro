@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import ToolNotes from '../../components/ToolNotes.astro';
 import { getTool } from '../../data/tools';
 import { type Faq, toolJsonLd } from '../../lib/tools';
+import { msgsJson } from '../../lib/tool-msgs';
 
 const tool = getTool('pdf-to-png');
 
@@ -46,9 +47,37 @@ const steps = [
   '按「選擇 PDF 檔案」，或直接把檔案拖進框裡。',
   '每一頁轉好就出現在下面。按「下載全部」拿到一個 ZIP，或一張一張下載。',
 ];
+
+// 前端腳本用的訊息（{0}、{1} 換成數字或文字；英文另有「key1」單數版）
+const msgs = {
+  notPdf: '這不是 PDF 檔案。請選副檔名是 .pdf 的檔案。',
+  opening: '正在打開檔案…',
+  pwRetry: '密碼不對，請再輸入一次：',
+  pwAsk: '這份 PDF 有密碼，請輸入開啟密碼：',
+  noPw: '沒有輸入密碼，打不開這份 PDF。',
+  invalid: '這個檔案打不開，可能不是 PDF 或檔案已經損壞。',
+  failed: '轉檔失敗了。請重新整理頁面再試一次；還是不行的話，換電腦版的 Chrome 試試。',
+  meta: '{0}，共 {1} 頁',
+  converting: '正在轉第 {0} 頁，共 {1} 頁…',
+  done: '轉好了，共 {0} 張 PNG。',
+  doneLowered: '其中 {0} 頁太大，已自動降到裝得下的最高解析度。',
+  doneFailed: '有 {0} 頁轉不出來。',
+  downloadOne: '下載 PNG',
+  downloadAll: '下載全部（ZIP，{0} 張）',
+  zipping: '打包中…',
+  shareFail: '這台裝置沒辦法一次分享這麼多張，請改用「下載」。',
+  pageAlt: '第 {0} 頁預覽',
+  pageTitle: '第 {0} 頁',
+  pageSize: '{0} × {1}　{2}',
+  pageLowered: '頁面太大，實際 {0} DPI',
+  download: '下載',
+  downloadAria: '下載第 {0} 頁',
+  pageFailed: '第 {0} 頁轉不出來',
+};
 ---
 
 <Base title={tool.title} description={tool.description} image={tool.image} jsonLd={toolJsonLd(tool, Astro.site, faq)}>
+  <script type="application/json" id="tool-msgs" data-i18n set:html={msgsJson(msgs)} />
   <section class="tool section">
     <div class="wrap">
       <header class="head">
@@ -118,6 +147,7 @@ const steps = [
 <script>
   import workerUrl from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url';
   import { makeZip } from '../../lib/zip';
+  import { fill, plural, readMsgs } from '../../lib/tool-msgs';
 
   type Out = { name: string; blob: Blob; url: string; thumb: string };
 
@@ -132,6 +162,7 @@ const steps = [
   const allBtn = $<HTMLButtonElement>('all');
   const shareBtn = $<HTMLButtonElement>('share');
   const list = $('pages');
+  const M = readMsgs(); // 畫面訊息由頁面依語言提供
 
   // 畫布上限：iPhone／iPad 單張最多約 1,677 萬像素，超過會整張空白；其他手機記憶體較少也收緊一點；
   // 電腦的 Chrome、Firefox 單邊最多 32,767 像素，網頁轉出來的超長頁面才不會被降得太多
@@ -143,6 +174,7 @@ const steps = [
   let lib: any = null;
   let bytes: Uint8Array | null = null;
   let baseName = 'pdf';
+  let fileSize = ''; // 檔案大小的文字，換解析度重轉時跟頁數一起重寫
   let password: string | undefined;
   let outs: Out[] = [];
   let job = 0;
@@ -181,7 +213,7 @@ const steps = [
 
   async function open(file: File) {
     if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') {
-      say('這不是 PDF 檔案。請選副檔名是 .pdf 的檔案。', true);
+      say(M.notPdf, true);
       return;
     }
     bytes = new Uint8Array(await file.arrayBuffer());
@@ -189,7 +221,7 @@ const steps = [
     baseName = file.name.replace(/\.pdf$/i, '').replace(/[\\/:*?"<>|\x00-\x1f]/g, '_') || 'pdf';
     password = undefined;
     $('fname').textContent = file.name;
-    $('fmeta').textContent = mb(file.size);
+    $('fmeta').textContent = fileSize = mb(file.size);
     drop.hidden = true;
     filebar.hidden = false;
     convert();
@@ -202,7 +234,7 @@ const steps = [
     const target = dpi();
     progress.hidden = false;
     bar.style.width = '0%';
-    say('正在打開檔案…');
+    say(M.opening);
 
     let pdf: any;
     let task: any;
@@ -222,7 +254,7 @@ const steps = [
         iccUrl: `${cdn}iccs/`,
       });
       task.onPassword = (update: (pw: string) => void, reason: number) => {
-        const pw = window.prompt(reason === 2 ? '密碼不對，請再輸入一次：' : '這份 PDF 有密碼，請輸入開啟密碼：');
+        const pw = window.prompt(reason === 2 ? M.pwRetry : M.pwAsk);
         if (pw === null) task.destroy();
         else {
           password = pw;
@@ -233,15 +265,15 @@ const steps = [
     } catch (e: any) {
       if (me !== job) return;
       progress.hidden = true;
-      if (e?.name === 'PasswordException' || /destroy/i.test(e?.message ?? '')) say('沒有輸入密碼，打不開這份 PDF。', true);
-      else if (e?.name === 'InvalidPDFException') say('這個檔案打不開，可能不是 PDF 或檔案已經損壞。', true);
-      else say('轉檔失敗了。請重新整理頁面再試一次；還是不行的話，換電腦版的 Chrome 試試。', true);
+      if (e?.name === 'PasswordException' || /destroy/i.test(e?.message ?? '')) say(M.noPw, true);
+      else if (e?.name === 'InvalidPDFException') say(M.invalid, true);
+      else say(M.failed, true);
       return;
     }
 
     const total = pdf.numPages;
     const digits = Math.max(2, String(total).length);
-    $('fmeta').textContent = `${$('fmeta').textContent.split('，')[0]}，共 ${total} 頁`;
+    $('fmeta').textContent = plural(M, 'meta', total, [fileSize, total]);
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d')!;
     const thumbCanvas = document.createElement('canvas');
@@ -249,7 +281,7 @@ const steps = [
 
     for (let i = 1; i <= total; i++) {
       if (me !== job) break;
-      say(`正在轉第 ${i} 頁，共 ${total} 頁…`);
+      say(fill(M.converting, [i, total]));
       try {
         const page = await pdf.getPage(i);
         const base = page.getViewport({ scale: 1 }); // PDF 的 1 單位 = 1/72 英吋
@@ -295,14 +327,14 @@ const steps = [
     progress.hidden = true;
     const n = outs.length;
     say(
-      `轉好了，共 ${n} 張 PNG。` +
-        (lowered ? `其中 ${lowered} 頁太大，已自動降到裝得下的最高解析度。` : '') +
-        (n < total ? `有 ${total - n} 頁轉不出來。` : ''),
+      plural(M, 'done', n) +
+        (lowered ? plural(M, 'doneLowered', lowered) : '') +
+        (n < total ? plural(M, 'doneFailed', total - n) : ''),
       n < total,
     );
     if (!n) return;
     actions.hidden = false;
-    allBtn.textContent = n === 1 ? '下載 PNG' : `下載全部（ZIP，${n} 張）`;
+    allBtn.textContent = n === 1 ? M.downloadOne : fill(M.downloadAll, [n]);
     shareBtn.hidden = !canShare();
   }
 
@@ -311,29 +343,29 @@ const steps = [
     li.className = 'page';
     const img = document.createElement('img');
     img.src = o.thumb;
-    img.alt = `第 ${i} 頁預覽`;
+    img.alt = fill(M.pageAlt, [i]);
     img.width = 480;
     img.height = Math.round((480 * h) / w);
     const meta = document.createElement('div');
     meta.className = 'meta';
     const title = document.createElement('strong');
-    title.textContent = `第 ${i} 頁`;
+    title.textContent = fill(M.pageTitle, [i]);
     const size = document.createElement('span');
     size.className = 'num';
-    size.textContent = `${w} × ${h}　${mb(o.blob.size)}`;
+    size.textContent = fill(M.pageSize, [w, h, mb(o.blob.size)]);
     meta.append(title, size);
     if (lowered) {
       const note = document.createElement('span');
       note.className = 'lowered';
-      note.textContent = `頁面太大，實際 ${realDpi} DPI`;
+      note.textContent = fill(M.pageLowered, [realDpi]);
       meta.append(note);
     }
     const a = document.createElement('a');
     a.className = 'btn ghost';
     a.href = o.url;
     a.download = o.name;
-    a.textContent = '下載';
-    a.setAttribute('aria-label', `下載第 ${i} 頁`);
+    a.textContent = M.download;
+    a.setAttribute('aria-label', fill(M.downloadAria, [i]));
     li.append(img, meta, a);
     list.append(li);
   }
@@ -341,7 +373,7 @@ const steps = [
   function addFailed(i: number) {
     const li = document.createElement('li');
     li.className = 'page failed';
-    li.textContent = `第 ${i} 頁轉不出來`;
+    li.textContent = fill(M.pageFailed, [i]);
     list.append(li);
   }
 
@@ -364,7 +396,7 @@ const steps = [
     if (outs.length === 1) return save(outs[0].blob, outs[0].name);
     const label = allBtn.textContent;
     allBtn.disabled = true;
-    allBtn.textContent = '打包中…';
+    allBtn.textContent = M.zipping;
     try {
       save(await makeZip(outs), `${baseName}-png.zip`);
     } finally {
@@ -377,7 +409,7 @@ const steps = [
     try {
       await navigator.share({ files: files() });
     } catch (e: any) {
-      if (e?.name !== 'AbortError') say('這台裝置沒辦法一次分享這麼多張，請改用「下載」。', true);
+      if (e?.name !== 'AbortError') say(M.shareFail, true);
     }
   });
 

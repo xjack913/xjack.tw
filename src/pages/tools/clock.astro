@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import ToolNotes from '../../components/ToolNotes.astro';
 import { getTool } from '../../data/tools';
 import { type Faq, toolJsonLd } from '../../lib/tools';
+import { msgsJson } from '../../lib/tool-msgs';
 
 const tool = getTool('clock');
 
@@ -51,9 +52,29 @@ const steps = [
   '在「開賣倒數」填上開賣時間（例如 12:00:00），下面會開始倒數；不填就只是時鐘。',
   '電腦按「全螢幕」，手機橫放，把時鐘放在售票頁旁邊，看著它按。',
 ];
+
+// 前端腳本用的訊息（{0} 換成數字；日期用 {y}{mo}{d}{w}{M}）
+const msgs = {
+  syncFail: '連不上對時伺服器，目前顯示這台裝置自己的時間',
+  syncing: '正在對時…目前誤差 ±{0} 秒',
+  syncOk: '已對準標準時間 ±{0} 秒',
+  deviceOk: '你的裝置時間是準的',
+  deviceSlow: '你的裝置慢了 {0} 秒',
+  deviceFast: '你的裝置快了 {0} 秒',
+  date: '{y} 年 {mo} 月 {d} 日（{w}）',
+  week: ['日', '一', '二', '三', '四', '五', '六'],
+  months: [] as string[],
+  cdBefore: '距離 {0} 還有',
+  cdAfter: '{0} 開賣了，已經過了',
+  copy: '複製倒數連結',
+  copied: '已複製',
+  full: '全螢幕',
+  fullExit: '離開全螢幕',
+};
 ---
 
 <Base title={tool.title} description={tool.description} image={tool.image} jsonLd={toolJsonLd(tool, Astro.site, faq)}>
+  <script type="application/json" id="tool-msgs" data-i18n set:html={msgsJson(msgs)} />
   <section class="stage" id="stage" aria-labelledby="clock-title">
     {/* 標題藏起來讓時鐘佔滿畫面（螢幕報讀器和搜尋引擎讀得到）；說明文字在下半部 */}
     <h1 class="visually-hidden" id="clock-title">搶票大時鐘：現在的中原標準時間（台灣時間）</h1>
@@ -129,6 +150,8 @@ const steps = [
 </Base>
 
 <script>
+  import { fill, readMsgs } from '../../lib/tool-msgs';
+
   // 時鐘＝這台裝置的時間＋校正值。校正值靠本站伺服器回應的 Date 標頭算：Date 只到秒，
   // 所以每次都挑「伺服器剛好跨秒」的時刻送請求，看它落在哪一秒，誤差範圍每次大約砍半，
   // 最後縮到跟網路來回時間差不多（實測台灣家用網路 ±0.1 秒內，跟 time.stdtime.gov.tw 吻合）。
@@ -152,7 +175,7 @@ const steps = [
   const fullBtn = $('full');
 
   const TZ = 8 * 3600_000; // 台灣 UTC+8，沒有夏令時間
-  const WEEK = ['日', '一', '二', '三', '四', '五', '六'];
+  const M = readMsgs(); // 畫面訊息由頁面依語言提供
   const pad = (n: number, w = 2) => String(n).padStart(w, '0');
   const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -170,26 +193,26 @@ const steps = [
     const r = await fetch('/favicon.svg', { method: 'HEAD', cache: 'no-store' });
     const t1 = Date.now();
     const d = Date.parse(r.headers.get('date') ?? '');
-    if (Number.isNaN(d)) throw new Error('沒有 Date 標頭');
+    if (Number.isNaN(d)) throw new Error('no Date header');
     return { t0, t1, d };
   }
 
   function showSync(state: 'syncing' | 'ok' | 'fail', err = 0) {
     syncEl.dataset.state = state;
     if (state === 'fail') {
-      syncText.textContent = '連不上對時伺服器，目前顯示這台裝置自己的時間';
+      syncText.textContent = M.syncFail;
       deviceEl.hidden = true;
       return;
     }
     const e = Math.max(0.01, err / 1000).toFixed(2);
-    syncText.textContent = state === 'syncing' ? `正在對時…目前誤差 ±${e} 秒` : `已對準標準時間 ±${e} 秒`;
+    syncText.textContent = fill(state === 'syncing' ? M.syncing : M.syncOk, [e]);
     if (state !== 'ok') return;
     // 裝置快慢另外一顆標籤：搶票最想知道的是「我的手機準不準」
     const diff = offset / 1000;
     deviceEl.textContent =
       Math.abs(diff) < Math.max(0.05, err / 1000)
-        ? '你的裝置時間是準的'
-        : `你的裝置${diff > 0 ? '慢了' : '快了'} ${Math.abs(diff).toFixed(2)} 秒`;
+        ? M.deviceOk
+        : fill(diff > 0 ? M.deviceSlow : M.deviceFast, [Math.abs(diff).toFixed(2)]);
     deviceEl.hidden = false;
   }
 
@@ -260,7 +283,7 @@ const steps = [
       shown = text;
       hmsEl.textContent = text.slice(0, 8);
       tenthEl.textContent = text.slice(8);
-      const dt = `${p.y} 年 ${p.mo} 月 ${p.d} 日（${WEEK[p.w]}）`;
+      const dt = fill(M.date, { y: p.y, mo: p.mo, d: p.d, w: M.week[p.w], M: M.months[p.mo - 1] ?? '' });
       if (dt !== shownDate) dateEl.textContent = shownDate = dt;
       if (target !== null) countdown(ms);
     }
@@ -286,12 +309,12 @@ const steps = [
     const left = (target as number) - ms;
     let state = 'counting';
     if (left > 0) {
-      cdLabel.textContent = `距離 ${targetText} 還有`;
+      cdLabel.textContent = fill(M.cdBefore, [targetText]);
       // 往上取整到 0.1 秒，顯示 00:00.0 的那一刻就是開賣
       cdLeft.textContent = fmtLeft(Math.ceil(left / 100) * 100);
       if (left <= 10_000) state = 'final';
     } else {
-      cdLabel.textContent = `${targetText} 開賣了，已經過了`;
+      cdLabel.textContent = fill(M.cdAfter, [targetText]);
       cdLeft.textContent = fmtLeft(-left);
       state = -left < 60_000 ? 'go' : 'past';
     }
@@ -328,8 +351,8 @@ const steps = [
   });
   copyBtn.addEventListener('click', async () => {
     await navigator.clipboard.writeText(location.href);
-    copyBtn.textContent = '已複製';
-    setTimeout(() => (copyBtn.textContent = '複製倒數連結'), 1500);
+    copyBtn.textContent = M.copied;
+    setTimeout(() => (copyBtn.textContent = M.copy), 1500);
   });
   $('resync').addEventListener('click', () => sync());
 
@@ -344,7 +367,7 @@ const steps = [
       (el.requestFullscreen ?? el.webkitRequestFullscreen)?.call(el);
     }
   });
-  const onFull = () => (fullBtn.textContent = document.fullscreenElement || doc.webkitFullscreenElement ? '離開全螢幕' : '全螢幕');
+  const onFull = () => (fullBtn.textContent = document.fullscreenElement || doc.webkitFullscreenElement ? M.fullExit : M.full);
   document.addEventListener('fullscreenchange', onFull);
   document.addEventListener('webkitfullscreenchange', onFull);
 
