@@ -1,0 +1,856 @@
+---
+// PDF 轉 PNG：版面和前端腳本在這裡，中文 src/pages/tools/pdf-to-png.astro、英文 src/pages/en/tools/pdf-to-png.astro 都只是一行呼叫。
+// 腳本由 Astro 打包成一份中英文共用，所以畫面訊息放在頁面的 #tool-msgs JSON，腳本裡不寫任何語言的字。
+// 下載的檔名沿用原檔名加頁碼（-01.png、-png.zip），不分語言。
+import Base from '../layouts/Base.astro';
+import ToolNotes from '../components/ToolNotes.astro';
+import { getTool } from '../data/tools';
+import { type Faq, toolJsonLd, toolText } from '../lib/tools';
+import { msgsJson } from '../lib/tool-msgs';
+import { localePath, type Lang } from '../i18n/lang';
+import { t as tr } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const en = lang === 'en';
+
+const tool = getTool('pdf-to-png');
+const text = toolText(tool, lang);
+
+const faqZh: Faq[] = [
+  {
+    q: 'PDF 檔案會上傳到伺服器嗎？',
+    a: '不會。轉檔全程在你的瀏覽器裡完成（用的是 Mozilla 開源的 PDF.js），PDF 和轉出來的圖片都不會傳到任何伺服器，關掉分頁就沒了。合約、報稅資料、成績單也可以放心轉。網站本身有匿名的瀏覽人次統計，但不會記錄你的檔名或檔案內容。',
+  },
+  {
+    q: '解析度要選多少？',
+    a: '傳 LINE、放簡報、在螢幕上看，選 150 DPI 就夠；要列印或放大看小字，選 300 DPI（預設）；工程圖、樂譜這類細線很多的檔案，選 600 DPI。A4 一頁在 300 DPI 是 2480 × 3508 像素。',
+  },
+  {
+    q: '為什麼有些頁面的 DPI 比我選的低？',
+    a: '瀏覽器一張圖有像素上限，iPhone、iPad 最嚴格，大約 1,600 萬像素。頁面很大（海報、A3 以上、網頁存成的超長頁面）又選 600 DPI 時會超過，這一頁就會自動降到裝得下的最高解析度，並在那一頁標出實際的 DPI。用電腦轉的上限高很多。',
+  },
+  {
+    q: '有密碼的 PDF 可以轉嗎？',
+    a: '可以。開檔時會跳出輸入框，輸入開啟密碼就能轉。密碼只用來在你的瀏覽器裡解開檔案，不會傳到任何地方。',
+  },
+  {
+    q: '手機上下載的圖片在哪裡？',
+    a: 'iPhone 按「下載」會存到「檔案」App 的下載項目；想直接存進照片，按「存到手機相簿」再選「儲存影像」。Android 會存到「下載」資料夾，相簿 App 通常也看得到。',
+  },
+  {
+    q: '手機可以把 PDF 轉圖片嗎？',
+    a: '可以。iPhone、Android 用瀏覽器打開這頁就能轉，不用安裝 App。轉好後按「存到手機相簿」，圖片會直接進照片，方便傳 LINE 或貼到社群。',
+  },
+  {
+    q: '為什麼轉成 PNG，不是 JPG？',
+    a: 'PNG 不會壓縮失真，文字和線條的邊緣最清楚，適合文件、表格和簡報。代價是檔案比 JPG 大一些。需要 JPG 的話，電腦上用小畫家（Windows）或預覽程式（Mac）把 PNG 另存成 JPG 就行。',
+  },
+  {
+    q: '有頁數或檔案大小限制嗎？',
+    a: '沒有。頁數多時會一頁一頁轉，轉好的先出現。幾百頁的檔案選 600 DPI 會很吃記憶體，在手機上建議用 300 DPI。',
+  },
+];
+
+// 英文常見問題：照中文逐題寫；LINE 是臺灣常用的聊天 App，英文改說 chat apps
+const faqEn: Faq[] = [
+  {
+    q: 'Does my PDF get uploaded to a server?',
+    a: "No. The whole conversion happens in your browser (using Mozilla's open-source PDF.js), so neither your PDF nor the images ever reach any server, and they're gone when you close the tab. Contracts, tax documents and transcripts are safe to convert. The site does keep anonymous visit stats, but never your file names or file contents.",
+  },
+  {
+    q: 'Which resolution should I pick?',
+    a: 'For chat apps, slides or viewing on a screen, 150 DPI is plenty. For printing or zooming into small text, pick 300 DPI (the default). For engineering drawings, sheet music and other files full of fine lines, pick 600 DPI. An A4 page at 300 DPI is 2480 × 3508 pixels.',
+  },
+  {
+    q: 'Why do some pages come out at a lower DPI than I picked?',
+    a: 'Browsers cap how many pixels one image can have, and iPhone and iPad are the strictest, at about 16 million pixels. A very large page (posters, A3 and up, extra-long pages saved from websites) at 600 DPI can go over that, so that page is automatically lowered to the highest resolution that fits, and its actual DPI is shown on it. The limit is much higher on a computer.',
+  },
+  {
+    q: 'Can I convert a password-protected PDF?',
+    a: 'Yes. A box pops up when the file opens; enter the password and it converts. The password is only used to unlock the file in your browser and never goes anywhere.',
+  },
+  {
+    q: 'Where do downloaded images go on my phone?',
+    a: 'On iPhone, "Download" saves to Downloads in the Files app; to put them straight into Photos, tap "Save to Photos" and then "Save Image". On Android they go to the Downloads folder, and usually show up in your gallery app too.',
+  },
+  {
+    q: 'Can I convert a PDF to images on my phone?',
+    a: 'Yes. Open this page in the browser on your iPhone or Android phone, no app needed. When it\'s done, tap "Save to Photos" and the images go straight into your photo library, ready to send in a chat or post on social media.',
+  },
+  {
+    q: 'Why PNG and not JPG?',
+    a: 'PNG is lossless, so text and line edges stay as crisp as possible, which suits documents, tables and slides. The trade-off is a somewhat bigger file than JPG. If you need JPG, open the PNG in Paint (Windows) or Preview (Mac) and save it as JPG.',
+  },
+  {
+    q: 'Is there a page or file size limit?',
+    a: 'No. Long files are converted one page at a time, and finished pages show up first. A file with hundreds of pages at 600 DPI eats a lot of memory, so on a phone, 300 DPI is the better choice.',
+  },
+];
+
+const faq = en ? faqEn : faqZh;
+
+const steps = en
+  ? [
+      'Pick a resolution: 150 DPI standard, 300 DPI high quality (default), 600 DPI ultra.',
+      'Press "Choose a PDF file", or drag the file into the box.',
+      'Each page shows up below as soon as it\'s done. Press "Download all" to get one ZIP, or download them one by one.',
+    ]
+  : [
+      '選解析度：一般 150 DPI、高畫質 300 DPI（預設）、超高 600 DPI。',
+      '按「選擇 PDF 檔案」，或直接把檔案拖進框裡。',
+      '每一頁轉好就出現在下面。按「下載全部」拿到一個 ZIP，或一張一張下載。',
+    ];
+
+// 畫面上的固定文字
+const c = en
+  ? {
+      lead: 'Convert a PDF to images: every page becomes a high-resolution PNG. It all happens in your browser, so your file is never uploaded.',
+      dpi: 'Resolution',
+      dpi150: 'Standard, for chat apps and screens',
+      dpi300: 'High quality, sharp enough to print',
+      dpi600: 'Ultra, for zooming into fine print',
+      choose: 'Choose a PDF file',
+      drag: 'or drag it into this box',
+      again: 'Choose another file',
+      all: 'Download all',
+      share: 'Save to Photos',
+      note: "I use this a lot myself, so I turned it into a web page and put it here for everyone, free. No ads, no sign-up, and no watermark on your images.",
+    }
+  : {
+      lead: 'PDF 轉圖片：每一頁轉成一張高解析 PNG。轉檔在你的瀏覽器裡完成，檔案不會上傳。',
+      dpi: '解析度',
+      dpi150: '一般，傳 LINE、看螢幕',
+      dpi300: '高畫質，列印也清楚',
+      dpi600: '超高，放大看小字',
+      choose: '選擇 PDF 檔案',
+      drag: '或把檔案拖進這個框',
+      again: '換一個檔案',
+      all: '下載全部',
+      share: '存到手機相簿',
+      note: '我自己常用到，就做成網頁放在這裡，免費給大家用。沒有廣告、不用註冊、轉出來的圖沒有浮水印。',
+    };
+
+// 前端腳本用的訊息（{0}、{1} 換成數字或文字；英文另有「key1」單數版）
+const msgs = en
+  ? {
+      notPdf: "That's not a PDF. Please choose a file that ends in .pdf.",
+      opening: 'Opening the file…',
+      pwRetry: 'Wrong password. Please try again:',
+      pwAsk: 'This PDF is password-protected. Enter the password to open it:',
+      noPw: "No password entered, so this PDF can't be opened.",
+      invalid: "This file can't be opened. It may not be a PDF, or it may be damaged.",
+      failed: "The conversion failed. Please reload the page and try again; if it still doesn't work, try Chrome on a computer.",
+      meta: '{0}, {1} pages',
+      meta1: '{0}, 1 page',
+      converting: 'Converting page {0} of {1}…',
+      done: 'Done: {0} PNGs.',
+      done1: 'Done: 1 PNG.',
+      doneLowered: ' {0} pages were too big and were lowered to the highest resolution that fits.',
+      doneLowered1: ' 1 page was too big and was lowered to the highest resolution that fits.',
+      doneFailed: " {0} pages couldn't be converted.",
+      doneFailed1: " 1 page couldn't be converted.",
+      downloadOne: 'Download PNG',
+      downloadAll: 'Download all (ZIP, {0} images)',
+      zipping: 'Zipping…',
+      shareFail: 'This device can\'t share that many images at once. Please use "Download" instead.',
+      pageAlt: 'Preview of page {0}',
+      pageTitle: 'Page {0}',
+      pageSize: '{0} × {1} · {2}',
+      pageLowered: 'Page too big, actual {0} DPI',
+      download: 'Download',
+      downloadAria: 'Download page {0}',
+      pageFailed: "Page {0} couldn't be converted",
+    }
+  : {
+      notPdf: '這不是 PDF 檔案。請選副檔名是 .pdf 的檔案。',
+      opening: '正在打開檔案…',
+      pwRetry: '密碼不對，請再輸入一次：',
+      pwAsk: '這份 PDF 有密碼，請輸入開啟密碼：',
+      noPw: '沒有輸入密碼，打不開這份 PDF。',
+      invalid: '這個檔案打不開，可能不是 PDF 或檔案已經損壞。',
+      failed: '轉檔失敗了。請重新整理頁面再試一次；還是不行的話，換電腦版的 Chrome 試試。',
+      meta: '{0}，共 {1} 頁',
+      converting: '正在轉第 {0} 頁，共 {1} 頁…',
+      done: '轉好了，共 {0} 張 PNG。',
+      doneLowered: '其中 {0} 頁太大，已自動降到裝得下的最高解析度。',
+      doneFailed: '有 {0} 頁轉不出來。',
+      downloadOne: '下載 PNG',
+      downloadAll: '下載全部（ZIP，{0} 張）',
+      zipping: '打包中…',
+      shareFail: '這台裝置沒辦法一次分享這麼多張，請改用「下載」。',
+      pageAlt: '第 {0} 頁預覽',
+      pageTitle: '第 {0} 頁',
+      pageSize: '{0} × {1}　{2}',
+      pageLowered: '頁面太大，實際 {0} DPI',
+      download: '下載',
+      downloadAria: '下載第 {0} 頁',
+      pageFailed: '第 {0} 頁轉不出來',
+    };
+---
+
+<Base title={text.title} lang={lang} description={text.description} image={tool.image} jsonLd={toolJsonLd(tool, Astro.site, faq, lang)}>
+  <script type="application/json" id="tool-msgs" data-i18n set:html={msgsJson(msgs)} />
+  <section class="tool section">
+    <div class="wrap">
+      <header class="head">
+        <p class="crumb"><a href={localePath(lang, '/tools/')}>{tr(lang, 'toolsHeading')}</a></p>
+        <h1>{text.name.value}</h1>
+        <p class="lead">{c.lead}</p>
+      </header>
+
+      <div class="panel frame" id="panel">
+        <fieldset class="dpi">
+          <legend>{c.dpi}</legend>
+          <label>
+            <input type="radio" name="dpi" value="150" />
+            <span><b class="num">150 DPI</b>{c.dpi150}</span>
+          </label>
+          <label>
+            <input type="radio" name="dpi" value="300" checked />
+            <span><b class="num">300 DPI</b>{c.dpi300}</span>
+          </label>
+          <label>
+            <input type="radio" name="dpi" value="600" />
+            <span><b class="num">600 DPI</b>{c.dpi600}</span>
+          </label>
+        </fieldset>
+
+        <label class="drop" id="drop">
+          <input type="file" id="file" accept="application/pdf,.pdf" class="visually-hidden" />
+          <svg class="drop-icon" viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M12 4h17l11 11v27a2 2 0 0 1-2 2H12a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z" fill="#fff" stroke="currentColor" stroke-width="3" stroke-linejoin="round" />
+            <path d="M29 4v11h11" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" />
+            <path d="M25 22v13m-6-6 6 6 6-6" fill="none" stroke="#ff6b35" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span class="drop-main">{c.choose}</span>
+          <span class="drop-sub">{c.drag}</span>
+        </label>
+
+        <div class="filebar" id="filebar" hidden>
+          <div class="fileinfo">
+            <strong id="fname"></strong>
+            <span class="muted" id="fmeta"></span>
+          </div>
+          <button type="button" class="btn ghost" id="again">{c.again}</button>
+        </div>
+
+        <div class="progress" id="progress" hidden>
+          <div class="bar"><span id="bar"></span></div>
+        </div>
+        <p class="status" id="status" role="status" aria-live="polite"></p>
+
+        <div class="actions" id="actions" hidden>
+          <button type="button" class="btn" id="all">{c.all}</button>
+          <button type="button" class="btn ghost" id="share" hidden>{c.share}</button>
+        </div>
+
+        <ol class="pages" id="pages"></ol>
+      </div>
+    </div>
+  </section>
+
+  <ToolNotes steps={steps} faq={faq} current={tool.slug} lang={lang}>
+    <p class="muted">
+      {c.note}
+    </p>
+  </ToolNotes>
+</Base>
+
+<script>
+  import workerUrl from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url';
+  import { makeZip } from '../lib/zip';
+  import { fill, plural, readMsgs } from '../lib/tool-msgs';
+
+  type Out = { name: string; blob: Blob; url: string; thumb: string };
+
+  const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+  const fileInput = $<HTMLInputElement>('file');
+  const drop = $('drop');
+  const filebar = $('filebar');
+  const statusEl = $('status');
+  const progress = $('progress');
+  const bar = $('bar');
+  const actions = $('actions');
+  const allBtn = $<HTMLButtonElement>('all');
+  const shareBtn = $<HTMLButtonElement>('share');
+  const list = $('pages');
+  const M = readMsgs(); // 畫面訊息由頁面依語言提供
+
+  // 畫布上限：iPhone／iPad 單張最多約 1,677 萬像素，超過會整張空白；其他手機記憶體較少也收緊一點；
+  // 電腦的 Chrome、Firefox 單邊最多 32,767 像素，網頁轉出來的超長頁面才不會被降得太多
+  const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
+  const mobile = matchMedia('(pointer: coarse)').matches;
+  const MAX_PIXELS = isIOS ? 16_000_000 : mobile ? 32_000_000 : 120_000_000;
+  const MAX_SIDE = isIOS ? 16_000 : 32_000;
+
+  let lib: any = null;
+  let bytes: Uint8Array | null = null;
+  let baseName = 'pdf';
+  let fileSize = ''; // 檔案大小的文字，換解析度重轉時跟頁數一起重寫
+  let password: string | undefined;
+  let outs: Out[] = [];
+  let job = 0;
+
+  // PDF.js 很大（約 1.8 MB），等有人選了檔案才下載
+  async function getLib() {
+    if (!lib) {
+      lib = await import('pdfjs-dist/legacy/build/pdf.min.mjs');
+      lib.GlobalWorkerOptions.workerSrc = workerUrl;
+    }
+    return lib;
+  }
+
+  const dpi = () => Number((document.querySelector('input[name=dpi]:checked') as HTMLInputElement).value);
+  const mb = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1e3))} KB`);
+  const say = (text: string, error = false) => {
+    statusEl.textContent = text;
+    statusEl.classList.toggle('error', error);
+  };
+
+  function reset() {
+    for (const o of outs) {
+      URL.revokeObjectURL(o.url);
+      URL.revokeObjectURL(o.thumb);
+    }
+    outs = [];
+    list.replaceChildren();
+    actions.hidden = true;
+  }
+
+  function toBlob(canvas: HTMLCanvasElement, type: string, quality?: number) {
+    return new Promise<Blob>((resolve, reject) =>
+      canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('toBlob'))), type, quality),
+    );
+  }
+
+  async function open(file: File) {
+    if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') {
+      say(M.notPdf, true);
+      return;
+    }
+    bytes = new Uint8Array(await file.arrayBuffer());
+    // 輸出檔名沿用原檔名，但把路徑符號和控制字元換掉：ZIP 裡的檔名有反斜線時，Windows 解壓可能當成資料夾路徑
+    baseName = file.name.replace(/\.pdf$/i, '').replace(/[\\/:*?"<>|\x00-\x1f]/g, '_') || 'pdf';
+    password = undefined;
+    $('fname').textContent = file.name;
+    $('fmeta').textContent = fileSize = mb(file.size);
+    drop.hidden = true;
+    filebar.hidden = false;
+    convert();
+  }
+
+  async function convert() {
+    if (!bytes) return;
+    const me = ++job;
+    reset();
+    const target = dpi();
+    progress.hidden = false;
+    bar.style.width = '0%';
+    say(M.opening);
+
+    let pdf: any;
+    let task: any;
+    try {
+      const pdfjs = await getLib();
+      // 中文 PDF 沒內嵌字型時要用的對照表和字型、圖片解碼 wasm：建置時從套件複製到本站（copy-pdfjs-assets.mjs），
+      // 跟 PDF.js 同一版、要用到才下載，不從外部 CDN 載
+      const cdn = `/pdfjs/${pdfjs.version}/`;
+      // PDF.js 會把資料搬進背景執行緒，原本的就不能用了，所以每次給一份複本（換解析度時要重轉）
+      task = pdfjs.getDocument({
+        data: bytes.slice(),
+        password,
+        cMapUrl: `${cdn}cmaps/`,
+        cMapPacked: true,
+        standardFontDataUrl: `${cdn}standard_fonts/`,
+        wasmUrl: `${cdn}wasm/`,
+        iccUrl: `${cdn}iccs/`,
+      });
+      task.onPassword = (update: (pw: string) => void, reason: number) => {
+        const pw = window.prompt(reason === 2 ? M.pwRetry : M.pwAsk);
+        if (pw === null) task.destroy();
+        else {
+          password = pw;
+          update(pw);
+        }
+      };
+      pdf = await task.promise;
+    } catch (e: any) {
+      if (me !== job) return;
+      progress.hidden = true;
+      if (e?.name === 'PasswordException' || /destroy/i.test(e?.message ?? '')) say(M.noPw, true);
+      else if (e?.name === 'InvalidPDFException') say(M.invalid, true);
+      else say(M.failed, true);
+      return;
+    }
+
+    const total = pdf.numPages;
+    const digits = Math.max(2, String(total).length);
+    $('fmeta').textContent = plural(M, 'meta', total, [fileSize, total]);
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d')!;
+    const thumbCanvas = document.createElement('canvas');
+    let lowered = 0;
+
+    for (let i = 1; i <= total; i++) {
+      if (me !== job) break;
+      say(fill(M.converting, [i, total]));
+      try {
+        const page = await pdf.getPage(i);
+        const base = page.getViewport({ scale: 1 }); // PDF 的 1 單位 = 1/72 英吋
+        const scale = Math.min(
+          target / 72,
+          Math.sqrt(MAX_PIXELS / (base.width * base.height)),
+          MAX_SIDE / Math.max(base.width, base.height),
+        );
+        const viewport = page.getViewport({ scale });
+        canvas.width = Math.floor(viewport.width);
+        canvas.height = Math.floor(viewport.height);
+        await page.render({ canvas, canvasContext: ctx, viewport, background: '#ffffff' }).promise;
+        const blob = await toBlob(canvas, 'image/png');
+
+        // 預覽圖另外縮小做一張，不要讓瀏覽器同時解開幾十張大圖
+        const tw = Math.min(480, canvas.width);
+        thumbCanvas.width = tw;
+        thumbCanvas.height = Math.round((canvas.height * tw) / canvas.width);
+        thumbCanvas.getContext('2d')!.drawImage(canvas, 0, 0, thumbCanvas.width, thumbCanvas.height);
+        const thumb = await toBlob(thumbCanvas, 'image/jpeg', 0.82);
+        page.cleanup();
+        if (me !== job) break;
+
+        const realDpi = Math.round(scale * 72);
+        if (realDpi < target) lowered++;
+        const out: Out = {
+          name: `${baseName}-${String(i).padStart(digits, '0')}.png`,
+          blob,
+          url: URL.createObjectURL(blob),
+          thumb: URL.createObjectURL(thumb),
+        };
+        outs.push(out);
+        addCard(out, i, canvas.width, canvas.height, realDpi, realDpi < target);
+      } catch {
+        addFailed(i);
+      }
+      bar.style.width = `${(i / total) * 100}%`;
+    }
+    canvas.width = canvas.height = 0;
+    task.destroy(); // 關掉背景執行緒、釋放記憶體
+    if (me !== job) return;
+
+    progress.hidden = true;
+    const n = outs.length;
+    say(
+      plural(M, 'done', n) +
+        (lowered ? plural(M, 'doneLowered', lowered) : '') +
+        (n < total ? plural(M, 'doneFailed', total - n) : ''),
+      n < total,
+    );
+    if (!n) return;
+    actions.hidden = false;
+    allBtn.textContent = n === 1 ? M.downloadOne : fill(M.downloadAll, [n]);
+    shareBtn.hidden = !canShare();
+  }
+
+  function addCard(o: Out, i: number, w: number, h: number, realDpi: number, lowered: boolean) {
+    const li = document.createElement('li');
+    li.className = 'page';
+    const img = document.createElement('img');
+    img.src = o.thumb;
+    img.alt = fill(M.pageAlt, [i]);
+    img.width = 480;
+    img.height = Math.round((480 * h) / w);
+    const meta = document.createElement('div');
+    meta.className = 'meta';
+    const title = document.createElement('strong');
+    title.textContent = fill(M.pageTitle, [i]);
+    const size = document.createElement('span');
+    size.className = 'num';
+    size.textContent = fill(M.pageSize, [w, h, mb(o.blob.size)]);
+    meta.append(title, size);
+    if (lowered) {
+      const note = document.createElement('span');
+      note.className = 'lowered';
+      note.textContent = fill(M.pageLowered, [realDpi]);
+      meta.append(note);
+    }
+    const a = document.createElement('a');
+    a.className = 'btn ghost';
+    a.href = o.url;
+    a.download = o.name;
+    a.textContent = M.download;
+    a.setAttribute('aria-label', fill(M.downloadAria, [i]));
+    li.append(img, meta, a);
+    list.append(li);
+  }
+
+  function addFailed(i: number) {
+    const li = document.createElement('li');
+    li.className = 'page failed';
+    li.textContent = fill(M.pageFailed, [i]);
+    list.append(li);
+  }
+
+  function save(blob: Blob, name: string) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60_000);
+  }
+
+  const files = () => outs.map((o) => new File([o.blob], o.name, { type: 'image/png' }));
+  // 只有手機、平板顯示「存到相簿」：電腦的分享選單存不進相簿，反而讓人困惑
+  const canShare = () =>
+    matchMedia('(pointer: coarse)').matches && !!navigator.canShare?.({ files: files().slice(0, 1) });
+
+  allBtn.addEventListener('click', async () => {
+    if (outs.length === 1) return save(outs[0].blob, outs[0].name);
+    const label = allBtn.textContent;
+    allBtn.disabled = true;
+    allBtn.textContent = M.zipping;
+    try {
+      save(await makeZip(outs), `${baseName}-png.zip`);
+    } finally {
+      allBtn.disabled = false;
+      allBtn.textContent = label;
+    }
+  });
+
+  shareBtn.addEventListener('click', async () => {
+    try {
+      await navigator.share({ files: files() });
+    } catch (e: any) {
+      if (e?.name !== 'AbortError') say(M.shareFail, true);
+    }
+  });
+
+  fileInput.addEventListener('change', () => {
+    const f = fileInput.files?.[0];
+    if (f) open(f);
+    fileInput.value = '';
+  });
+
+  $('again').addEventListener('click', () => {
+    job++;
+    reset();
+    bytes = null;
+    progress.hidden = true;
+    say('');
+    filebar.hidden = true;
+    drop.hidden = false;
+    fileInput.click();
+  });
+
+  for (const r of document.querySelectorAll<HTMLInputElement>('input[name=dpi]')) {
+    r.addEventListener('change', () => convert());
+  }
+
+  // 拖放：檔案沒丟準時，瀏覽器預設會直接開那個 PDF、離開這頁，所以整頁都先攔下來
+  addEventListener('dragover', (e) => {
+    e.preventDefault();
+    if (!drop.hidden) drop.classList.add('over');
+  });
+  addEventListener('dragleave', (e) => {
+    if (!e.relatedTarget) drop.classList.remove('over');
+  });
+  addEventListener('drop', (e) => {
+    e.preventDefault();
+    drop.classList.remove('over');
+    const f = e.dataTransfer?.files?.[0];
+    if (f) open(f);
+  });
+</script>
+
+<style>
+  .tool {
+    padding-block: clamp(2rem, 5vw, 3.5rem) clamp(3rem, 6vw, 4.5rem);
+  }
+
+  .head {
+    max-width: var(--read);
+    margin-bottom: 1.75rem;
+  }
+
+  .crumb {
+    margin: 0 0 0.25rem;
+    font-weight: 700;
+  }
+
+  .lead {
+    margin: 0.5rem 0 0;
+    color: var(--slate);
+  }
+
+  .panel {
+    padding: clamp(1rem, 3vw, 1.75rem);
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  /* 解析度：三個大按鈕，手機上直排 */
+  .dpi {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.6rem;
+  }
+
+  legend {
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 0.5rem;
+    padding: 0;
+  }
+
+  .dpi label {
+    position: relative;
+    cursor: pointer;
+  }
+
+  .dpi input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+
+  .dpi span {
+    display: grid;
+    gap: 0.1rem;
+    height: 100%;
+    padding: 0.55rem 0.9rem;
+    border: 2px solid var(--rule);
+    border-radius: 10px;
+    font-size: var(--step--1);
+    line-height: 1.5;
+    color: var(--slate);
+  }
+
+  .dpi b {
+    font-size: 1.6rem;
+    line-height: 1.1;
+    color: var(--navy);
+  }
+
+  .dpi input:checked + span {
+    border-color: var(--navy);
+    background: var(--orange-soft);
+    color: var(--ink);
+    box-shadow: 3px 3px 0 var(--navy);
+  }
+
+  .dpi input:focus-visible + span {
+    outline: 3px solid var(--orange);
+    outline-offset: 2px;
+  }
+
+  .drop {
+    display: grid;
+    justify-items: center;
+    gap: 0.35rem;
+    padding: clamp(2rem, 7vw, 3.5rem) 1rem;
+    border: 3px dashed var(--navy);
+    border-radius: 12px;
+    background: var(--mist);
+    text-align: center;
+    cursor: pointer;
+    color: var(--navy);
+    transition: background 0.15s ease;
+  }
+
+  .drop:hover,
+  .drop.over {
+    background: var(--orange-soft);
+  }
+
+  .drop:focus-within {
+    outline: 3px solid var(--orange);
+    outline-offset: 3px;
+  }
+
+  .drop[hidden],
+  .filebar[hidden],
+  .progress[hidden],
+  .actions[hidden],
+  [hidden] {
+    display: none;
+  }
+
+  .drop-icon {
+    width: 64px;
+    height: 64px;
+    margin-bottom: 0.4rem;
+  }
+
+  .drop-main {
+    font-family: var(--font-head);
+    font-weight: 900;
+    font-size: var(--step-2);
+    line-height: 1.3;
+  }
+
+  .drop-sub {
+    color: var(--slate);
+  }
+
+  .filebar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+    padding: 0.75rem 1rem;
+    border: 2px solid var(--rule);
+    border-radius: 10px;
+  }
+
+  .fileinfo {
+    display: grid;
+    min-width: 0;
+  }
+
+  .fileinfo strong {
+    overflow-wrap: anywhere;
+    color: var(--navy);
+  }
+
+  .progress .bar {
+    height: 10px;
+    border-radius: 99px;
+    background: var(--mist);
+    border: 2px solid var(--navy);
+    overflow: hidden;
+  }
+
+  .progress .bar span {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: var(--orange);
+    transition: width 0.2s ease;
+  }
+
+  .status {
+    margin: 0;
+    font-weight: 700;
+    color: var(--navy);
+  }
+
+  .status:empty {
+    display: none;
+  }
+
+  .status.error {
+    color: var(--ember);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  button.btn {
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  button.btn:disabled {
+    opacity: 0.6;
+    cursor: progress;
+  }
+
+  .pages {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+    gap: 1rem;
+  }
+
+  .pages:empty {
+    display: none;
+  }
+
+  .pages :global(.page) {
+    display: grid;
+    grid-template-rows: 1fr auto auto;
+    gap: 0.6rem;
+    padding: 0.75rem;
+    border: 2px solid var(--rule);
+    border-radius: 10px;
+    background: var(--paper);
+    animation: pop 0.25s ease-out;
+  }
+
+  .pages :global(img) {
+    width: 100%;
+    height: auto;
+    align-self: end;
+    border: 1px solid var(--rule);
+    background: #fff;
+  }
+
+  .pages :global(.meta) {
+    display: grid;
+    line-height: 1.45;
+  }
+
+  .pages :global(.meta strong) {
+    color: var(--navy);
+  }
+
+  .pages :global(.meta .num) {
+    font-size: 1.05rem;
+    color: var(--slate);
+  }
+
+  .pages :global(.lowered) {
+    font-size: var(--step--1);
+    color: var(--ember);
+  }
+
+  .pages :global(.btn) {
+    justify-content: center;
+    min-height: 44px;
+  }
+
+  .pages :global(.failed) {
+    color: var(--ember);
+    font-weight: 700;
+    place-content: center;
+    min-height: 8rem;
+  }
+
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .dpi {
+      grid-template-columns: 1fr;
+    }
+
+    .dpi span {
+      grid-template-columns: 6.5rem 1fr;
+      align-items: center;
+    }
+
+    .actions .btn {
+      flex: 1 1 100%;
+      justify-content: center;
+    }
+  }
+</style>

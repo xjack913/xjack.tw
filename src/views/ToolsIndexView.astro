@@ -1,0 +1,167 @@
+---
+// 小工具列表：版面在這裡，中文 src/pages/tools/index.astro、英文 src/pages/en/tools/index.astro 都只是一行呼叫。
+// 英文版差別：標題、導言取 ui；工具名稱與一句話取 tools 的 en；連結與結構化資料指 /en/tools/...
+import Base from '../layouts/Base.astro';
+import Tx from '../components/Tx.astro';
+import { pageDescriptions, pageDescriptionsEn, person } from '../data/site';
+import { tools, toolUrl } from '../data/tools';
+import { toolText } from '../lib/tools';
+import { localePath, type Lang } from '../i18n/lang';
+import { t as tr } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const en = lang === 'en';
+const description = en ? (pageDescriptionsEn.tools ?? pageDescriptions.tools) : pageDescriptions.tools;
+const listUrl = localePath(lang, '/tools/');
+
+const abs = (path: string) => new URL(path, Astro.site).href;
+const jsonLd = [
+  {
+    '@type': 'CollectionPage',
+    '@id': abs(`${listUrl}#page`),
+    name: tr(lang, 'toolsHeading'),
+    description,
+    url: abs(listUrl),
+    inLanguage: en ? 'en' : 'zh-Hant-TW',
+    isPartOf: { '@id': abs('/#website') },
+    author: { '@id': abs('/#person') },
+    mainEntity: {
+      '@type': 'ItemList',
+      itemListElement: tools.map((t, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        url: abs(toolUrl(t, lang)),
+        name: toolText(t, lang).name.value,
+      })),
+    },
+  },
+  {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: en ? person.nameEn : `${person.name} ${person.nameEn}`,
+        item: abs(localePath(lang, '/')),
+      },
+      { '@type': 'ListItem', position: 2, name: tr(lang, 'toolsHeading'), item: abs(listUrl) },
+    ],
+  },
+];
+---
+
+<Base title={tr(lang, 'toolsTitle')} lang={lang} description={description} jsonLd={jsonLd}>
+  <section class="section">
+    <div class="wrap">
+      <header class="page-head read">
+        <h1>{tr(lang, 'toolsHeading')}</h1>
+        <p class="muted">
+          {tr(lang, 'toolsIntro')}
+        </p>
+      </header>
+      <ul class="tools">
+        {
+          tools.map((t) => {
+            const text = toolText(t, lang);
+            return (
+            <li>
+              <a class="tool frame" href={toolUrl(t, lang)}>
+                <span class="icon" aria-hidden="true">
+                  {t.slug === 'pdf-to-png' ? (
+                    <svg viewBox="0 0 48 48">
+                      <path d="M12 4h17l11 11v27a2 2 0 0 1-2 2H12a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z" fill="#fff" stroke="#1e3a5f" stroke-width="3" stroke-linejoin="round" />
+                      <path d="M29 4v11h11" fill="none" stroke="#1e3a5f" stroke-width="3" stroke-linejoin="round" />
+                      <path d="M25 22v13m-6-6 6 6 6-6" fill="none" stroke="#ff6b35" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  ) : (
+                    <svg viewBox="0 0 48 48">
+                      <circle cx="24" cy="26" r="17" fill="#fff" stroke="#1e3a5f" stroke-width="3" />
+                      <path d="M24 15v11l7 5" fill="none" stroke="#ff6b35" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+                      <path d="M19 4h10M24 4v5" fill="none" stroke="#1e3a5f" stroke-width="3" stroke-linecap="round" />
+                    </svg>
+                  )}
+                </span>
+                <span class="text">
+                  <span class="name"><Tx v={text.name} field={`tools.${t.slug}.name`} /></span>
+                  <span class="blurb"><Tx v={text.blurb} field={`tools.${t.slug}.blurb`} /></span>
+                </span>
+              </a>
+            </li>
+            );
+          })
+        }
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .page-head {
+    margin-bottom: 2.5rem;
+  }
+
+  .page-head h1 {
+    margin-bottom: 0.6rem;
+  }
+
+  .tools {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
+    gap: 1.5rem;
+  }
+
+  .tool {
+    display: flex;
+    gap: 1.1rem;
+    align-items: center;
+    padding: 1.25rem 1.4rem;
+    text-decoration: none;
+    color: var(--ink);
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+  }
+
+  .tool:hover {
+    color: var(--ink);
+    transform: translate(-2px, -2px);
+    box-shadow: 7px 7px 0 var(--navy);
+  }
+
+  .icon {
+    flex: none;
+    width: 64px;
+    height: 64px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    background: var(--orange-soft);
+  }
+
+  .icon svg {
+    width: 44px;
+    height: 44px;
+  }
+
+  .text {
+    display: grid;
+    gap: 0.15rem;
+  }
+
+  .name {
+    font-family: var(--font-head);
+    font-weight: 900;
+    font-size: var(--step-1);
+    color: var(--navy);
+    line-height: 1.35;
+  }
+
+  .blurb {
+    color: var(--slate);
+    line-height: 1.6;
+  }
+</style>

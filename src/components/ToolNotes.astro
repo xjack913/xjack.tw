@@ -1,29 +1,34 @@
 ---
 // 小工具頁下半部：怎麼用、常見問題、其他小工具。工具本身在上面，這裡是給第一次來的人和搜尋引擎看的說明。
-import type { Faq } from '../lib/tools';
+// 英文頁傳 lang 'en'：標題取 ui、其他小工具的名稱與一句話取 tools 的 en、連結指 /en/tools/...
+import Tx from './Tx.astro';
+import { type Faq, toolText } from '../lib/tools';
 import { tools, toolUrl } from '../data/tools';
+import type { Lang } from '../i18n/lang';
+import { t as tr } from '../i18n/ui';
 
 interface Props {
   steps: string[];
   faq: Faq[];
   current: string;
+  lang?: Lang;
 }
 
-const { steps, faq, current } = Astro.props;
+const { steps, faq, current, lang = 'zh' } = Astro.props;
 const others = tools.filter((t) => t.slug !== current);
 ---
 
 <section class="notes section band">
   <div class="wrap cols">
     <div class="read">
-      <h2>怎麼用</h2>
+      <h2>{tr(lang, 'toolsHowTo')}</h2>
       <ol class="steps">
         {steps.map((s) => <li>{s}</li>)}
       </ol>
       <slot />
     </div>
     <div class="read">
-      <h2>常見問題</h2>
+      <h2>{tr(lang, 'toolsFaq')}</h2>
       <div class="faq">
         {
           faq.map((f) => (
@@ -37,14 +42,21 @@ const others = tools.filter((t) => t.slug !== current);
       {
         others.length > 0 && (
           <>
-            <h2 class="others-head">其他小工具</h2>
+            <h2 class="others-head">{tr(lang, 'toolsOthers')}</h2>
             <ul class="others">
-              {others.map((t) => (
-                <li>
-                  <a href={toolUrl(t)}>{t.name}</a>
-                  <span class="muted">{t.blurb}</span>
-                </li>
-              ))}
+              {others.map((t) => {
+                const text = toolText(t, lang);
+                return (
+                  <li>
+                    <a href={toolUrl(t, lang)}>
+                      <Tx v={text.name} field={`tools.${t.slug}.name`} />
+                    </a>
+                    <span class="muted">
+                      <Tx v={text.blurb} field={`tools.${t.slug}.blurb`} />
+                    </span>
+                  </li>
+                );
+              })}
             </ul>
           </>
         )

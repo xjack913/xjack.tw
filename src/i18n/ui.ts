@@ -100,6 +100,13 @@ export const ui = {
     timelineFilterStatus: '這個分類解鎖了 {0} 個成就',
     timelinePts: '{0} 點',
     timelineLinkDefault: '看紀錄',
+    // ── 小工具（Task 8）：中文值就是 /tools/ 各頁現在的字，改了中文頁就會變 ──
+    toolsTitle: '免費小工具',
+    toolsHeading: '小工具',
+    toolsIntro: '我自己常用、順手做成網頁的工具。免費、不用註冊、沒有廣告；檔案都在你的瀏覽器裡處理，不會上傳。',
+    toolsHowTo: '怎麼用',
+    toolsFaq: '常見問題',
+    toolsOthers: '其他小工具',
   },
   en: {
     skipLink: 'Skip to main content',
@@ -179,6 +186,12 @@ export const ui = {
     timelineFilterStatus: 'Achievements unlocked in this category: {0}',
     timelinePts: '{0} points',
     timelineLinkDefault: 'See the record',
+    toolsTitle: 'Free Tools',
+    toolsHeading: 'Tools',
+    toolsIntro: "Tools I use all the time, so I turned them into web pages. Free, no sign-up, no ads; your files are handled right in your browser and never uploaded.",
+    toolsHowTo: 'How to use it',
+    toolsFaq: 'FAQ',
+    toolsOthers: 'More tools',
   },
 } as const;
 

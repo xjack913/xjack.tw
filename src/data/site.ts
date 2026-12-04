@@ -121,6 +121,7 @@ export const pageDescriptions = {
 // 英文頁的描述（有英文版的頁面才放，其他頁沒有英文版）
 export const pageDescriptionsEn: Partial<Record<keyof typeof pageDescriptions, string>> = {
   projects: "Things XJack has built: RQ RunningQuotient, a ten-year bet with his mother-in-law, Tongtong's Cat Island, Tong Dad's Diary and more.",
+  tools: "XJack's free online tools: a PDF to PNG converter (high-res images) and a ticket drop clock synced to Taiwan time (UTC+8). No sign-up, and your files are never uploaded.",
   timeline: 'Every achievement XJack has unlocked, from the NDHU starting zone to co-founding RQ RunningQuotient, becoming Tong Dad, and today.',
 };
 

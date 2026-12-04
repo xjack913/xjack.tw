@@ -2,6 +2,7 @@
 // 列表頁、各工具頁的搜尋描述、結構化資料、llms.txt、網站地圖的更新日期都讀這裡。
 // 標題和描述要寫進大家實際會搜的字（例如「PDF 轉圖片」「中原標準時間」「現在時間」），搜尋引擎才配對得到；
 // 但要讀起來像正常句子，不要硬塞關鍵字。
+import { localePath, type Lang } from '../i18n/lang';
 
 export interface Tool {
   slug: string;
@@ -22,6 +23,8 @@ export interface Tool {
   published: string;
   /** 最後一次改內容或功能的日期：網站地圖的 lastmod、結構化資料的 dateModified 都用這個，改了工具記得更新 */
   updated: string;
+  /** 英文頁用（/en/tools/）；放在 updated 後面，astro.config.mjs 用正規表示式從 slug 讀到 updated，中間不能再出現 updated */
+  en?: { name: string; title: string; description: string; blurb: string; features: string[] };
 }
 
 export const tools: Tool[] = [
@@ -45,6 +48,22 @@ export const tools: Tool[] = [
     image: '/images/tools/pdf-to-png.jpg',
     published: '2026-11-28',
     updated: '2026-11-28',
+    en: {
+      name: 'PDF to PNG',
+      title: 'PDF to PNG Converter: Free, High-Res, Every Page in One Download',
+      description:
+        'Free PDF to PNG converter: pick a PDF and every page becomes a high-resolution PNG (300 DPI by default, up to 600 DPI), with all pages bundled into one ZIP. Works on phones and computers. Your file is converted right in your browser and never uploaded.',
+      blurb: 'Turn every page of a PDF into a high-res PNG and grab them all at once. Nothing gets uploaded.',
+      features: [
+        'PDF to images: every page becomes one PNG',
+        'Choose 150, 300 or 600 DPI (300 DPI by default)',
+        'Download every page at once as a ZIP, or one at a time',
+        'Save straight to your photo library on a phone',
+        'Works with password-protected PDFs',
+        'Converts in your browser, so your file is never uploaded to any server',
+        'No sign-up, no install, no watermark',
+      ],
+    },
   },
   {
     slug: 'clock',
@@ -66,10 +85,27 @@ export const tools: Tool[] = [
     image: '/images/tools/clock.jpg',
     published: '2026-11-28',
     updated: '2026-11-28',
+    en: {
+      name: 'Ticket Drop Clock',
+      title: 'Online Clock with Seconds: Taiwan Time (UTC+8), Synced to 0.1s',
+      description:
+        "An online clock synced to Taiwan time (UTC+8), accurate to 0.1 seconds, that tells you how many seconds fast or slow your phone or computer is. Set a countdown before concert tickets, high-speed rail tickets or a popular class go on sale, go full screen, and the screen stays awake.",
+      blurb: "Synced to Taiwan time. See how far off your phone is, then count down to the drop.",
+      features: [
+        'Shows the current Taiwan time (UTC+8), accurate to 0.1 seconds',
+        'Analog and digital clock, with a smooth sweeping second hand',
+        "Tells you how many seconds this device's clock is fast or slow",
+        'Set the on-sale time and count down to 0.1 seconds, with a color change for the last 10 seconds',
+        'Share the countdown with friends as a link',
+        "Full-screen mode, and the screen stays awake while it's open",
+        'Works on phones, tablets and computers, nothing to install',
+      ],
+    },
   },
 ];
 
-export const toolUrl = (t: Tool) => `/tools/${t.slug}/`;
+// 英文頁傳 lang 'en'，連到 /en/tools/...
+export const toolUrl = (t: Tool, lang: Lang = 'zh') => localePath(lang, `/tools/${t.slug}/`);
 export const getTool = (slug: string) => {
   const t = tools.find((x) => x.slug === slug);
   if (!t) throw new Error(`找不到小工具 ${slug}`);
