@@ -210,7 +210,7 @@ export const milestones: Milestone[] = [
     en: {
       title: 'Started dating my future wife',
       short: 'Started dating',
-      text: 'The girl I met at NDHU, now my wife, said yes. That same night, the Diablo III Collector\'s Edition I\'d pre-ordered ages ago happened to arrive. (The year is worked out from our "14 years together" anniversary.)',
+      text: 'The girl I met at NDHU (now my wife) agreed to be my girlfriend. That same night, the Diablo III Collector\'s Edition I\'d pre-ordered ages ago happened to arrive. (The year is worked out from our "14 years together" anniversary.)',
       linkLabel: 'Post (in Chinese)',
     },
   },
@@ -450,7 +450,7 @@ export const milestones: Milestone[] = [
     lap: true,
     en: {
       title: 'My first marathon: Taipei Standard Chartered',
-      short: 'First marathon',
+      short: 'First 42K',
       text: 'Finished it in a cold snap. Chip time: 5:09:23. "X! Marathons are NOT that easy!"',
       linkLabel: 'Race report (in Chinese)',
     },
@@ -1036,7 +1036,7 @@ export const milestones: Milestone[] = [
     text: '帶全家回花蓮跑桐桐人生第一場路跑，特地挑當年 2014 東海岸馬拉松的路線，那也是 RQ 創業的起點。',
     en: {
       title: "Tongtong's first road race: 6K, finished",
-      text: "Took the whole family back to Hualien for Tongtong's first-ever road race, picked on purpose for running the route of the 2014 East Coast Marathon, which was also where the RQ startup story began.",
+      text: "Took the whole family back to Hualien for Tongtong's first-ever road race. I picked it on purpose because it follows the route of the 2014 East Coast Marathon, which is also where the RQ startup story began.",
     },
   },
   {
