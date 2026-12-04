@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { milestones } from '../src/data/milestones.ts';
 
-const TRANSLATED_UNTIL = 2015;
+const TRANSLATED_UNTIL = 2021;
 
 const CJK = /[㐀-鿿豈-﫿　-〿＀-￯]/;
 const yearOf = (date: string) => Number(date.slice(0, 4));

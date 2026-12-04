@@ -376,6 +376,11 @@ export const milestones: Milestone[] = [
     text: '和後來的共同創辦人、科學化訓練鐵人羅譽寅教練相遇。',
     link: 'https://xjackrun.blogspot.com/2016/01/blog-post_3.html',
     linkLabel: '讀文章',
+    en: {
+      title: 'Met Coach Lo U Ian',
+      text: 'Met Coach Lo U Ian, a triathlete and science-based training coach who later became my co-founder.',
+      linkLabel: 'Read (in Chinese)',
+    },
   },
   {
     date: '2016-03-15',
@@ -387,6 +392,12 @@ export const milestones: Milestone[] = [
     linkLabel: '看十週年貼文',
     major: true,
     lap: true,
+    en: {
+      title: 'Co-founded RQ RunningQuotient',
+      short: 'RQ founded',
+      text: 'Co-founded RQ (RunningQuotient) with Coach Kuo-Feng Hsu and Coach Lo U Ian. It started with me just wanting to write Kuo-Feng a program to calculate Runlevel, and somehow that one feature turned into a company.',
+      linkLabel: '10th anniversary post (in Chinese)',
+    },
   },
   {
     date: '2016-06-07',
@@ -395,6 +406,11 @@ export const milestones: Milestone[] = [
     text: '永動科技帶著 RunningQuotient「跑者的虛擬教練」入選之初加速器第 12 屆，Demo Day 也被科技報橘選進精選團隊。',
     link: 'https://xjackrun.blogspot.com/2016/04/appworks.html',
     linkLabel: '讀心得',
+    en: {
+      title: 'Made AppWorks #12 and pitched at Demo Day',
+      text: 'My company got into batch #12 of the AppWorks accelerator with RunningQuotient, "a virtual coach for runners," and TechOrange picked us as one of its featured teams from Demo Day.',
+      linkLabel: 'My write-up (in Chinese)',
+    },
   },
   {
     date: '2016-10-08',
@@ -404,6 +420,11 @@ export const milestones: Milestone[] = [
     // don1don.com 網域已被註冊商停放、可能被別人買走，改連網頁存檔（2026-10-30）
     link: 'https://web.archive.org/web/20161023053925/http://www.don1don.com:80/archives/83379',
     linkLabel: '看報導',
+    en: {
+      title: 'Garmin Marathon PB Class: all 70 runners on RQ',
+      text: 'An 18-week Marathon PB Class run with Garmin and Kuo-Feng Hsu. I got up on stage to introduce RQ, and the whole class used RQ as their analysis tool.',
+      linkLabel: 'News story (in Chinese)',
+    },
   },
   {
     date: '2017-01-04',
@@ -412,6 +433,11 @@ export const milestones: Milestone[] = [
     text: '和余文彥、林義淵、陳政翰一起接受運動筆記採訪，談破 PB 關鍵從心率訓練開始。',
     link: 'https://running.biji.co/index.php?q=news&act=info&id=95183',
     linkLabel: '看報導',
+    en: {
+      title: 'Interviewed as a certified heart rate coach',
+      text: 'Interviewed by running.biji.co together with Wen-Yen Yu, Yi-Yuan Lin and Cheng-Han Chen about why breaking your PB starts with heart rate training.',
+      linkLabel: 'News story (in Chinese)',
+    },
   },
   {
     date: '2017-02-12',
@@ -422,6 +448,12 @@ export const milestones: Milestone[] = [
     link: 'https://xjackrun.blogspot.com/2017/02/garminpb-2017.html',
     linkLabel: '讀完賽紀錄',
     lap: true,
+    en: {
+      title: 'My first marathon: Taipei Standard Chartered',
+      short: 'First marathon',
+      text: 'Finished it in a cold snap. Chip time: 5:09:23. "X! Marathons are NOT that easy!"',
+      linkLabel: 'Race report (in Chinese)',
+    },
   },
   {
     date: '2017-05-11',
@@ -430,6 +462,11 @@ export const milestones: Milestone[] = [
     text: '寫下〈RunningQuotient 的重要缺點與產品市場戰略〉，連自家產品做不好的地方都攤開來講。',
     link: 'https://xjackrun.blogspot.com/2017/05/kkboxizerorunningquotient.html',
     linkLabel: '讀文章',
+    en: {
+      title: "Went public with RQ's biggest weaknesses",
+      text: 'Wrote "RunningQuotient\'s Key Weaknesses and Product-Market Strategy," laying out even the things my own product wasn\'t doing well.',
+      linkLabel: 'Read (in Chinese)',
+    },
   },
   {
     date: '2017-06',
@@ -438,6 +475,11 @@ export const milestones: Milestone[] = [
     text: '和 UA 鬥士挑戰營、Leader 跑班等合作訓練營，還做了 LINE 跑步小幫手，讓冷冰冰的數據多了一群人一起練的溫度。',
     link: 'https://xjackrun.blogspot.com/2017/06/uarunningquotient.html',
     linkLabel: '讀文章',
+    en: {
+      title: 'Training camps with running clubs',
+      text: 'Partnered on training camps with the UA Fighter Challenge Camp, the Leader running class and others, and built a LINE running assistant, so the cold, hard data came with the warmth of a crew training together.',
+      linkLabel: 'Read (in Chinese)',
+    },
   },
   {
     date: '2017-09-01',
@@ -446,6 +488,11 @@ export const milestones: Milestone[] = [
     text: 'RQ 第一次走出臺北開課，台南、新竹到花蓮，我以開發者身分上台。',
     link: 'https://runningquotient.kktix.cc/events/rqkey0901',
     linkLabel: '看活動頁',
+    en: {
+      title: '"Key Running Data Decoded" talk tour',
+      text: "RQ's first classes outside Taipei, from Tainan and Hsinchu to Hualien. I took the stage as the developer.",
+      linkLabel: 'Event page (in Chinese)',
+    },
   },
   {
     date: '2017-11-19',
@@ -454,6 +501,11 @@ export const milestones: Milestone[] = [
     text: '毫無保留破 PB。搞懂科學化訓練之後，半馬從第一場的 3 小時 15 分，進步到 1 小時 53 分 01 秒。',
     link: 'https://xjackrun.blogspot.com/2017/11/2017pb-15301.html',
     linkLabel: '讀完賽紀錄',
+    en: {
+      title: 'Lukang Half in 1:53:01, my personal best',
+      text: 'Held nothing back and broke my PB. Once I figured out science-based training, my half marathon went from 3 hours 15 minutes in my first race to 1 hour 53 minutes 1 second.',
+      linkLabel: 'Race report (in Chinese)',
+    },
   },
   {
     date: '2018',
@@ -464,6 +516,12 @@ export const milestones: Milestone[] = [
     link: RQ_6_YEARS,
     linkLabel: '讀回顧文',
     lap: true,
+    en: {
+      title: 'Launched one-on-one online coaching',
+      short: 'Online coaching',
+      text: "Upgraded our Runlevel and analysis algorithms so coaches could keep tabs on training quality right from the dashboard, and launched RQ's one-on-one online coaching service.",
+      linkLabel: 'Look-back post (in Chinese)',
+    },
   },
   {
     date: '2018-05',
@@ -472,6 +530,11 @@ export const milestones: Milestone[] = [
     text: '到成功嶺受完訓，以「創業替代役」在自己的公司服役：役男、老闆都是我。',
     link: '/blog/b-201805-20185/',
     linkLabel: '讀行前準備',
+    en: {
+      title: 'Did my military service as a startup founder',
+      text: 'After basic training at Chenggongling, I did my "startup alternative service" at my own company. I was both the conscript and the boss.',
+      linkLabel: 'My prep notes (in Chinese)',
+    },
   },
   {
     date: '2018-06-02',
@@ -480,6 +543,11 @@ export const milestones: Milestone[] = [
     text: '用跑步認識高雄之美。',
     link: '/blog/b-201806-blog-post/',
     linkLabel: '讀文章',
+    en: {
+      title: 'First run with a visually impaired running group',
+      text: 'Discovering the beauty of Kaohsiung on foot.',
+      linkLabel: 'Read (in Chinese)',
+    },
   },
   {
     date: '2018-06-20',
@@ -488,6 +556,11 @@ export const milestones: Milestone[] = [
     text: '跑者數據再進化，RQ 之後也開始做功率分析。',
     link: 'https://xjackrun.blogspot.com/2018/06/blog-post_20.html',
     linkLabel: '讀文章',
+    en: {
+      title: 'First time running with a power meter',
+      text: 'Runner data, evolved again. RQ later started doing power analysis too.',
+      linkLabel: 'Read (in Chinese)',
+    },
   },
   {
     date: '2018-11-01',
@@ -496,6 +569,11 @@ export const milestones: Milestone[] = [
     text: '幾乎不看書的我，把知識用聽的放進跑步、做家事、開車的時間，到 2025 年底累積 2,615 天。',
     link: fb('1344772670997287'),
     linkLabel: '看貼文',
+    en: {
+      title: 'Started learning on Dedao',
+      text: "I barely read books, so I started listening to knowledge instead (Dedao is an audio learning app), slotting it into my runs, chores and drives. By the end of 2025 I'd logged 2,615 days.",
+      linkLabel: 'Post (in Chinese)',
+    },
   },
   {
     date: '2018-12-09',
@@ -504,6 +582,11 @@ export const milestones: Milestone[] = [
     text: '「擁抱八秒的遺憾」。',
     link: 'https://xjackrun.blogspot.com/2018/12/blog-post.html',
     linkLabel: '讀文章',
+    en: {
+      title: 'Taipei Marathon half in 1:53:08, 8 seconds off my PB',
+      text: '"Embracing the eight-second regret."',
+      linkLabel: 'Read (in Chinese)',
+    },
   },
   {
     date: '2019-01-19',
@@ -512,6 +595,11 @@ export const milestones: Milestone[] = [
     text: '受香港跑圈蝦叔邀請，和羅譽寅教練到香港開「跑步關鍵數據大解密」，所得全數捐出。',
     link: fb('1363119382495949'),
     linkLabel: '看貼文',
+    en: {
+      title: 'Teaching in Hong Kong: RQ goes overseas',
+      text: 'At the invitation of a well-known figure in the Hong Kong running scene, Coach Lo U Ian and I went to Hong Kong to teach "Key Running Data Decoded," and donated everything it brought in.',
+      linkLabel: 'Post (in Chinese)',
+    },
   },
   {
     date: '2019-02-02',
@@ -520,6 +608,11 @@ export const milestones: Milestone[] = [
     text: '把課程筆記寫成部落格的最後一篇。',
     link: 'https://xjackrun.blogspot.com/2019/02/108c.html',
     linkLabel: '讀筆記',
+    en: {
+      title: 'Took the Taipei City Level C track and field coaching course',
+      text: 'My course notes became the last post on my blog.',
+      linkLabel: 'My notes (in Chinese)',
+    },
   },
   {
     date: '2019-04-10',
@@ -528,6 +621,11 @@ export const milestones: Milestone[] = [
     text: '在新竹市立體育館主講，錄影在 YouTube 上被看了兩千多次。',
     link: 'https://www.runningquotient.com/video/t?id=171',
     linkLabel: '看錄影',
+    en: {
+      title: 'Hsinchu talk: intro to science-based running training',
+      text: 'I gave the talk at the Hsinchu City Gymnasium, and the recording has been watched over 2,000 times on YouTube.',
+      linkLabel: 'Watch the recording (in Chinese)',
+    },
   },
   {
     date: '2019-05-24',
@@ -536,6 +634,11 @@ export const milestones: Milestone[] = [
     text: '幫國峰建測試平台、熬夜更新，RQ 換上第二代即時跑力演算法。',
     link: 'http://rocky549.blogspot.com/2019/05/rq.html',
     linkLabel: '看國峰的文章',
+    en: {
+      title: 'Second-gen real-time Runlevel algorithm goes live',
+      text: 'I built Kuo-Feng a testing platform and pulled all-nighters on the update, and RQ switched to the second-generation real-time Runlevel algorithm.',
+      linkLabel: "Kuo-Feng's article (in Chinese)",
+    },
   },
   {
     date: '2019',
@@ -544,6 +647,11 @@ export const milestones: Milestone[] = [
     text: '羅譽寅教練發起 RQ project，招募市民跑者提供完整的一對一線上教練服務，並公開所有訓練內容；同年開始贊助選手李奇儒。',
     link: RQ_6_YEARS,
     linkLabel: '讀回顧文',
+    en: {
+      title: 'RQ project: coaching everyday runners',
+      text: 'Coach Lo U Ian launched RQ project, recruiting everyday runners for full one-on-one online coaching and publishing all of their training. The same year we started sponsoring athlete Chi-Ju Li.',
+      linkLabel: 'Look-back post (in Chinese)',
+    },
   },
   {
     date: '2019',
@@ -552,6 +660,11 @@ export const milestones: Milestone[] = [
     text: '結婚前幾個月，桐媽戴著頭紗和我一起跑完田中馬。田中馬我連續跑了五年，是心中的第一名。',
     link: 'https://www.facebook.com/photo.php?fbid=1480026264138593&set=a.365966678877896&type=3',
     linkLabel: '看貼文',
+    en: {
+      title: 'Ran the Tianzhong Marathon with my fiancée in a bridal veil',
+      text: "A few months before our wedding, my wife-to-be ran the Tianzhong Marathon with me, wearing a bridal veil the whole way. I ran Tianzhong five years in a row, and it's still number one in my heart.",
+      linkLabel: 'Post (in Chinese)',
+    },
   },
   {
     date: '2019-12-03',
@@ -563,6 +676,12 @@ export const milestones: Milestone[] = [
     linkLabel: '看貼文',
     major: true,
     lap: true,
+    en: {
+      title: 'Married my wife',
+      short: 'Married',
+      text: 'Married my wife, whom I met at NDHU. We built our wedding around a road race.',
+      linkLabel: 'Post (in Chinese)',
+    },
   },
   {
     date: '2019-12-15',
@@ -571,6 +690,11 @@ export const milestones: Milestone[] = [
     text: 'RQ 團隊幫 AppWorks 創辦人林之晨規劃 12 週訓練，我在臺北馬全程陪跑，看他完成人生第一場半馬。',
     link: 'https://running.biji.co/index.php?q=review&act=detail&id=39441',
     linkLabel: '讀陪跑紀錄',
+    en: {
+      title: 'Paced Jamie Lin through his first half marathon',
+      text: 'The RQ team planned 12 weeks of training for AppWorks founder Jamie Lin, and I ran beside him the whole way at the Taipei Marathon as he finished his first half marathon.',
+      linkLabel: 'My pacing log (in Chinese)',
+    },
   },
   {
     date: '2020',
@@ -579,6 +703,11 @@ export const milestones: Milestone[] = [
     text: '讓臺灣跑者買得到、用得懂跑步功率計，提供比原廠更久的售後服務，RQ 也開始做功率分析。',
     link: RQ_6_YEARS,
     linkLabel: '讀回顧文',
+    en: {
+      title: 'Exclusive distributor of STRYD running power meters',
+      text: "So runners in Taiwan could actually buy running power meters and understand how to use them, with after-sales support that lasts longer than the manufacturer's own. RQ started doing power analysis too.",
+      linkLabel: 'Look-back post (in Chinese)',
+    },
   },
   {
     date: '2020',
@@ -587,6 +716,11 @@ export const milestones: Milestone[] = [
     text: '疫情讓實體團練全停，RQ 從只提供系統變成自己下場，把課表、數據和討論區整套搬上線；之後和徐國峰陸續辦了 5K 飆速、初馬破四和全馬線上訓練營。',
     link: fb('1550396520434900'),
     linkLabel: '看貼文',
+    en: {
+      title: 'Moved our training camps online',
+      text: 'COVID stopped every in-person group workout, so RQ went from just providing the system to getting in the game ourselves, moving workouts, data and discussion boards online as one package. After that, Kuo-Feng Hsu and I ran a series of online training camps: 5K speed, sub-4 first marathon, and full marathon.',
+      linkLabel: 'Post (in Chinese)',
+    },
   },
   {
     date: '2020-07',
@@ -596,6 +730,11 @@ export const milestones: Milestone[] = [
     text: '那一年我更強烈感受到生命很脆弱，健康是人生最重要的資產，也下定決心把推廣有氧訓練當成這輩子的志業。',
     major: true,
     lap: true,
+    en: {
+      title: 'My daughter Tongtong was born',
+      short: 'Tongtong born',
+      text: "That year I felt more strongly than ever how fragile life is and that health is the most important asset you have, and I made up my mind to make promoting aerobic training my life's work.",
+    },
   },
   {
     date: '2020-11-21',
@@ -603,6 +742,10 @@ export const milestones: Milestone[] = [
     title: 'RQ 課表自動同步到 Garmin 手錶',
     link: 'https://www.runningquotient.com/announcement/view/31',
     linkLabel: '看公告',
+    en: {
+      title: 'RQ workouts sync automatically to Garmin watches',
+      linkLabel: 'Announcement (in Chinese)',
+    },
   },
   {
     date: '2021',
@@ -613,6 +756,12 @@ export const milestones: Milestone[] = [
     link: RQ_6_YEARS,
     linkLabel: '讀回顧文',
     lap: true,
+    en: {
+      title: 'Online courses during the pandemic',
+      short: 'Online courses',
+      text: "When Taiwan raised its COVID alert level, I invited our core coaches to launch a series of online courses: Kuo-Feng Hsu's key strength for runners, live run-in-place sessions and KFCS coach training; Wen-Yen Yu's bodyweight training; and Cheng-Han Chen's Taipei Marathon race prep.",
+      linkLabel: 'Look-back post (in Chinese)',
+    },
   },
   {
     date: '2021-07-17',
@@ -621,6 +770,11 @@ export const milestones: Milestone[] = [
     text: '疫情期間在家辦抓周，12 個行業各配一樣跑步小物。',
     link: '/blog/1277/',
     linkLabel: '讀文章',
+    en: {
+      title: "Tongtong's running-themed first birthday grab",
+      text: 'We held her zhuazhou at home during the pandemic. In this first-birthday tradition the baby grabs an object that "predicts" her future, and we matched each of the 12 professions with a little running item.',
+      linkLabel: 'Read (in Chinese)',
+    },
   },
   {
     // 個人臉書 2021-12-12（只給朋友看）
@@ -628,6 +782,10 @@ export const milestones: Milestone[] = [
     cat: 'family',
     title: '一家三口去六福村',
     text: '剛交往時說好要去六福村約會，九年後帶著一歲四個月的桐桐一起去，說到做到。',
+    en: {
+      title: 'Family trip to Leofoo Village',
+      text: 'When we first started dating, we promised each other a date at Leofoo Village theme park. Nine years later we went, with 16-month-old Tongtong along. Promise kept.',
+    },
   },
   {
     date: '2021-12-13',
@@ -636,6 +794,11 @@ export const milestones: Milestone[] = [
     text: '#31〈不想變快；不想變強，也由不得你！〉，聊 RQ 怎麼用數據讓進步不再是高牆。',
     link: 'https://open.firstory.me/story/ckx4ae34l518i09050wa68p83',
     linkLabel: '聽節目',
+    en: {
+      title: 'Guest on a Taiwanese podcast',
+      text: 'Episode 31, "Even if you don\'t want to get faster or stronger, you won\'t have a choice!" We talked about how RQ uses data so getting better is no longer a wall you can\'t climb.',
+      linkLabel: 'Listen (in Chinese)',
+    },
   },
   {
     date: '2022',
