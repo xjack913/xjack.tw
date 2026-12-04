@@ -10,7 +10,8 @@
     "prebuild": "node scripts/copy-pdfjs-assets.mjs",
     "build": "astro build && node scripts/check-og.mjs",
     "preview": "astro preview",
-    "og": "node scripts/og/render.mjs"
+    "og": "node scripts/og/render.mjs",
+    "test": "node --test \"tests/**/*.test.ts\""
   },
   "engines": {
     "node": ">=22.23.4"
