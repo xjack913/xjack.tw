@@ -321,7 +321,7 @@ export const milestones: Milestone[] = [
     en: {
       title: 'Left the PhD to start a company',
       short: 'Startup leap',
-      text: 'I took leave from my PhD program at NDHU to go all in on a startup, and my company was incorporated on this day. Its Chinese name means "Perpetual Motion Technology." Our first product was a site whose name translates to "Endurance Net," and RQ RunningQuotient later came out of the same company.',
+      text: 'I took leave from my PhD program at NDHU to go all in on a startup, and my company, Perpetuum Online Corp., was incorporated on this day. Our first product was a site whose name translates to "Endurance Net." When the original team broke up, I was the only one left and rebuilt the company on my own, and RQ RunningQuotient later came out of it.',
       linkLabel: 'Post (in Chinese)',
     },
   },
@@ -1140,7 +1140,7 @@ export const milestones: Milestone[] = [
     linkLabel: '聽節目',
     en: {
       title: 'Guest on a Taiwanese running podcast',
-      text: 'Episode 261, "Can running 200 meters predict your full marathon time?" We talked about how I met Kuo-Feng Hsu, how my first company shut down after six months, and how I moved on to RQ.',
+      text: 'Episode 261, "Can running 200 meters predict your full marathon time?" We talked about how I met Kuo-Feng Hsu, how my first company\'s team broke up after six months and left me to rebuild it alone, and how that led to RQ.',
       linkLabel: 'Listen (in Chinese)',
     },
   },
@@ -1422,7 +1422,7 @@ export const milestones: Milestone[] = [
     en: {
       title: 'RQ turns 10, AI coach goes live',
       short: 'RQ turns 10',
-      text: 'RQ RunningQuotient turned 10, with well over 100,000 runners using it. The same day, we publicly launched version 1 of "Coach Kuo-Feng Hsu × AI," our online AI running coach.',
+      text: 'RQ RunningQuotient turned 10, with well over 100,000 runners using it. The same day, we publicly launched version 1 of "Kuo-Feng Hsu × AI," our online AI running coach.',
       linkLabel: '10th anniversary post (in Chinese)',
     },
   },
@@ -1523,7 +1523,7 @@ export const milestones: Milestone[] = [
     linkLabel: '看貼文',
     en: {
       title: 'Ten-million-workout generator goes live',
-      text: 'Built with Kuo-Feng Hsu: the "Coach Kuo-Feng Hsu × AI" single-run workout generator. Six core structures and over 33 combinations can produce more than 10 million different workouts.',
+      text: 'Built with Kuo-Feng Hsu: the "Kuo-Feng Hsu × AI" single-run workout generator. Six core structures and over 33 combinations can produce more than 10 million different workouts.',
       linkLabel: 'Post (in Chinese)',
     },
   },
@@ -1588,7 +1588,7 @@ export const milestones: Milestone[] = [
     linkLabel: '看貼文',
     en: {
       title: 'AI workout of the day goes live',
-      text: '"Coach Kuo-Feng Hsu × AI Today\'s Workout": it only hands you a workout when you tap because you feel like running, and it may tell you to take today off instead. I was my own guinea pig and went from running once a week to at least three times a week.',
+      text: '"Kuo-Feng Hsu × AI Today\'s Workout": it only hands you a workout when you tap because you feel like running, and it may tell you to take today off instead. I was my own guinea pig and went from running once a week to at least three times a week.',
       linkLabel: 'Post (in Chinese)',
     },
   },
@@ -1640,7 +1640,7 @@ export const milestones: Milestone[] = [
     linkLabel: '看貼文',
     en: {
       title: "Kuo-Feng's last marathon training camp",
-      text: 'The last online marathon training camp Kuo-Feng Hsu will lead at RQ kicked off. After this he\'s focusing on training algorithms and the AI coach. The same day, "Coach Kuo-Feng Hsu × AI" periodized training plans opened up.',
+      text: 'The last online marathon training camp Kuo-Feng Hsu will lead at RQ kicked off. After this he\'s focusing on training algorithms and the AI coach. The same day, "Kuo-Feng Hsu × AI" periodized training plans opened up.',
       linkLabel: 'Post (in Chinese)',
     },
   },
@@ -1718,7 +1718,7 @@ export const milestones: Milestone[] = [
     linkLabel: '到貼圖小舖',
     en: {
       title: "Tong Dad's Diary LINE stickers launch",
-      text: 'I drew a set of 40 stickers with the Tong Dad\'s Diary characters, "Tong Dad\'s Diary | Big Text for Every Day." It passed review and is on sale on LINE now.',
+      text: 'I drew a set of 40 stickers with the Tong Dad\'s Diary characters, "Tong Dad\'s Diary: Everyday Replies." It passed review and is on sale on LINE now.',
       linkLabel: 'LINE Sticker Shop (in Chinese)',
     },
   },

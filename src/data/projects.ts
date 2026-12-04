@@ -63,7 +63,7 @@ export const projects: Project[] = [
     en: {
       name: 'RQ RunningQuotient',
       summary:
-        'Turns the data on your watch into training you can actually understand: Runlevel, workouts, training load. Over 100,000 runners have used it, and now "Coach Kuo-Feng Hsu × AI," our AI coach, trains with you.',
+        'Turns the data on your watch into training you can actually understand: Runlevel, workouts, training load. Over 100,000 runners have used it, and now "Kuo-Feng Hsu × AI," our AI coach, trains with you.',
       flavor: 'I just wanted to write Coach Kuo-Feng Hsu a little program to calculate Runlevel. It turned into a company.',
       // 官網是中文（html lang="zh-TW"，2026-12-04 查過），所以標 (in Chinese)
       urlLabel: 'Visit RQ RunningQuotient (in Chinese)',
@@ -153,7 +153,7 @@ export const projects: Project[] = [
     en: {
       name: "Tong Dad's Diary LINE Stickers",
       summary:
-        'I turned the Tong Dad\'s Diary characters into LINE stickers, 40 to a set. The first set, "Big Text for Every Day," is on sale now.',
+        'I turned the Tong Dad\'s Diary characters into LINE stickers, 40 to a set. The first set, "Everyday Replies," is on sale now.',
       urlLabel: 'LINE Sticker Shop (in Chinese)',
       imageAlt:
         'Six Tong Dad\'s Diary LINE stickers with Chinese captions meaning "Awesome!", "Hahaha", "My bad", "What do you think?", "You got this!" and "Bye-bye"',

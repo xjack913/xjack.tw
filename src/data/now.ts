@@ -21,7 +21,7 @@ export const now: Quest[] = [
     en: {
       kind: 'Main quest',
       label: 'RQ RunningQuotient: year 11',
-      text: '"Coach Kuo-Feng Hsu × AI," our AI coach, went live for our 10th anniversary. Next up: clearing the 500-plus quests on my to-do list, one at a time.',
+      text: '"Kuo-Feng Hsu × AI," our AI coach, went live for our 10th anniversary. Next up: clearing the 500-plus quests on my to-do list, one at a time.',
       progress: 'In progress',
     },
   },

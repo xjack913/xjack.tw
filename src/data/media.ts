@@ -61,7 +61,7 @@ export const media: MediaItem[] = [
     title: '當自己公司的替代役是甚麼體驗？役男、老闆都是我',
     outlet: '1111 人力銀行科技島',
     url: 'https://www.1111.com.tw/news/jobns/159050',
-    en: { note: "1111 Job Bank's tech news site: what it's like to do alternative military service at your own company, when you're both the conscript and the boss." },
+    en: { note: "1111 Job Bank's TechNice: what it's like to do alternative military service at your own company, when you're both the conscript and the boss." },
   },
   {
     date: '2024-11-20',
@@ -69,7 +69,7 @@ export const media: MediaItem[] = [
     title: '雲端數據加乘 RQ 跑力，財務與決策全面加速',
     outlet: '藍途記帳客戶故事',
     url: 'https://blog.nextrek.co/user-sharing_app_runningquotient/',
-    en: { note: "A customer story from the bookkeeping service Nextrek: how cloud data speeds up RQ RunningQuotient's finances and decisions." },
+    en: { note: "A customer story from the bookkeeping service NexTrek: how cloud data speeds up RQ RunningQuotient's finances and decisions." },
   },
   {
     date: '2023-12-29',
