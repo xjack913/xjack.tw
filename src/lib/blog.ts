@@ -1,15 +1,13 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
-import type { Lang } from '../i18n/lang';
+import { localePath, type Lang } from '../i18n/lang';
 import { TOPIC_MIN_POSTS } from '../data/topics';
 
 export type Post = CollectionEntry<'blog'>;
 
 export const postSlug = (post: Post) => post.data.slug ?? String(post.data.legacyId ?? post.id);
 
-// 英文介面的網址加 /en 前綴（文章本身照中文原文，canonical 指回中文頁）
-const prefix = (lang: Lang) => (lang === 'en' ? '/en' : '');
-
-export const postUrl = (post: Post, lang: Lang = 'zh') => `${prefix(lang)}/blog/${postSlug(post)}/`;
+// 英文介面的網址加 /en 前綴（localePath；文章本身照中文原文，canonical 指回中文頁）
+export const postUrl = (post: Post, lang: Lang = 'zh') => localePath(lang, `/blog/${postSlug(post)}/`);
 
 export async function getPosts() {
   const posts = await getCollection('blog');
@@ -21,7 +19,7 @@ export async function getPosts() {
 
 export const tagSlug = (tag: string) => tag.trim().replace(/\s+/g, '-');
 
-export const tagUrl = (tag: string, lang: Lang = 'zh') => `${prefix(lang)}/blog/tag/${tagSlug(tag)}/`;
+export const tagUrl = (tag: string, lang: Lang = 'zh') => localePath(lang, `/blog/tag/${tagSlug(tag)}/`);
 
 /** 有主題頁的標籤，文章多的排前面 */
 export function topicTags(posts: Post[]) {

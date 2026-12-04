@@ -16,7 +16,8 @@ export const EN_PAGES: readonly string[] = [
 // 整個區段底下的頁面都有英文版（第二期：冒險日誌、桐爸日記），但 /tongdad/rss.xml 不做英文版
 export const EN_SECTIONS: readonly string[] = ['/blog/', '/tongdad/'];
 
-// 區段底下「不是單篇內容」的固定第二層（主題頁在 tag/ 底下、漫畫連續閱讀 read）
+// 區段底下「不是單篇內容」的固定第二層（主題頁在 tag/ 底下、漫畫連續閱讀 read）。
+// 這是黑名單：區段底下新增固定頁（例如 /blog/archive/）時要加進來，否則會被當成單篇頁：canonical 指中文、被排除在 sitemap 外。
 const NON_CONTENT_SEGMENTS = new Set(['tag', 'read']);
 
 export function langFromPath(pathname: string): Lang {
@@ -67,10 +68,14 @@ export function switchTarget(pathname: string): string {
   return en ?? '/en/';
 }
 
+// 英文單篇內容頁：canonical 指回中文頁、不放 hreflang、不進 sitemap（Base、check-i18n、astro.config 共用這一個判斷）
+export function isEnContentPath(pathname: string): boolean {
+  return langFromPath(pathname) === 'en' && isContentPage(pathname);
+}
+
 // canonical：英文單篇內容頁指回對應中文頁（正本），其餘頁指自己
 export function canonicalPath(pathname: string): string {
-  if (langFromPath(pathname) === 'en' && isContentPage(zhPathOf(pathname))) return zhPathOf(pathname);
-  return pathname;
+  return isEnContentPath(pathname) ? zhPathOf(pathname) : pathname;
 }
 
 export function htmlLang(lang: Lang): 'zh-Hant-TW' | 'en' {

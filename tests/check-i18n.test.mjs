@@ -18,7 +18,8 @@ const alts = (zh, en, xd = true) =>
 
 const enPage = (body, { head, lang = 'en' } = {}) =>
   `<!doctype html><html lang="${lang}"><head><title>About</title>` +
-  `<link rel="canonical" href="${ORIGIN}/en/about/">${head ?? alts('/about/', '/en/about/')}</head>` +
+  `<link rel="canonical" href="${ORIGIN}/en/about/"><meta property="og:url" content="${ORIGIN}/en/about/">` +
+  `${head ?? alts('/about/', '/en/about/')}</head>` +
   `<body>${body}</body></html>`;
 
 const all = () => true;
@@ -163,7 +164,8 @@ test('同一語言的 hreflang 重複算錯誤', () => {
 const enContentPage = (path, body, { canonical, head = '' } = {}) =>
   `<!doctype html><html lang="en"><head><title>中文標題 | XJack</title>` +
   `<meta name="description" content="中文摘要"><meta property="og:title" content="中文標題">` +
-  `<link rel="canonical" href="${ORIGIN}${canonical ?? path}">${head}</head><body>${body}</body></html>`;
+  `<link rel="canonical" href="${ORIGIN}${canonical ?? path}"><meta property="og:url" content="${ORIGIN}${canonical ?? path}">` +
+  `${head}</head><body>${body}</body></html>`;
 
 test('英文單篇頁：canonical 指中文頁、無 hreflang，title 與 meta 的中文放寬，沒有錯誤', () => {
   const r = run('/en/blog/1310/', enContentPage('/en/blog/1310/', '<p>Hi</p>', { canonical: '/blog/1310/' }));
@@ -189,7 +191,8 @@ test('英文單篇頁：可見文字夾帶沒包 lang 的中文仍算錯誤，al
 
 test('英文列表頁：canonical 指自己、hreflang 成對、title 的中文不放寬', () => {
   const html = `<!doctype html><html lang="en"><head><title>中文</title>` +
-    `<link rel="canonical" href="${ORIGIN}/en/blog/">${alts('/blog/', '/en/blog/')}</head><body><p>Hi</p></body></html>`;
+    `<link rel="canonical" href="${ORIGIN}/en/blog/"><meta property="og:url" content="${ORIGIN}/en/blog/">` +
+    `${alts('/blog/', '/en/blog/')}</head><body><p>Hi</p></body></html>`;
   const r = run('/en/blog/', html);
   assert.equal(r.errors.length, 1);
   assert.match(r.errors[0], /夾帶中文/);
@@ -210,4 +213,50 @@ test('網址含中文的主題頁：hreflang 用百分比編碼也能比對', ()
   const enc = (p) => encodeURI(p);
   const html = `<html lang="zh-Hant-TW"><head>${alts(enc('/blog/tag/跑步/'), enc('/en/blog/tag/跑步/'))}</head><body>主題</body></html>`;
   assert.deepEqual(run('/blog/tag/跑步/', html).errors, []);
+});
+
+// ---- 2026-12-04 最終審查 M2、M3、M5 ----
+test('英文單篇頁：head 的中文 <title> 放行，body 裡 SVG 的中文 <title> 仍算錯誤', () => {
+  const ok = run('/en/blog/1310/', enContentPage('/en/blog/1310/', '<p>Hi</p>', { canonical: '/blog/1310/' }));
+  assert.deepEqual(ok.errors, []);
+  const bad = run('/en/blog/1310/', enContentPage('/en/blog/1310/', '<svg><title>中文</title></svg>', { canonical: '/blog/1310/' }));
+  assert.equal(bad.errors.length, 1);
+  assert.match(bad.errors[0], /夾帶中文/);
+});
+
+test('og:url 跟 canonical 不一致算錯誤（中英文頁都檢查）', () => {
+  const en = enPage('<p>Hello</p>').replace(`content="${ORIGIN}/en/about/"`, `content="${ORIGIN}/en/"`);
+  assert.ok(run('/en/about/', en).errors.some((e) => /og:url/.test(e)));
+  const zh = `<html lang="zh-Hant-TW"><head><link rel="canonical" href="${ORIGIN}/blog/1/">` +
+    `<meta property="og:url" content="${ORIGIN}/blog/2/"></head><body>文章</body></html>`;
+  assert.ok(run('/blog/1/', zh).errors.some((e) => /og:url/.test(e)));
+});
+
+test('英文單篇頁對應的中文頁不存在算錯誤', () => {
+  const html = enContentPage('/en/blog/1310/', '<p>Hi</p>', { canonical: '/blog/1310/' });
+  const r = run('/en/blog/1310/', html, (p) => p !== '/blog/1310/');
+  assert.ok(r.errors.some((e) => /對應的中文頁不存在/.test(e)));
+});
+
+test('中文單篇頁的英文版不存在算錯誤（語言切換鈕會 404）', () => {
+  const html = '<html lang="zh-Hant-TW"><head></head><body>文章</body></html>';
+  const r = run('/blog/1310/', html, (p) => p !== '/en/blog/1310/');
+  assert.ok(r.errors.some((e) => /英文版不存在/.test(e)));
+});
+
+test('英文頁的站內連結連到有英文版的中文頁算錯誤', () => {
+  const html = enContentPage('/en/blog/1310/', '<a href="/blog/1310/">x</a>', { canonical: '/blog/1310/' });
+  const r = run('/en/blog/1310/', html);
+  assert.equal(r.errors.length, 1);
+  assert.match(r.errors[0], /連回中文介面/);
+});
+
+test('語言切換鈕（指向本頁中文版、帶 hreflang）與 .xml 連結不算錯誤；沒有英文版的頁面也不算', () => {
+  const body = '<a href="/blog/1310/" hreflang="zh-Hant-TW" lang="zh-Hant-TW">中文</a>' +
+    '<a href="/rss.xml">RSS</a><a href="/w/abc/">old</a><a href="https://xjack.tw/blog/1/">ext</a>';
+  const r = run('/en/blog/1310/', enContentPage('/en/blog/1310/', body, { canonical: '/blog/1310/' }));
+  assert.deepEqual(r.errors, []);
+  // 帶 hreflang 但不是本頁的中文版：仍算錯誤
+  const other = '<a href="/blog/999/" hreflang="zh-Hant-TW">x</a>';
+  assert.equal(run('/en/blog/1310/', enContentPage('/en/blog/1310/', other, { canonical: '/blog/1310/' })).errors.length, 1);
 });

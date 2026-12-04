@@ -40,7 +40,7 @@ const jsonLd = [
   {
     '@type': 'BreadcrumbList',
     itemListElement: [
-      { '@type': 'ListItem', position: 1, name: t(lang, 'blogHome'), item: en ? new URL('/en/', Astro.site).href : Astro.site?.href },
+      { '@type': 'ListItem', position: 1, name: t(lang, 'blogHome'), item: new URL(localePath(lang, '/'), Astro.site).href },
       { '@type': 'ListItem', position: 2, name: t(lang, 'navTongdad'), item: new URL(homeHref, Astro.site).href },
       { '@type': 'ListItem', position: 3, name: t(lang, 'tongdadRead') },
     ],

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   langFromPath, zhPathOf, enPathOf, alternates, switchTarget, localePath, htmlLang, ogLocale,
-  isContentPage, canonicalPath, EN_SECTIONS,
+  isContentPage, isEnContentPath, canonicalPath, EN_SECTIONS,
 } from '../src/i18n/lang.ts';
 
 test('langFromPath', () => {
@@ -89,4 +89,11 @@ test('canonicalPath', () => {
   assert.equal(canonicalPath('/en/blog/'), '/en/blog/');
   assert.equal(canonicalPath('/en/about/'), '/en/about/');
   assert.equal(canonicalPath('/blog/1310/'), '/blog/1310/');
+});
+
+test('isEnContentPath：只有英文單篇內容頁是 true（sitemap、canonical、check-i18n 共用）', () => {
+  for (const p of ['/en/blog/1310/', '/en/tongdad/261126/', '/en/blog/1310']) assert.equal(isEnContentPath(p), true, p);
+  for (const p of ['/en/blog/', '/en/blog/tag/跑步/', '/en/tongdad/', '/en/tongdad/read/', '/blog/1310/', '/en/about/']) {
+    assert.equal(isEnContentPath(p), false, p);
+  }
 });

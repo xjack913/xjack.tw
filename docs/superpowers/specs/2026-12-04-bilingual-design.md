@@ -115,7 +115,7 @@ xjack.tw 目前只有繁體中文。XJack 希望外國人也看得懂他是誰�
 
 ### 5.7 SEO 與結構化資料
 
-- canonical：各自指向自己（英文頁 canonical 是 `/en/...`）。
+- canonical：各自指向自己（英文頁 canonical 是 `/en/...`）。第二期例外：英文單篇內容頁（`/en/blog/<slug>/`、`/en/tongdad/<slug>/`）指回中文頁（見 `docs/superpowers/plans/2026-12-04-bilingual-en-blog-tongdad.md`）。
 - 網站地圖：用 `@astrojs/sitemap` 的 `i18n` 選項輸出 `xhtml:link` alternate；英文頁也套原本的 lastmod 邏輯（有日期的才寫）。
 - JSON-LD：Person `@id` 中英文共用 `/#person`（同一個人），英文頁的 Person `description`、`jobTitle`、`knowsAbout` 用英文；WebSite 中文 `inLanguage: 'zh-Hant-TW'`，英文頁加一個 `@id` 為 `/en/#website`、`inLanguage: 'en'` 的 WebSite。本名規則照中文版（只有首頁與角色檔案帶 Hung-Wei Hsu）。
 - `llms.txt`：維持一份，最後加一段英文摘要並列出英文頁網址。

@@ -16,7 +16,10 @@ function markdownFiles(dir: string): string[] {
 const unquote = (s: string): string => {
   const v = s.trim();
   if (v.startsWith('"')) return JSON.parse(v) as string;
-  if (v.startsWith("'") && v.endsWith("'") && v.length >= 2) return v.slice(1, -1).replace(/''/g, "'");
+  if (v.startsWith("'")) {
+    if (v.length < 2 || !v.endsWith("'")) throw new Error(`引號沒有收尾：${v}`);
+    return v.slice(1, -1).replace(/''/g, "'");
+  }
   return v;
 };
 
@@ -81,6 +84,9 @@ test('frontmatter 讀法：一行陣列、區塊清單、純量都讀得懂，�
   assert.equal(readFrontKey(doc('title2: y'), 'tags'), undefined);
   assert.throws(() => readFrontKey(doc("tags: ['跑步', 馬拉松]"), 'tags'));
   assert.throws(() => readFrontKey(doc('tags:\norigin: x'), 'tags'));
+  // 單引號開頭卻沒有收尾也要丟錯（2026-12-04 最終審查 M7）
+  assert.throws(() => readFrontKey(doc("origin: 'abc"), 'origin'));
+  assert.throws(() => readFrontKey(doc("tags:\n  - 'abc"), 'tags'));
 });
 
 test('每個有主題頁的標籤都有英文名，且英文名不含中日韓文字', () => {

@@ -3,6 +3,7 @@ import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import fs from 'node:fs';
 import path from 'node:path';
+import { isEnContentPath } from './src/i18n/lang.ts';
 
 // SITE_URL 由部署流程帶入：先在子網域驗收，正式換成 https://xjack.tw
 const site = process.env.SITE_URL || 'https://new.xjack.tw';
@@ -76,12 +77,11 @@ export default defineConfig({
     sitemap({
       i18n: { defaultLocale: 'zh', locales: { zh: 'zh-Hant-TW', en: 'en' } },
       // 英文單篇內容頁（/en/blog/<slug>/、/en/tongdad/<slug>/）canonical 指回中文頁，不進網站地圖；
-      // 英文的日誌首頁、主題頁、漫畫首頁、連續閱讀照常收錄（規則同 src/i18n/lang.ts 的 isContentPage）
+      // 英文的日誌首頁、主題頁、漫畫首頁、連續閱讀照常收錄。判斷直接共用 src/i18n/lang.ts 的 isEnContentPath，跟 canonical、check-i18n 同一份規則
       filter: (page) => {
         const pathname = decodeURI(new URL(page).pathname);
         if (/^\/(w|web)\//.test(pathname)) return false;
-        const m = pathname.match(/^\/en\/(?:blog|tongdad)\/([^/]+)\/?$/);
-        return !(m && !['tag', 'read'].includes(m[1]));
+        return !isEnContentPath(pathname);
       },
       serialize(item) {
         // 英文頁沿用對應中文頁的日期（/en/tools/clock/ 用 /tools/clock/）

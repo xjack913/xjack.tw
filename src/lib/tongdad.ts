@@ -1,13 +1,11 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { getPosts } from './blog';
-import type { Lang } from '../i18n/lang';
+import { localePath, type Lang } from '../i18n/lang';
 
 export type Comic = CollectionEntry<'tongdad'>;
 
-// 英文介面的網址加 /en 前綴（漫畫本身照中文原文，英文單話頁 canonical 指回中文頁）
-const prefix = (lang: Lang) => (lang === 'en' ? '/en' : '');
-
-export const comicUrl = (comic: Comic, lang: Lang = 'zh') => `${prefix(lang)}/tongdad/${comic.id}/`;
+// 英文介面的網址加 /en 前綴（localePath；漫畫本身照中文原文，英文單話頁 canonical 指回中文頁）
+export const comicUrl = (comic: Comic, lang: Lang = 'zh') => localePath(lang, `/tongdad/${comic.id}/`);
 
 /** 結構化資料裡「桐爸日記」這個連載的固定 @id：列表頁定義，每一話的 isPartOf 指回來 */
 export const seriesId = (site: URL | undefined) => new URL('/tongdad/#series', site).href;
@@ -24,7 +22,7 @@ export async function getEpisodes() {
 }
 
 /** 連續閱讀頁裡某一話的位置 */
-export const readUrl = (comic: Comic, lang: Lang = 'zh') => `${prefix(lang)}/tongdad/read/#${comic.id}`;
+export const readUrl = (comic: Comic, lang: Lang = 'zh') => `${localePath(lang, '/tongdad/read/')}#${comic.id}`;
 
 /** 單話頁的 getStaticPaths：中文 src/pages/tongdad/[slug].astro、英文 src/pages/en/tongdad/[slug].astro 共用 */
 export async function comicPaths() {
