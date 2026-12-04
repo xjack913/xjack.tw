@@ -17,7 +17,7 @@ const max = Math.max(...all.map((l) => l.count));
 const height = (count: number) => Math.max(10, Math.sqrt(count / max) * 100);
 ---
 
-<figure class="laps" aria-labelledby="laps-cap">
+<figure class="laps" data-lang={lang} aria-labelledby="laps-cap">
   <div class="scroller">
     <ol class="track" style={`--n:${all.length}`}>
       {
@@ -49,6 +49,11 @@ const height = (count: number) => Math.max(10, Math.sqrt(count / max) * 100);
     margin: 0;
     /* 依圖表實際寬度切換橫柱／直柱，不看螢幕寬，字體放大時也會跟著切 */
     container: laps / inline-size;
+  }
+
+  /* 英文頁多一個容器名稱 laps-en，讓下面英文專用的切換寬度只作用在英文頁；中文頁只有 laps，切換寬度不變 */
+  .laps[data-lang='en'] {
+    container-name: laps laps-en;
   }
 
   /* position: relative 讓念給螢幕閱讀器的隱藏字留在框裡，不然平板寬度整頁會被撐寬、左右捲動 */
@@ -163,6 +168,78 @@ const height = (count: number) => Math.max(10, Math.sqrt(count / max) * 100);
 
   /* 手機和直拿的平板：改成一列一年，柱子橫著長 */
   @container laps (max-width: 48rem) {
+    .scroller {
+      overflow: visible;
+    }
+
+    .track {
+      grid-template-columns: 1fr;
+      min-width: 0;
+      gap: 0;
+    }
+
+    .hit {
+      grid-template-columns: 4rem 1fr;
+      grid-template-rows: auto auto;
+      column-gap: 0.9rem;
+      row-gap: 0.2rem;
+      padding: 0.65rem 0;
+      border-bottom: 1px solid var(--rule);
+      border-radius: 0;
+    }
+
+    .bar-zone {
+      grid-column: 2;
+      grid-row: 1;
+      height: 1.3rem;
+      border-bottom: 0;
+      border-left: 3px solid var(--navy);
+      align-items: center;
+      padding-top: 0;
+      padding-right: 1.6rem;
+    }
+
+    .bar {
+      width: var(--h);
+      min-width: 1.8rem;
+      height: 100%;
+      border-radius: 0 3px 3px 0;
+      transform-origin: left;
+      animation-name: grow;
+    }
+
+    .count {
+      top: 50%;
+      transform: translateY(-50%);
+      text-align: right;
+      right: 0.4rem;
+      left: auto;
+      font-size: 0.95rem;
+    }
+
+    .pin {
+      left: auto;
+      right: -1.3rem;
+      top: 50%;
+      margin: -0.475rem 0 0;
+    }
+
+    .year {
+      grid-column: 1;
+      grid-row: 1 / span 2;
+      font-size: 1.45rem;
+      padding-top: 0;
+      align-self: center;
+    }
+
+    .what {
+      grid-column: 2;
+    }
+  }
+
+  /* 英文頁：英文單字比直柱的欄寬寬，圖表寬 770～940px 時標籤會互相壓到（2026-12-04 實測），
+     所以英文頁到 62rem（992px）以下就改成橫柱。內容跟上面中文的那段一樣，改一邊時記得兩邊一起改 */
+  @container laps-en (max-width: 62rem) {
     .scroller {
       overflow: visible;
     }
