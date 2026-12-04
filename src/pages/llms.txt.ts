@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { links, pageDescriptions, person } from '../data/site';
+import { links, pageDescriptions, pageDescriptionsEn, person } from '../data/site';
 import { formatDate, getPosts, postSummary, postUrl } from '../lib/blog';
 import { comicSummary, comicUrl, getComics } from '../lib/tongdad';
 import { tools, toolUrl } from '../data/tools';
@@ -48,6 +48,20 @@ export const GET: APIRoute = async ({ site }) => {
     '## 其他地方',
     '',
     ...[links.facebook, links.instagram, links.youtube, links.medium, links.github, links.rq].map((l) => `- [${l.label}](${l.url})`),
+    '',
+    // 英文段落：只列有英文版的頁面；冒險日誌與桐爸日記只有中文
+    '## English',
+    '',
+    `XJack (${person.realNameEn}) is the co-founder and CEO of RQ RunningQuotient and an advocate of science-based running training.`,
+    `He is also known as Tong Dad: he turns the funny things his daughter Tongtong says into the comic series Tong Dad's Diary, and he is a longtime World of Warcraft player.`,
+    `This site has English pages for the pages listed below. Adventure Log and Tong Dad's Diary are available in Chinese only.`,
+    '',
+    `- [Home](${abs('/en/')}): ${person.en.intro} ${person.en.motto}`,
+    `- [Character](${abs('/en/about/')}): experience, education, papers and patents, press coverage and how to get in touch`,
+    `- [Achievements](${abs('/en/timeline/')}): ${pageDescriptionsEn.timeline}`,
+    `- [Gear](${abs('/en/projects/')}): ${pageDescriptionsEn.projects}`,
+    `- [Tools](${abs('/en/tools/')}): ${pageDescriptionsEn.tools}`,
+    ...tools.filter((t) => t.en).map((t) => `  - [${t.en!.name}](${abs('/en' + toolUrl(t))}): ${t.en!.description}`),
     '',
   ];
   return new Response(lines.join('\n'), { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });

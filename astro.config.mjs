@@ -74,9 +74,12 @@ export default defineConfig({
   integrations: [
     markdownFirstImage,
     sitemap({
+      i18n: { defaultLocale: 'zh', locales: { zh: 'zh-Hant-TW', en: 'en' } },
       filter: (page) => !/^\/(w|web)\//.test(new URL(page).pathname),
       serialize(item) {
-        const date = lastmods.get(decodeURI(new URL(item.url).pathname));
+        // 英文頁沿用對應中文頁的日期（/en/tools/clock/ 用 /tools/clock/）
+        const pathname = decodeURI(new URL(item.url).pathname).replace(/^\/en(?=\/|$)/, '') || '/';
+        const date = lastmods.get(pathname.endsWith('/') ? pathname : pathname + '/');
         if (date) item.lastmod = new Date(`${date}T00:00:00+08:00`).toISOString();
         return item;
       },

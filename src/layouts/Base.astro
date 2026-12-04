@@ -63,16 +63,17 @@ const personId = new URL('/#person', Astro.site).href;
 const personLd = {
   '@type': 'Person',
   '@id': personId,
-  name: siteTitle,
+  // 中英文頁共用同一個 @id，name 必須一致，所以固定用中文頁的寫法
+  name: `${person.name} ${person.nameEn}`,
   alternateName: [...(isEn ? [person.name] : []), ...(fullIdentity ? [person.realName, person.realNameEn] : []), person.nameEn, 'XJack Hsu'],
   description: isEn ? person.en.intro : person.intro,
   url: Astro.site?.href,
   image: new URL('/images/xjack-portrait.jpg', Astro.site).href,
-  jobTitle: isEn ? 'Co-founder and CEO of RQ RunningQuotient' : 'RQ 跑力共同創辦人暨執行長',
+  jobTitle: isEn ? 'Co-founder & CEO, RQ RunningQuotient' : 'RQ 跑力共同創辦人暨執行長',
   // @id 跟 RQ 官網首頁的 Organization 一樣，兩邊的結構化資料才接得起來
-  worksFor: { '@type': 'Organization', '@id': 'https://www.runningquotient.com#organization', name: 'RQ 跑力（RunningQuotient）', url: links.rq.url },
-  alumniOf: { '@type': 'CollegeOrUniversity', name: '國立東華大學' },
-  knowsAbout: person.knowsAbout,
+  worksFor: { '@type': 'Organization', '@id': 'https://www.runningquotient.com#organization', name: isEn ? 'RQ RunningQuotient' : 'RQ 跑力（RunningQuotient）', url: links.rq.url },
+  alumniOf: { '@type': 'CollegeOrUniversity', name: isEn ? 'National Dong Hwa University' : '國立東華大學' },
+  knowsAbout: isEn ? person.en.knowsAbout : person.knowsAbout,
   // LinkedIn 網址裡有本名，跟 alternateName 一樣只在帶本名的頁面放
   sameAs: [links.facebook.url, links.instagram.url, links.youtube.url, links.medium.url, ...(fullIdentity ? [links.linkedin.url] : []), links.github.url],
   ...personExtra,
@@ -80,7 +81,7 @@ const personLd = {
 // 網站名稱：Google 搜尋結果上方顯示的站名
 const websiteLd = {
   '@type': 'WebSite',
-  '@id': new URL('/#website', Astro.site).href,
+  '@id': new URL(isEn ? '/en/#website' : '/#website', Astro.site).href,
   name: siteTitle,
   alternateName: [person.nameEn, person.name],
   url: Astro.site?.href,
