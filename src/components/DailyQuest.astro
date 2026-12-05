@@ -3,8 +3,10 @@
 // 任務內容由 scripts/daily-quest.mjs 每天用 AI 產生（.github/workflows/daily-quest.yml），存在 src/data/quest-log.json。
 //
 // 玩法照魔獸世界接任務的流程（2026-12-05 XJack 選定 A 案：用現有頭像當發任務的 NPC）：
-//   頭上黃色「！」→ 接受任務（變灰色「？」、任務進行中 0/1）→ 交付任務（金色「？」、任務完成 1/1）。
-//   接受或完成後出現分享面板（召集隊友／炫耀一下）：系統分享、Facebook、LINE、Threads、複製連結。
+//   頭上黃色「！」→ 接受任務（變灰色「？」、任務進行中 0/1）→ 交付任務（黃色「？」、任務完成 1/1）
+//   → 按任一個分享（系統分享、Facebook、LINE、Threads、複製成功）後問號消失（2026-12-05 XJack）。
+//   分享出去才算把任務真正交回 NPC；狀態 shared 跟 done 顯示一樣，只差頭上沒有問號。
+//   接受或完成後出現分享面板（召集隊友／炫耀一下）。任務進行中先分享不會改變頭上的問號。
 // 只用玩法元素，不用暴雪的美術、圖示、音效、字型。
 // 狀態只存在讀者自己的瀏覽器（localStorage，以日期為 key），網站沒有後端、不花 API 額度。
 // 任務文字一律當純文字輸出（不用 set:html）：模型產生的字不能變成網頁上的 HTML。
@@ -108,8 +110,9 @@ const strings = {
 </article>
 
 <script>
-  type QuestState = 'available' | 'accepted' | 'done' | 'declined';
-  const STATES: QuestState[] = ['available', 'accepted', 'done', 'declined'];
+  // shared：完成後又分享出去了（頭上問號消失），其餘顯示跟 done 一樣
+  type QuestState = 'available' | 'accepted' | 'done' | 'shared' | 'declined';
+  const STATES: QuestState[] = ['available', 'accepted', 'done', 'shared', 'declined'];
   const keyOf = (date: string) => `xjack-quest:${date}`;
 
   // localStorage 在無痕模式或關閉 cookie 時可能丟錯：讀不到就當沒接過，寫不進去也不影響這次的互動
@@ -167,7 +170,8 @@ const strings = {
       toastTimer = window.setTimeout(() => toastEl.classList.remove('show'), 3200);
     };
 
-    const shareText = () => fill(card.dataset.state === 'done' ? s.shareDone : s.shareAccepted, [label, text, reward]);
+    const isDone = () => card.dataset.state === 'done' || card.dataset.state === 'shared';
+    const shareText = () => fill(isDone() ? s.shareDone : s.shareAccepted, [label, text, reward]);
 
     const updateLinks = () => {
       const body = shareText();
@@ -191,6 +195,11 @@ const strings = {
 
     setState(load(date));
 
+    // 完成後按了分享，頭上的黃色問號才消失；任務進行中分享（召集隊友）不改狀態
+    const markShared = () => {
+      if (card.dataset.state === 'done') setState('shared');
+    };
+
     // 手機等支援系統分享的瀏覽器才顯示「分享到…」
     const native = card.querySelector<HTMLButtonElement>('[data-act="native"]')!;
     if (typeof navigator.share === 'function') native.hidden = false;
@@ -206,14 +215,19 @@ const strings = {
       else if (act === 'native') {
         try {
           await navigator.share({ title: label, text: shareText(), url });
+          markShared();
         } catch {
-          /* 讀者自己取消分享 */
+          /* 讀者自己取消分享：不算分享，問號留著 */
         }
       } else if (act === 'copy') {
-        toast((await copy(`${shareText()}\n${url}`)) ? s.toastCopied : s.toastCopyFailed);
-      } else if (target.dataset.share === 'facebook') {
-        // 不擋連結：新視窗照開，同時複製文案
-        if (await copy(shareText())) toast(s.toastCopiedFb);
+        const ok = await copy(`${shareText()}\n${url}`);
+        toast(ok ? s.toastCopied : s.toastCopyFailed);
+        if (ok) markShared();
+      } else if (target.dataset.share) {
+        // 連結照常開新視窗（不擋預設動作）；Facebook 另外把文案複製起來讓讀者貼上。
+        // 開出去的視窗看不到讀者有沒有真的發文，按下去就算分享
+        markShared();
+        if (target.dataset.share === 'facebook' && (await copy(shareText()))) toast(s.toastCopiedFb);
       }
     });
   }
@@ -275,6 +289,7 @@ const strings = {
     animation: none;
   }
 
+  /* 任務完成、還沒分享：黃色「？」（發光），分享出去後消失 */
   .mark-done {
     color: #ffc83d;
     filter: drop-shadow(0 0 6px #ffc83d);
@@ -308,9 +323,11 @@ const strings = {
   .daily[data-state='available'] .when-available,
   .daily[data-state='accepted'] .when-accepted,
   .daily[data-state='done'] .when-done,
+  .daily[data-state='shared'] .when-done,
   .daily[data-state='declined'] .when-declined,
   .daily[data-state='accepted'] .when-shareable,
-  .daily[data-state='done'] .when-shareable {
+  .daily[data-state='done'] .when-shareable,
+  .daily[data-state='shared'] .when-shareable {
     display: revert;
   }
 

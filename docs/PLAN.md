@@ -132,7 +132,7 @@ XJack 的個性是樂觀、風趣、愛出去闖、二十年魔獸世界玩家�
 - 新增里程碑：改 `src/data/milestones.ts`，加一筆、push。
 - 更新「最近在忙」：改 `src/data/now.ts`，順便改更新日期。
 - 今日任務（2026-12-05 加）：首頁角色卡正下方那張卡，每天台灣時間 00:05 由 `.github/workflows/daily-quest.yml` 呼叫 Claude Sonnet 5.5 產生，加進 `src/data/quest-log.json`（新的在最前面），commit 後觸發部署。
-  - 玩法照魔獸接任務：叉傑克頭像當 NPC，頭上黃色「！」→ 接受任務（灰色「？」、進行中 0/1）→ 交付任務（金色「？」、完成 1/1）；接受或完成後出現分享面板（系統分享、Facebook、LINE、Threads、複製連結）。狀態只存在讀者瀏覽器的 localStorage，沒有後端（`src/components/DailyQuest.astro`）。
+  - 玩法照魔獸接任務：叉傑克頭像當 NPC，頭上黃色「！」→ 接受任務（灰色「？」、進行中 0/1）→ 交付任務（黃色「？」、完成 1/1）→ 完成後按任一個分享，頭上的問號才消失（分享出去才算把任務交回 NPC）；接受或完成後出現分享面板（系統分享、Facebook、LINE、Threads、複製連結）。進行中先分享不影響問號；系統分享被讀者取消、複製失敗都不算分享。狀態只存在讀者瀏覽器的 localStorage，沒有後端（`src/components/DailyQuest.astro`）。
   - 每一則都有自己的分享頁 `/quest/<日期>/`、`/en/quest/<日期>/`（`src/views/QuestView.astro`），分享出去的連結永遠打得開；不放進網站地圖。分享預覽圖固定用 `public/og-quest.jpg`（`scripts/og/quest.html`，`npm run og` 重產），任務名和內容走 og:title、og:description。
   - 只用魔獸的玩法元素（！／？、任務追蹤、交任務），不用暴雪的美術、圖示、音效、字型。
   - 主題在創業、跟 AI 組隊、家庭、遊戲、跑步、學習之間每天輪替（`scripts/daily-quest/lib.mjs` 的 `THEMES`），不要只出跑步。
