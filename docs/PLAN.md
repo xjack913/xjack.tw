@@ -131,6 +131,11 @@ XJack 的個性是樂觀、風趣、愛出去闖、二十年魔獸世界玩家�
 
 - 新增里程碑：改 `src/data/milestones.ts`，加一筆、push。
 - 更新「最近在忙」：改 `src/data/now.ts`，順便改更新日期。
+- 今日任務（2026-12-05 加）：首頁「任務日誌」最上面那張卡，每天台灣時間 00:05 由 `.github/workflows/daily-quest.yml` 呼叫 Claude Sonnet 5.5 產生，寫進 `src/data/daily-quest.json`，commit 後觸發部署。
+  - 主題在創業、跟 AI 組隊、家庭、遊戲、跑步、學習之間每天輪替（`scripts/daily-quest/lib.mjs` 的 `THEMES`），不要只出跑步。
+  - 金鑰放 repo 的 Actions Secret `ANTHROPIC_API_KEY`。產生這一步不跑 npm ci、只執行專案自己的腳本，理由同下面「世界頻道」的權杖規則；`tests/daily-quest.test.mjs` 會擋腳本 import 套件。
+  - 產生失敗或回覆不合格（長度、中英文、網址、HTML）就不 commit，網站繼續顯示上一則；要重產當天的任務，手動跑這個 workflow 並勾「重新產生」。
+  - 費用：每天一次，一個月約 0.1～0.3 美元。
 - 新增作品：改 `src/data/projects.ts`。
 - 新寫文章：在 `src/content/blog/` 放一個 `.md`（frontmatter 要有 `title`、`date`、`slug`）。
 - 首頁「世界頻道」（XJack 2026-10-27 定）：

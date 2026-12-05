@@ -4,6 +4,7 @@
 // 最底下的「有事密我」換成 Work with me（LinkedIn 排第一）。
 import Base from '../layouts/Base.astro';
 import CharacterCard from '../components/CharacterCard.astro';
+import DailyQuest from '../components/DailyQuest.astro';
 import FbFeed from '../components/FbFeed.astro';
 import FbPage from '../components/FbPage.astro';
 import LapChart from '../components/LapChart.astro';
@@ -66,6 +67,7 @@ const logParts = tParts(lang, 'homeLogText');
         <h2>{t(lang, 'homeQuests')}</h2>
         <p class="small">{updatedParts[0]}<span class="num">{nowUpdated}</span>{updatedParts[1]}</p>
       </div>
+      <DailyQuest lang={lang} />
       <ol class="quests">
         {
           now.map((q, i) => (

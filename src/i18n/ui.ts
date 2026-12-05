@@ -30,6 +30,10 @@ export const ui = {
     homeAchMore: '看全部成就',
     homeQuests: '任務日誌',
     homeUpdated: '更新於 {0}',
+    // 今日任務卡（src/components/DailyQuest.astro，2026-12-05 加）
+    dailyQuestKind: '今日任務',
+    dailyQuestReward: '獎勵：',
+    dailyQuestNote: '每天由 AI 出一題，敢接嗎？',
     homeChannel: '世界頻道',
     // 只在英文頁出現（說明這區內容是中文）；中文頁不顯示，值只是對照用
     homeChannelNote: '粉絲專頁的精選貼文，內容是中文。',
@@ -187,6 +191,9 @@ export const ui = {
     homeAchMore: 'See all achievements',
     homeQuests: 'Quest Log',
     homeUpdated: 'Updated {0}',
+    dailyQuestKind: 'Daily quest',
+    dailyQuestReward: 'Reward: ',
+    dailyQuestNote: 'A new quest from AI every day. Dare to accept?',
     homeChannel: 'World Chat',
     homeChannelNote: 'Highlights from my Facebook page, in Chinese.',
     homeGear: 'Equipped Gear',

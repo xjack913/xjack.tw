@@ -1,0 +1,60 @@
+name: 每日任務
+
+# 每天台灣時間 00:05 用 AI 產生首頁的「今日任務」，commit 回 main 後觸發部署。
+# 安全設計（docs/PLAN.md 第 8 節同一條原則）：
+#   - API 金鑰只在「產生」這一步出現；這個 job 不跑 npm ci、不載入任何 npm 套件，
+#     只執行 scripts/daily-quest.mjs（Node 內建 fetch，只 import 專案內的檔案）。
+#   - 只在排程與手動觸發時執行；不接 pull_request，fork 拿不到金鑰。
+#   - 產生失敗就不 commit，網站繼續顯示上一則任務。
+on:
+  schedule:
+    - cron: '5 16 * * *' # UTC 16:05 = 台灣 00:05（GitHub 排程可能延遲幾十分鐘）
+  workflow_dispatch:
+    inputs:
+      force:
+        description: '今天已經產生過也重新產生'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-quest
+  cancel-in-progress: false
+
+jobs:
+  quest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # commit 任務檔
+      actions: write # 觸發 deploy.yml（Actions 權杖 push 的 commit 不會自動觸發其他 workflow）
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+      - name: 產生今日任務
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          FORCE: ${{ inputs.force && '--force' || '' }}
+        run: node scripts/daily-quest.mjs $FORCE
+      - name: commit 回 main
+        id: commit
+        run: |
+          git add src/data/daily-quest.json
+          if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "chore(quest): 今日任務 $(TZ=Asia/Taipei date +%F)"
+          git push
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+      - name: 觸發部署
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy.yml --ref main
