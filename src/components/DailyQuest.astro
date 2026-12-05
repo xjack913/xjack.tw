@@ -3,7 +3,8 @@
 // 任務內容由 scripts/daily-quest.mjs 每天用 AI 產生（.github/workflows/daily-quest.yml），存在 src/data/quest-log.json。
 //
 // 玩法照魔獸世界接任務的流程（2026-12-05 XJack 選定 A 案：用現有頭像當發任務的 NPC）：
-//   頭上黃色「！」→ 接受任務（變灰色「？」、任務進行中 0/1）→ 交付任務（金色「？」、任務完成 1/1）。
+//   頭上黃色「！」→ 接受任務（變灰色「？」、任務進行中 0/1）→ 交付任務（頭上標記消失、任務完成 1/1）。
+//   交完任務 NPC 頭上就沒有符號，跟魔獸一樣（2026-12-05 XJack）。
 //   接受或完成後出現分享面板（召集隊友／炫耀一下）：系統分享、Facebook、LINE、Threads、複製連結。
 // 只用玩法元素，不用暴雪的美術、圖示、音效、字型。
 // 狀態只存在讀者自己的瀏覽器（localStorage，以日期為 key），網站沒有後端、不花 API 額度。
@@ -52,7 +53,6 @@ const strings = {
     <img src="/images/xjack-portrait.jpg" alt={t(lang, 'questNpcAlt')} width="960" height="960" loading="lazy" decoding="async" />
     <span class="mark mark-available" aria-hidden="true">!</span>
     <span class="mark mark-accepted" aria-hidden="true">?</span>
-    <span class="mark mark-done" aria-hidden="true">?</span>
   </div>
 
   <div class="body">
@@ -275,11 +275,6 @@ const strings = {
     animation: none;
   }
 
-  .mark-done {
-    color: #ffc83d;
-    filter: drop-shadow(0 0 6px #ffc83d);
-  }
-
   @keyframes bob {
     0%,
     100% {
@@ -316,8 +311,7 @@ const strings = {
 
   .daily[data-state='available'] .mark-available,
   .daily[data-state='declined'] .mark-available,
-  .daily[data-state='accepted'] .mark-accepted,
-  .daily[data-state='done'] .mark-done {
+  .daily[data-state='accepted'] .mark-accepted {
     display: block;
   }
 
