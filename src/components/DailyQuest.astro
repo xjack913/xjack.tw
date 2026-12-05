@@ -9,10 +9,12 @@
 //   接受或完成後出現分享面板（召集隊友／炫耀一下）。任務進行中先分享不會改變頭上的問號。
 // 只用玩法元素，不用暴雪的美術、圖示、音效、字型。
 // 狀態只存在讀者自己的瀏覽器（localStorage，以日期為 key），網站沒有後端、不花 API 額度。
+// 卡片底部的累計完成數與成就牆（第二階段）從同一批紀錄算出來，計算在 src/lib/quest-achievements.ts。
 // 任務文字一律當純文字輸出（不用 set:html）：模型產生的字不能變成網頁上的 HTML。
 import { t } from '../i18n/ui';
 import { localePath, type Lang } from '../i18n/lang';
 import type { QuestEntry } from '../lib/quests';
+import { ACHIEVEMENTS } from '../lib/quest-achievements';
 
 interface Props {
   lang: Lang;
@@ -36,7 +38,19 @@ const strings = {
   toastCopied: t(lang, 'questToastCopied'),
   toastCopiedFb: t(lang, 'questToastCopiedFb'),
   toastCopyFailed: t(lang, 'questToastCopyFailed'),
+  // 累計與成就：{0} 累計數、{1} 還差幾個、{2} 下一個稱號
+  achSummary: t(lang, 'questAchSummary'),
+  achSummaryZero: t(lang, 'questAchSummaryZero'),
+  achSummaryAll: t(lang, 'questAchSummaryAll'),
+  achGot: t(lang, 'questAchGot'),
+  achLocked: t(lang, 'questAchLocked'),
+  achUnlocked: t(lang, 'questAchUnlocked'),
 };
+
+// 成就牆：稱號與門檻在建置時輸出，哪些點亮由瀏覽器端依讀者的紀錄決定
+const achTitles = ACHIEVEMENTS.map((a) => t(lang, a.key));
+const achWallId = `quest-${quest.date}-ach`;
+const tierOf = (i: number) => (i === ACHIEVEMENTS.length - 1 ? 'mythic' : i === ACHIEVEMENTS.length - 2 ? 'legend' : 'normal');
 ---
 
 <article
@@ -48,6 +62,7 @@ const strings = {
   data-text={q.text}
   data-reward={q.reward}
   data-strings={JSON.stringify(strings)}
+  data-ach-titles={JSON.stringify(achTitles)}
   aria-labelledby={headingId}
 >
   <div class="npc">
@@ -103,13 +118,44 @@ const strings = {
       </div>
     </div>
 
+    <div class="ach">
+      <div class="ach-head">
+        <p class="ach-summary">{t(lang, 'questAchSummaryZero').replace('{0}', () => achTitles[0])}</p>
+        <button type="button" class="btn small ach-toggle" data-act="ach" aria-expanded="false" aria-controls={achWallId}>
+          {t(lang, 'questAchToggle')}<span class="caret" aria-hidden="true">▾</span>
+        </button>
+      </div>
+      <div id={achWallId} class="ach-wall" hidden>
+        <ul class="ach-list">
+          {
+            ACHIEVEMENTS.map((a, i) => (
+              <li class="badge" data-tier={tierOf(i)} data-unlocked="false">
+                <svg class="star" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" />
+                </svg>
+                <span class="badge-text">
+                  <span class="badge-title">{achTitles[i]}</span>
+                  <span class="badge-need">{t(lang, 'questAchNeed').replace('{0}', String(a.count))}</span>
+                  <span class="visually-hidden badge-state">{t(lang, 'questAchLocked')}</span>
+                </span>
+              </li>
+            ))
+          }
+        </ul>
+        <p class="ach-note">{t(lang, 'questAchNote')}</p>
+      </div>
+    </div>
+
     <p class="daily-note">{t(lang, 'questNote')}</p>
   </div>
 
   <div class="toast" role="status" aria-live="polite"></div>
+  <div class="ach-toast" role="status" aria-live="polite"></div>
 </article>
 
 <script>
+  import { ACHIEVEMENTS, countCompleted, nextIndex, crossedIndex } from '../lib/quest-achievements';
+
   // shared：完成後又分享出去了（頭上問號消失），其餘顯示跟 done 一樣
   type QuestState = 'available' | 'accepted' | 'done' | 'shared' | 'declined';
   const STATES: QuestState[] = ['available', 'accepted', 'done', 'shared', 'declined'];
@@ -173,6 +219,56 @@ const strings = {
     const isDone = () => card.dataset.state === 'done' || card.dataset.state === 'shared';
     const shareText = () => fill(isDone() ? s.shareDone : s.shareAccepted, [label, text, reward]);
 
+    // ── 累計完成數與成就牆 ──
+    const achTitles = JSON.parse(card.dataset.achTitles ?? '[]') as string[];
+    const achSummary = card.querySelector<HTMLElement>('.ach-summary')!;
+    const achToggle = card.querySelector<HTMLButtonElement>('[data-act="ach"]')!;
+    const achWall = card.querySelector<HTMLElement>('.ach-wall')!;
+    const badges = [...card.querySelectorAll<HTMLElement>('.badge')];
+    const achToastEl = card.querySelector<HTMLElement>('.ach-toast')!;
+    let achTimer = 0;
+
+    // 別天的紀錄從 localStorage 數；這張卡自己那天看畫面狀態，localStorage 寫不進去（無痕等）也算得到這一個
+    const totalCompleted = () => {
+      let storage: Storage | null = null;
+      try {
+        storage = localStorage;
+      } catch {
+        /* 讀不到就只算畫面上這張 */
+      }
+      return countCompleted(storage, date) + (isDone() ? 1 : 0);
+    };
+
+    const refreshAch = () => {
+      const n = totalCompleted();
+      const next = nextIndex(n);
+      achSummary.textContent =
+        n === 0
+          ? fill(s.achSummaryZero, [achTitles[0]])
+          : next === -1
+            ? fill(s.achSummaryAll, [String(n)])
+            : fill(s.achSummary, [String(n), String(ACHIEVEMENTS[next].count - n), achTitles[next]]);
+      badges.forEach((li, i) => {
+        const got = n >= ACHIEVEMENTS[i].count;
+        li.dataset.unlocked = String(got);
+        li.querySelector('.badge-state')!.textContent = got ? s.achGot : s.achLocked;
+      });
+      return n;
+    };
+
+    // 成就達成：比一般任務提示更顯眼，同時出現時一般提示往下讓一條，兩個不互相蓋住
+    const showAch = (i: number) => {
+      achToastEl.textContent = fill(s.achUnlocked, [achTitles[i]]);
+      achToastEl.dataset.tier = i === ACHIEVEMENTS.length - 1 ? 'mythic' : i === ACHIEVEMENTS.length - 2 ? 'legend' : 'normal';
+      achToastEl.classList.add('show');
+      toastEl.classList.add('below');
+      clearTimeout(achTimer);
+      achTimer = window.setTimeout(() => {
+        achToastEl.classList.remove('show');
+        toastEl.classList.remove('below');
+      }, 4000);
+    };
+
     const updateLinks = () => {
       const body = shareText();
       const enc = encodeURIComponent;
@@ -191,6 +287,7 @@ const strings = {
       updateLinks();
       if (announce && state === 'accepted') toast(fill(s.toastAccepted, [label]));
       if (announce && state === 'done') toast(fill(s.toastDone, [label]));
+      refreshAch();
     };
 
     setState(load(date));
@@ -209,7 +306,17 @@ const strings = {
       if (!target) return;
       const act = target.dataset.act;
       if (act === 'accept') setState('accepted', true);
-      else if (act === 'done') setState('done', true);
+      else if (act === 'done') {
+        // 只有親手交付、累計數剛好跨過門檻時才跳；進站或交付後再分享都不會重跳
+        const before = totalCompleted();
+        setState('done', true);
+        const hit = crossedIndex(before, totalCompleted());
+        if (hit !== -1) showAch(hit);
+      } else if (act === 'ach') {
+        const open = achToggle.getAttribute('aria-expanded') !== 'true';
+        achToggle.setAttribute('aria-expanded', String(open));
+        achWall.hidden = !open;
+      }
       else if (act === 'decline') setState('declined');
       else if (act === 'reconsider') setState('available');
       else if (act === 'native') {
@@ -532,9 +639,186 @@ const strings = {
     translate: -50% 0;
   }
 
+  /* 成就達成時，一般提示往下讓一條 */
+  .toast.below {
+    top: 5.25rem;
+  }
+
+  /* ── 累計完成數與成就牆 ── */
+  .ach {
+    margin-bottom: 1rem;
+    padding-top: 0.85rem;
+    border-top: 2px dashed var(--rule);
+  }
+
+  .ach-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 0.75rem;
+  }
+
+  .ach-summary {
+    margin: 0;
+    font-weight: 700;
+    color: var(--navy);
+  }
+
+  .caret {
+    display: inline-block; /* 行內元素不能旋轉 */
+    margin-left: 0.35rem;
+    transition: rotate 0.2s;
+  }
+
+  .ach-toggle[aria-expanded='true'] .caret {
+    rotate: 180deg;
+  }
+
+  .ach-wall {
+    margin-top: 0.85rem;
+  }
+
+  .ach-list {
+    display: grid;
+    /* 手機（375px）一列兩個，桌面一列四個 */
+    grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+    gap: 0.6rem;
+    margin: 0 0 0.6rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .badge {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.5rem 0.65rem;
+    border: 2px solid var(--rule);
+    border-radius: 10px;
+    background: var(--paper);
+    color: var(--slate);
+  }
+
+  .badge-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.35;
+  }
+
+  .badge-title {
+    font-weight: 700;
+    overflow-wrap: anywhere; /* 最後防線：長英文字不撐破徽章框 */
+  }
+
+  .badge-need {
+    font-size: 0.875rem;
+  }
+
+  .star {
+    flex: none;
+    width: 1.9rem;
+    height: 1.9rem;
+    fill: none;
+    stroke: var(--rule);
+    stroke-width: 1.6;
+    stroke-linejoin: round;
+  }
+
+  /* 已解鎖：海軍藍；傳說、神話：傳說橘（只當圖形），神話再加一圈光暈 */
+  .badge[data-unlocked='true'] {
+    border-color: var(--navy);
+    color: var(--navy);
+  }
+
+  .badge[data-unlocked='true'] .star {
+    fill: var(--navy);
+    stroke: var(--navy);
+  }
+
+  .badge[data-unlocked='true'][data-tier='legend'],
+  .badge[data-unlocked='true'][data-tier='mythic'] {
+    background: var(--orange-soft);
+    border-color: var(--orange);
+    color: var(--ember);
+  }
+
+  .badge[data-unlocked='true'][data-tier='legend'] .star,
+  .badge[data-unlocked='true'][data-tier='mythic'] .star {
+    fill: var(--orange);
+    stroke: var(--ember);
+  }
+
+  .badge[data-unlocked='true'][data-tier='mythic'] {
+    box-shadow:
+      0 0 0 3px var(--paper),
+      0 0 0 5px var(--orange),
+      0 0 14px var(--orange);
+  }
+
+  .ach-note {
+    margin: 0;
+    font-size: var(--step--1);
+    color: var(--slate);
+  }
+
+  /* 成就達成：跟任務提示同一組，但更大、橘色外框 */
+  .ach-toast {
+    position: fixed;
+    left: 50%;
+    top: 1.25rem;
+    z-index: 51;
+    max-width: min(92vw, 34rem);
+    padding: 0.75rem 1.5rem;
+    background: var(--navy);
+    color: #ffe08a;
+    border: 3px solid var(--orange);
+    border-radius: 12px;
+    box-shadow:
+      0 0 0 3px #ffc83d,
+      0 8px 24px rgb(0 0 0 / 0.3);
+    font-size: var(--step-1);
+    font-weight: 900;
+    text-align: center;
+    translate: -50% -1rem;
+    scale: 0.9;
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      opacity 0.25s,
+      translate 0.25s,
+      scale 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+
+  .ach-toast:empty {
+    display: none;
+  }
+
+  .ach-toast.show {
+    opacity: 1;
+    translate: -50% 0;
+    scale: 1;
+  }
+
+  .ach-toast[data-tier='mythic'] {
+    box-shadow:
+      0 0 0 3px #ffc83d,
+      0 0 28px var(--orange),
+      0 8px 24px rgb(0 0 0 / 0.3);
+  }
+
   @media (prefers-reduced-motion: reduce) {
-    .toast {
+    .toast,
+    .caret {
       transition: none;
+    }
+
+    /* 不彈跳、不位移，只淡入淡出 */
+    .ach-toast {
+      translate: -50% 0;
+      scale: 1;
+      transition: opacity 0.25s;
     }
   }
 
@@ -568,6 +852,17 @@ const strings = {
 
     .daily-title {
       font-size: var(--step-1);
+    }
+
+    /* 一列兩個徽章時寬度不夠並排：星星放上面、文字置中，英文長稱號（Seasoned Adventurer）才放得下 */
+    .badge {
+      flex-direction: column;
+      gap: 0.25rem;
+      text-align: center;
+    }
+
+    .badge-text {
+      align-items: center;
     }
   }
 </style>
