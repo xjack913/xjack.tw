@@ -1,0 +1,12 @@
+---
+// 每日任務頁（中文）：版面在 src/views/QuestView.astro，英文版 src/pages/en/quest/[date].astro 共用同一份
+import QuestView from '../../views/QuestView.astro';
+import { quests } from '../../lib/quests';
+
+export function getStaticPaths() {
+  return quests.map((quest) => ({ params: { date: quest.date }, props: { quest } }));
+}
+const { quest } = Astro.props;
+---
+
+<QuestView lang="zh" quest={quest} />

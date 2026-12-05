@@ -2,8 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import {
-  THEMES, RECENT_MAX, buildRequest, nextData, parseResponse, taipeiDate, themeFor, validateQuest,
+  THEMES, RECENT_MAX, DATE_RE, buildRequest, nextLog, parseResponse, recentLabels, taipeiDate, themeFor, validateQuest,
 } from '../scripts/daily-quest/lib.mjs';
+import { enPathOf, alternates, canonicalPath, switchTarget } from '../src/i18n/lang.ts';
 
 const good = {
   zh: { label: '圖書館的隱藏副本', text: '今天讀完一本書的 10 頁，挑一句最有感的句子講給別人聽。', reward: '智力 +5' },
@@ -74,14 +75,28 @@ test('太長、太短都不接受', () => {
   assert.match(validateQuest(withField('en', 'text', 'a'.repeat(221))), /text_en 長度 221/);
 });
 
-test('nextData 記下最近的任務名，最多 RECENT_MAX 則，新的在前', () => {
-  const prev = { recent: Array.from({ length: RECENT_MAX }, (_, i) => `舊任務 ${i}`) };
-  const d = nextData(prev, '2026-12-06', THEMES[0], good);
-  assert.equal(d.date, '2026-12-06');
-  assert.equal(d.theme, THEMES[0].id);
-  assert.equal(d.recent.length, RECENT_MAX);
-  assert.equal(d.recent[0], good.zh.label);
-  assert.equal(d.recent.at(-1), `舊任務 ${RECENT_MAX - 2}`);
+const entry = (date, label) => ({ date, theme: 'x', model: 'm', zh: { ...good.zh, label }, en: good.en });
+
+test('nextLog：新的一天加在最前面，舊的全部保留（每則都有分享頁）', () => {
+  const log = [entry('2026-12-05', '昨天的任務'), entry('2026-12-04', '前天的任務')];
+  const next = nextLog(log, '2026-12-06', THEMES[0], good);
+  assert.deepEqual(next.map((e) => e.date), ['2026-12-06', '2026-12-05', '2026-12-04']);
+  assert.equal(next[0].theme, THEMES[0].id);
+  assert.equal(next[0].zh.label, good.zh.label);
+});
+
+test('nextLog：同一天重產就取代那一天，不會多一則', () => {
+  const log = [entry('2026-12-06', '先前產的'), entry('2026-12-05', '昨天的任務')];
+  const next = nextLog(log, '2026-12-06', THEMES[0], good);
+  assert.deepEqual(next.map((e) => e.date), ['2026-12-06', '2026-12-05']);
+  assert.equal(next[0].zh.label, good.zh.label);
+});
+
+test('recentLabels：不含當天、最多 RECENT_MAX 則', () => {
+  const log = Array.from({ length: RECENT_MAX + 3 }, (_, i) => entry(`2026-11-${String(30 - i).padStart(2, '0')}`, `任務 ${i}`));
+  const labels = recentLabels(log, '2026-11-30');
+  assert.equal(labels.length, RECENT_MAX);
+  assert.equal(labels[0], '任務 1');
 });
 
 test('請求：Sonnet 5.5、JSON schema 輸出、最近任務放進提示避免重複', () => {
@@ -94,11 +109,26 @@ test('請求：Sonnet 5.5、JSON schema 輸出、最近任務放進提示避免�
   assert.equal(req.thinking, undefined);
 });
 
-test('repo 裡的任務檔本身合格（網站建置用的就是它）', async () => {
-  const data = JSON.parse(await readFile(new URL('../src/data/daily-quest.json', import.meta.url), 'utf8'));
-  assert.match(data.date, /^\d{4}-\d{2}-\d{2}$/);
-  assert.equal(validateQuest(data), null);
-  assert.ok(Array.isArray(data.recent));
+test('repo 裡的任務歷史本身合格：每則都過檢查、日期不重複、新的在前', async () => {
+  const log = JSON.parse(await readFile(new URL('../src/data/quest-log.json', import.meta.url), 'utf8'));
+  assert.ok(Array.isArray(log) && log.length > 0);
+  for (const e of log) {
+    assert.match(e.date, DATE_RE);
+    assert.equal(validateQuest(e), null, `${e.date}：${validateQuest(e)}`);
+  }
+  const dates = log.map((e) => e.date);
+  assert.equal(new Set(dates).size, dates.length, '日期重複');
+  assert.deepEqual(dates, [...dates].sort().reverse(), '要新的在前');
+});
+
+test('任務頁 /quest/<日期>/ 中英文互為對應、canonical 指自己（分享到 FB 的英文連結顯示英文）', () => {
+  assert.equal(enPathOf('/quest/2026-12-05/'), '/en/quest/2026-12-05/');
+  assert.deepEqual(alternates('/en/quest/2026-12-05/'), { zh: '/quest/2026-12-05/', en: '/en/quest/2026-12-05/' });
+  assert.equal(canonicalPath('/en/quest/2026-12-05/'), '/en/quest/2026-12-05/');
+  assert.equal(switchTarget('/quest/2026-12-05/'), '/en/quest/2026-12-05/');
+  // 不是日期格式的不算任務頁
+  assert.equal(enPathOf('/quest/'), null);
+  assert.equal(enPathOf('/quest/abc/'), null);
 });
 
 test('產生任務的腳本不 import 任何 npm 套件（拿得到金鑰的 job 不載入第三方程式）', async () => {

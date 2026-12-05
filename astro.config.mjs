@@ -82,6 +82,8 @@ export default defineConfig({
       filter: (page) => {
         const pathname = decodeURI(new URL(page).pathname);
         if (/^\/(w|web)\//.test(pathname)) return false;
+        // 每日任務頁是給分享連結用的，一天一頁、內容很短，不放進網站地圖
+        if (/^\/(en\/)?quest\//.test(pathname)) return false;
         return !isEnContentPath(pathname);
       },
       serialize(item) {

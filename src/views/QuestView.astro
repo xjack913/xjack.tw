@@ -1,0 +1,58 @@
+---
+// 每日任務頁 /quest/<日期>/（中文 src/pages/quest/[date].astro、英文 src/pages/en/quest/[date].astro 共用）。
+// 讀者分享出去的連結指到這裡：朋友點開就看到那天的任務，也能接、也能再分享出去。
+// 不是最新一則時，提醒今天有新任務、連回首頁。
+import Base from '../layouts/Base.astro';
+import DailyQuest from '../components/DailyQuest.astro';
+import { latestQuest, type QuestEntry } from '../lib/quests';
+import { localePath, type Lang } from '../i18n/lang';
+import { t, tParts } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  quest: QuestEntry;
+}
+const { lang, quest } = Astro.props;
+const q = lang === 'en' ? quest.en : quest.zh;
+const isLatest = latestQuest().date === quest.date;
+const oldParts = tParts(lang, 'questPageOld');
+const title = t(lang, 'questPageTitle').replace('{0}', q.label);
+const description = `${q.text} ${t(lang, 'dailyQuestReward')}${q.reward}`;
+---
+
+<Base title={title} description={description} image="/og-quest.jpg" lang={lang}>
+  <section class="section band">
+    <div class="wrap read">
+      <p class="board">{t(lang, 'questPageBoard')}</p>
+      {
+        !isLatest && (
+          <p class="old">
+            {oldParts[0]}
+            <span class="num">{quest.date.replaceAll('-', '.')}</span>
+            {oldParts[1]}
+            <a href={localePath(lang, '/')}>{t(lang, 'questPageToday')}</a>
+          </p>
+        )
+      }
+      <DailyQuest lang={lang} quest={quest} heading="h1" />
+      <p class="back"><a href={localePath(lang, '/')}>{t(lang, 'questPageHome')}</a></p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .board {
+    margin: 0 0 1.75rem;
+    font-weight: 700;
+    color: var(--navy);
+  }
+
+  .old {
+    margin: 0 0 1rem;
+    font-weight: 700;
+  }
+
+  .back {
+    margin: 1.75rem 0 0;
+  }
+</style>

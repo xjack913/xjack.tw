@@ -15,6 +15,10 @@ export const EN_PAGES: readonly string[] = [
   '/tools/pdf-to-png/',
 ];
 
+// 每日任務頁 /quest/<日期>/（2026-12-05 加）：中英文各一頁、互為對應，hreflang 成對、canonical 指自己。
+// 不放進 EN_SECTIONS：那邊的單篇頁是「中文正本＋英文介面」，英文 canonical 會指回中文；任務頁的英文是獨立的英文任務，分享到 FB 要顯示英文。
+export const QUEST_PATH_RE = /^\/quest\/\d{4}-\d{2}-\d{2}\/$/;
+
 // 整個區段底下的頁面都有英文版（第二期：冒險日誌、桐爸日記），但 /tongdad/rss.xml 不做英文版
 export const EN_SECTIONS: readonly string[] = ['/blog/', '/tongdad/'];
 
@@ -57,7 +61,7 @@ export function enPathOf(zhPath: string): string | null {
   const zh = zhPathOf(zhPath);
   if (hasNoEn(zh)) return null;
   const inSection = EN_SECTIONS.some((s) => zh.startsWith(s));
-  if (!inSection && !EN_PAGES.includes(zh)) return null;
+  if (!inSection && !EN_PAGES.includes(zh) && !QUEST_PATH_RE.test(zh)) return null;
   return zh === '/' ? '/en/' : '/en' + zh;
 }
 

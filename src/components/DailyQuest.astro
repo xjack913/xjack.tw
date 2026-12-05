@@ -1,35 +1,230 @@
 ---
-// 首頁「任務日誌」最上面的今日任務卡。內容由 scripts/daily-quest.mjs 每天用 AI 產生（.github/workflows/daily-quest.yml），
-// 存在 src/data/daily-quest.json；中英文各一份。
-// 內容一律當純文字輸出（不用 set:html）：模型產生的字不能變成網頁上的 HTML。
-import quest from '../data/daily-quest.json';
+// 今日任務卡：首頁角色卡正下方，以及每天的任務頁 /quest/<日期>/ 共用。
+// 任務內容由 scripts/daily-quest.mjs 每天用 AI 產生（.github/workflows/daily-quest.yml），存在 src/data/quest-log.json。
+//
+// 玩法照魔獸世界接任務的流程（2026-12-05 XJack 選定 A 案：用現有頭像當發任務的 NPC）：
+//   頭上黃色「！」→ 接受任務（變灰色「？」、任務進行中 0/1）→ 交付任務（金色「？」、任務完成 1/1）。
+//   接受或完成後出現分享面板（召集隊友／炫耀一下）：系統分享、Facebook、LINE、Threads、複製連結。
+// 只用玩法元素，不用暴雪的美術、圖示、音效、字型。
+// 狀態只存在讀者自己的瀏覽器（localStorage，以日期為 key），網站沒有後端、不花 API 額度。
+// 任務文字一律當純文字輸出（不用 set:html）：模型產生的字不能變成網頁上的 HTML。
 import { t } from '../i18n/ui';
-import type { Lang } from '../i18n/lang';
+import { localePath, type Lang } from '../i18n/lang';
+import type { QuestEntry } from '../lib/quests';
 
 interface Props {
   lang: Lang;
+  quest: QuestEntry;
+  /** 首頁在角色卡（h1）下面用 h2；任務頁本身用 h1 */
+  heading?: 'h1' | 'h2';
 }
-const { lang } = Astro.props;
+const { lang, quest, heading = 'h2' } = Astro.props;
 const q = lang === 'en' ? quest.en : quest.zh;
 const date = quest.date.replaceAll('-', '.');
+const Heading = heading;
+const shareUrl = new URL(localePath(lang, `/quest/${quest.date}/`), Astro.site).href;
+const headingId = `quest-${quest.date}-title`;
+
+// 給瀏覽器端腳本的文字（分享文案、提示）；{0} 任務名、{1} 內容、{2} 獎勵
+const strings = {
+  shareAccepted: t(lang, 'questShareAccepted'),
+  shareDone: t(lang, 'questShareDone'),
+  toastAccepted: t(lang, 'questToastAccepted'),
+  toastDone: t(lang, 'questToastDone'),
+  toastCopied: t(lang, 'questToastCopied'),
+  toastCopiedFb: t(lang, 'questToastCopiedFb'),
+  toastCopyFailed: t(lang, 'questToastCopyFailed'),
+};
 ---
 
-<article class="daily" aria-labelledby="daily-quest-title">
-  <p class="daily-head">
-    <span class="daily-kind">{t(lang, 'dailyQuestKind')}</span>
-    <span class="num">{date}</span>
-  </p>
-  <h3 id="daily-quest-title">{q.label}</h3>
-  <p class="daily-text">{q.text}</p>
-  <p class="daily-reward">
-    <span class="dot" aria-hidden="true"></span>
-    {t(lang, 'dailyQuestReward')}{q.reward}
-  </p>
-  <p class="daily-note">{t(lang, 'dailyQuestNote')}</p>
+<article
+  class="daily"
+  data-state="available"
+  data-date={quest.date}
+  data-url={shareUrl}
+  data-label={q.label}
+  data-text={q.text}
+  data-reward={q.reward}
+  data-strings={JSON.stringify(strings)}
+  aria-labelledby={headingId}
+>
+  <div class="npc">
+    <img src="/images/xjack-portrait.jpg" alt={t(lang, 'questNpcAlt')} width="960" height="960" loading="lazy" decoding="async" />
+    <span class="mark mark-available" aria-hidden="true">!</span>
+    <span class="mark mark-accepted" aria-hidden="true">?</span>
+    <span class="mark mark-done" aria-hidden="true">?</span>
+  </div>
+
+  <div class="body">
+    <p class="bubble">
+      <span class="when-available">{t(lang, 'questNpcOffer')}</span>
+      <span class="when-accepted">{t(lang, 'questNpcAccepted')}</span>
+      <span class="when-done">{t(lang, 'questNpcDone')}</span>
+      <span class="when-declined">{t(lang, 'questNpcDeclined')}</span>
+    </p>
+
+    <p class="daily-head">
+      <span class="daily-kind">{t(lang, 'dailyQuestKind')}</span>
+      <span class="num">{date}</span>
+      <span class="progress when-accepted">{t(lang, 'questProgressOpen')}</span>
+      <span class="progress done when-done">{t(lang, 'questProgressDone')}</span>
+    </p>
+    <Heading id={headingId} class="daily-title">{q.label}</Heading>
+    <p class="daily-text">{q.text}</p>
+    <p class="daily-reward">
+      <span class="dot" aria-hidden="true"></span>
+      {t(lang, 'dailyQuestReward')}{q.reward}
+    </p>
+
+    <div class="actions when-available">
+      <button type="button" class="btn primary" data-act="accept">{t(lang, 'questAccept')}</button>
+      <button type="button" class="btn" data-act="decline">{t(lang, 'questDecline')}</button>
+    </div>
+    <div class="actions when-accepted">
+      <button type="button" class="btn primary" data-act="done">{t(lang, 'questTurnIn')}</button>
+    </div>
+    <div class="actions when-declined">
+      <button type="button" class="btn" data-act="reconsider">{t(lang, 'questReconsider')}</button>
+    </div>
+
+    <div class="share when-shareable">
+      <p class="share-title">
+        <span class="when-accepted">{t(lang, 'questShareRally')}</span>
+        <span class="when-done">{t(lang, 'questShareBrag')}</span>
+      </p>
+      <div class="share-row">
+        <button type="button" class="btn small" data-act="native" hidden>{t(lang, 'questShareSystem')}</button>
+        <a class="btn small" data-share="facebook" href="#" target="_blank" rel="noopener">Facebook</a>
+        <a class="btn small" data-share="line" href="#" target="_blank" rel="noopener">LINE</a>
+        <a class="btn small" data-share="threads" href="#" target="_blank" rel="noopener">Threads</a>
+        <button type="button" class="btn small" data-act="copy">{t(lang, 'questShareCopy')}</button>
+      </div>
+    </div>
+
+    <p class="daily-note">{t(lang, 'questNote')}</p>
+  </div>
+
+  <div class="toast" role="status" aria-live="polite"></div>
 </article>
+
+<script>
+  type QuestState = 'available' | 'accepted' | 'done' | 'declined';
+  const STATES: QuestState[] = ['available', 'accepted', 'done', 'declined'];
+  const keyOf = (date: string) => `xjack-quest:${date}`;
+
+  // localStorage 在無痕模式或關閉 cookie 時可能丟錯：讀不到就當沒接過，寫不進去也不影響這次的互動
+  function load(date: string): QuestState {
+    try {
+      const v = localStorage.getItem(keyOf(date));
+      return STATES.includes(v as QuestState) ? (v as QuestState) : 'available';
+    } catch {
+      return 'available';
+    }
+  }
+  function save(date: string, state: QuestState) {
+    try {
+      if (state === 'available') localStorage.removeItem(keyOf(date));
+      else localStorage.setItem(keyOf(date), state);
+    } catch {
+      /* 存不了就算了 */
+    }
+  }
+  const fill = (tpl: string, args: string[]) => tpl.replace(/\{(\d)\}/g, (_, i) => args[Number(i)] ?? '');
+
+  // 新式剪貼簿 API 在部分內嵌瀏覽器（App 內開網頁、權限被關）會被拒絕，再用舊式的 execCommand 試一次
+  async function copy(text: string): Promise<boolean> {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      const area = document.createElement('textarea');
+      area.value = text;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.append(area);
+      area.select();
+      try {
+        return document.execCommand('copy');
+      } catch {
+        return false;
+      } finally {
+        area.remove();
+      }
+    }
+  }
+
+  for (const card of document.querySelectorAll<HTMLElement>('.daily')) {
+    const { date = '', url = '', label = '', text = '', reward = '' } = card.dataset;
+    const s = JSON.parse(card.dataset.strings ?? '{}') as Record<string, string>;
+    const toastEl = card.querySelector<HTMLElement>('.toast')!;
+    let toastTimer = 0;
+
+    const toast = (msg: string) => {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(() => toastEl.classList.remove('show'), 3200);
+    };
+
+    const shareText = () => fill(card.dataset.state === 'done' ? s.shareDone : s.shareAccepted, [label, text, reward]);
+
+    const updateLinks = () => {
+      const body = shareText();
+      const enc = encodeURIComponent;
+      const links: Record<string, string> = {
+        // Facebook 的分享視窗不吃預設文字，只帶網址；按下時另外把文案複製起來讓讀者貼上
+        facebook: `https://www.facebook.com/sharer/sharer.php?u=${enc(url)}`,
+        line: `https://line.me/R/share?text=${enc(`${body}\n${url}`)}`,
+        threads: `https://www.threads.net/intent/post?text=${enc(`${body} ${url}`)}`,
+      };
+      for (const a of card.querySelectorAll<HTMLAnchorElement>('[data-share]')) a.href = links[a.dataset.share!];
+    };
+
+    const setState = (state: QuestState, announce = false) => {
+      card.dataset.state = state;
+      save(date, state);
+      updateLinks();
+      if (announce && state === 'accepted') toast(fill(s.toastAccepted, [label]));
+      if (announce && state === 'done') toast(fill(s.toastDone, [label]));
+    };
+
+    setState(load(date));
+
+    // 手機等支援系統分享的瀏覽器才顯示「分享到…」
+    const native = card.querySelector<HTMLButtonElement>('[data-act="native"]')!;
+    if (typeof navigator.share === 'function') native.hidden = false;
+
+    card.addEventListener('click', async (e) => {
+      const target = (e.target as HTMLElement).closest<HTMLElement>('[data-act], [data-share]');
+      if (!target) return;
+      const act = target.dataset.act;
+      if (act === 'accept') setState('accepted', true);
+      else if (act === 'done') setState('done', true);
+      else if (act === 'decline') setState('declined');
+      else if (act === 'reconsider') setState('available');
+      else if (act === 'native') {
+        try {
+          await navigator.share({ title: label, text: shareText(), url });
+        } catch {
+          /* 讀者自己取消分享 */
+        }
+      } else if (act === 'copy') {
+        toast((await copy(`${shareText()}\n${url}`)) ? s.toastCopied : s.toastCopyFailed);
+      } else if (target.dataset.share === 'facebook') {
+        // 不擋連結：新視窗照開，同時複製文案
+        if (await copy(shareText())) toast(s.toastCopiedFb);
+      }
+    });
+  }
+</script>
 
 <style>
   .daily {
+    position: relative;
+    display: grid;
+    grid-template-columns: 6rem minmax(0, 1fr);
+    gap: 1.25rem;
     background: var(--paper);
     border: var(--frame);
     box-shadow: var(--frame-shadow);
@@ -38,28 +233,160 @@ const date = quest.date.replaceAll('-', '.');
     margin: 0;
   }
 
+  /* ── 發任務的 NPC：頭像＋頭上的驚嘆號／問號 ── */
+  .npc {
+    position: relative;
+    align-self: start;
+    margin-top: 1.4rem;
+  }
+
+  .npc img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border: var(--frame);
+    border-radius: 10px;
+  }
+
+  .mark {
+    position: absolute;
+    left: 50%;
+    top: -1.9rem;
+    display: none;
+    font-family: var(--font-num);
+    font-weight: 700;
+    font-size: 2.6rem;
+    line-height: 1;
+    /* 深色描邊讓字在白底上清楚 */
+    -webkit-text-stroke: 2px var(--navy);
+    paint-order: stroke fill;
+    translate: -50% 0;
+    animation: bob 1.6s ease-in-out infinite;
+  }
+
+  .mark-available {
+    color: #ffc83d;
+  }
+
+  .mark-accepted {
+    color: #b8c2cf;
+    animation: none;
+  }
+
+  .mark-done {
+    color: #ffc83d;
+    filter: drop-shadow(0 0 6px #ffc83d);
+  }
+
+  @keyframes bob {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-6px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mark {
+      animation: none;
+    }
+  }
+
+  /* ── 依狀態切換顯示 ── */
+  .when-available,
+  .when-accepted,
+  .when-done,
+  .when-declined,
+  .when-shareable {
+    display: none;
+  }
+
+  .daily[data-state='available'] .when-available,
+  .daily[data-state='accepted'] .when-accepted,
+  .daily[data-state='done'] .when-done,
+  .daily[data-state='declined'] .when-declined,
+  .daily[data-state='accepted'] .when-shareable,
+  .daily[data-state='done'] .when-shareable {
+    display: revert;
+  }
+
+  .daily[data-state='available'] .mark-available,
+  .daily[data-state='declined'] .mark-available,
+  .daily[data-state='accepted'] .mark-accepted,
+  .daily[data-state='done'] .mark-done {
+    display: block;
+  }
+
+  .daily[data-state='available'] .actions.when-available,
+  .daily[data-state='accepted'] .actions.when-accepted,
+  .daily[data-state='declined'] .actions.when-declined {
+    display: flex;
+  }
+
+  /* ── 文字 ── */
+  .bubble {
+    position: relative;
+    display: inline-block;
+    margin: 0 0 0.75rem;
+    padding: 0.4rem 0.85rem;
+    background: var(--mist);
+    border: 2px solid var(--navy);
+    border-radius: 10px;
+    font-weight: 700;
+    color: var(--navy);
+  }
+
+  /* 對話框的小尾巴，指向左邊的 NPC */
+  .bubble::before {
+    content: '';
+    position: absolute;
+    left: -9px;
+    top: 0.8rem;
+    width: 14px;
+    height: 14px;
+    background: var(--mist);
+    border-left: 2px solid var(--navy);
+    border-bottom: 2px solid var(--navy);
+    rotate: 45deg;
+  }
+
   .daily-head {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.75rem;
+    gap: 0.5rem 0.75rem;
     margin: 0 0 0.4rem;
     font-weight: 700;
     color: var(--navy);
   }
 
   .daily-kind {
+    /* 跟任務日誌的分類標籤同一組：淡橘底＋深橘字，對比 ≥ 7:1 */
     padding: 0 0.6rem;
     border-radius: 6px;
-    /* 跟任務日誌的分類標籤同一組：淡橘底＋深橘字，對比 ≥ 7:1 */
     background: var(--orange-soft);
     color: var(--ember);
     font-size: 0.95rem;
     line-height: 1.7;
   }
 
-  .daily h3 {
-    margin-bottom: 0.25rem;
+  .progress {
+    font-size: var(--step--1);
+    color: var(--slate);
+  }
+
+  .progress.done {
+    color: var(--ember);
+  }
+
+  .daily-title {
+    margin: 0 0 0.25rem;
+    font-size: var(--step-2);
+    line-height: 1.3;
   }
 
   .daily-text {
@@ -70,7 +397,7 @@ const date = quest.date.replaceAll('-', '.');
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    margin: 0 0 0.5rem;
+    margin: 0 0 1rem;
     font-weight: 700;
     color: var(--navy);
   }
@@ -84,9 +411,146 @@ const date = quest.date.replaceAll('-', '.');
     box-shadow: 0 0 0 3px var(--orange-soft);
   }
 
+  /* ── 按鈕 ── */
+  .actions,
+  .share-row {
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-bottom: 1rem;
+  }
+
+  .share-row {
+    display: flex;
+    margin-bottom: 0;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.35rem 1.1rem;
+    border: 2px solid var(--navy);
+    border-radius: 8px;
+    background: var(--paper);
+    color: var(--navy);
+    font: inherit;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .btn:hover {
+    background: var(--mist);
+  }
+
+  .btn:focus-visible {
+    outline: 3px solid var(--orange);
+    outline-offset: 2px;
+  }
+
+  .btn.primary {
+    background: var(--navy);
+    color: var(--paper);
+    box-shadow: 3px 3px 0 var(--orange);
+  }
+
+  .btn.primary:hover {
+    background: var(--ink);
+  }
+
+  .btn.small {
+    min-height: 2.5rem;
+    padding: 0.25rem 0.9rem;
+    font-size: var(--step--1);
+  }
+
+  .share {
+    margin-bottom: 1rem;
+    padding: 0.85rem 1rem;
+    background: var(--mist);
+    border-radius: 10px;
+  }
+
+  .share-title {
+    margin: 0 0 0.5rem;
+    font-weight: 700;
+    color: var(--navy);
+  }
+
   .daily-note {
     margin: 0;
     font-size: var(--step--1);
-    color: var(--ink);
+    color: var(--slate);
+  }
+
+  /* ── 螢幕上方的任務提示（像魔獸接任務時畫面中間跳出的字） ── */
+  .toast {
+    position: fixed;
+    left: 50%;
+    top: 1.25rem;
+    z-index: 50;
+    max-width: min(92vw, 34rem);
+    padding: 0.6rem 1.25rem;
+    background: var(--navy);
+    color: #ffe08a;
+    border: 2px solid #ffc83d;
+    border-radius: 10px;
+    box-shadow: 0 6px 20px rgb(0 0 0 / 0.25);
+    font-weight: 700;
+    text-align: center;
+    translate: -50% -1rem;
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      opacity 0.25s,
+      translate 0.25s;
+  }
+
+  .toast:empty {
+    display: none;
+  }
+
+  .toast.show {
+    opacity: 1;
+    translate: -50% 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .toast {
+      transition: none;
+    }
+  }
+
+  /* 手機：頭像只跟對話框並排，任務內容從頭像下面開始用整個寬度 */
+  @media (max-width: 560px) {
+    .daily {
+      display: block;
+      padding: 1rem;
+    }
+
+    .npc {
+      float: left;
+      width: 4.25rem;
+      margin: 1.3rem 1rem 0.75rem 0;
+    }
+
+    /* 自成區塊（flow-root）才會縮在頭像旁邊、文字自動換行，不會整個掉到頭像下面 */
+    .bubble {
+      display: flow-root;
+      margin-top: 1.3rem;
+    }
+
+    .daily-head {
+      clear: both;
+    }
+
+    .mark {
+      font-size: 2rem;
+      top: -1.6rem;
+    }
+
+    .daily-title {
+      font-size: var(--step-1);
+    }
   }
 </style>

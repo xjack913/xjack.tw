@@ -119,9 +119,19 @@ export function validateQuest(quest) {
   return null;
 }
 
-/** 組出要寫回 src/data/daily-quest.json 的內容；recent 只留最近幾則的中文任務名，給下次避免重複 */
-export function nextData(prev, date, theme, quest) {
-  const trim = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v.trim()]));
-  const recent = [quest.zh.label.trim(), ...(prev?.recent ?? [])].slice(0, RECENT_MAX);
-  return { date, theme: theme.id, model: MODEL, zh: trim(quest.zh), en: trim(quest.en), recent };
+/** 最近幾則（不含 date 當天）的中文任務名，放進提示讓模型避開重複 */
+export function recentLabels(log, date) {
+  return log.filter((e) => e.date !== date).slice(0, RECENT_MAX).map((e) => e.zh.label);
 }
+
+/**
+ * 組出要寫回 src/data/quest-log.json 的任務歷史：新的在最前面；同一天重產就取代那一天。
+ * 每一則都會變成一頁 /quest/<日期>/，分享出去的連結永遠打得開。
+ */
+export function nextLog(log, date, theme, quest) {
+  const trim = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v.trim()]));
+  const entry = { date, theme: theme.id, model: MODEL, zh: trim(quest.zh), en: trim(quest.en) };
+  return [entry, ...log.filter((e) => e.date !== date)];
+}
+
+export const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
