@@ -134,6 +134,7 @@ XJack 的個性是樂觀、風趣、愛出去闖、二十年魔獸世界玩家�
 - 今日任務（2026-12-05 加）：首頁角色卡正下方那張卡，每天台灣時間 00:05 由 `.github/workflows/daily-quest.yml` 呼叫 Claude Sonnet 5.5 產生，加進 `src/data/quest-log.json`（新的在最前面），commit 後觸發部署。
   - 玩法照魔獸接任務：叉傑克頭像當 NPC，頭上黃色「！」→ 接受任務（灰色「？」、進行中 0/1）→ 交付任務（黃色「？」、完成 1/1）→ 完成後按任一個分享，頭上的問號才消失（分享出去才算把任務交回 NPC）；接受或完成後出現分享面板（系統分享、Facebook、LINE、Threads、複製連結）。進行中先分享不影響問號；系統分享被讀者取消、複製失敗都不算分享。狀態只存在讀者瀏覽器的 localStorage，沒有後端（`src/components/DailyQuest.astro`）。
   - 每一則都有自己的分享頁 `/quest/<日期>/`、`/en/quest/<日期>/`（`src/views/QuestView.astro`），分享出去的連結永遠打得開；不放進網站地圖。分享預覽圖固定用 `public/og-quest.jpg`（`scripts/og/quest.html`，`npm run og` 重產），任務名和內容走 og:title、og:description。
+  - 累計完成數與成就牆（2026-12-05 加，第二階段）：任務卡底部顯示讀者累計交付過幾個任務、離下一個成就還差幾個，按「我的成就」展開成就牆。算累積、不算連續（XJack：「連續回來太難了」）。門檻 1、3、5、10、20、30、50、100，稱號在 `src/i18n/ui.ts`，50 是「傳說」、100 是「神話」。交付時剛好跨過門檻才跳「成就達成」。不做過去任務的清單；分享頁的舊任務照舊能解，也算進累計。一樣只存在讀者瀏覽器的 localStorage（`src/lib/quest-achievements.ts`；設計見 `docs/superpowers/specs/2026-12-05-quest-achievements-design.md`）。
   - 只用魔獸的玩法元素（！／？、任務追蹤、交任務），不用暴雪的美術、圖示、音效、字型。
   - 主題在創業、跟 AI 組隊、家庭、遊戲、跑步、學習之間每天輪替（`scripts/daily-quest/lib.mjs` 的 `THEMES`），不要只出跑步。
   - 金鑰放 repo 的 Actions Secret `ANTHROPIC_API_KEY`。產生這一步不跑 npm ci、只執行專案自己的腳本，理由同下面「世界頻道」的權杖規則；`tests/daily-quest.test.mjs` 會擋腳本 import 套件。
