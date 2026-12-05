@@ -1,5 +1,20 @@
 [
   {
+    "date": "2026-12-06",
+    "theme": "gaming",
+    "model": "claude-sonnet-5-5",
+    "zh": {
+      "label": "成就解鎖：整理背包",
+      "text": "挑一個今天最亂的抽屜、包包或桌面，設定十五分鐘計時，把用不到的東西丟掉或歸位。時間到就收工，不用整理得完美。",
+      "reward": "清爽感 +15，背包空間 +5"
+    },
+    "en": {
+      "label": "Achievement Unlocked: Bag Cleanup",
+      "text": "Pick the messiest drawer, bag, or desk corner you have, set a 15-minute timer, and toss or put away whatever doesn't belong. When time's up, stop. Perfect is not required.",
+      "reward": "Calm +15, Bag Space +5"
+    }
+  },
+  {
     "date": "2026-12-05",
     "theme": "family",
     "model": "claude-sonnet-5-5",
