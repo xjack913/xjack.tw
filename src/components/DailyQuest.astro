@@ -149,8 +149,11 @@ const tierOf = (i: number) => (i === ACHIEVEMENTS.length - 1 ? 'mythic' : i === 
     <p class="daily-note">{t(lang, 'questNote')}</p>
   </div>
 
-  <div class="toast" role="status" aria-live="polite"></div>
-  <div class="ach-toast" role="status" aria-live="polite"></div>
+  <!-- 兩個提示放同一個容器直向排：成就達成在上、一般任務提示在下，同時出現也不互相蓋住 -->
+  <div class="toasts">
+    <div class="ach-toast" role="status" aria-live="polite"></div>
+    <div class="toast" role="status" aria-live="polite"></div>
+  </div>
 </article>
 
 <script>
@@ -256,16 +259,16 @@ const tierOf = (i: number) => (i === ACHIEVEMENTS.length - 1 ? 'mythic' : i === 
       return n;
     };
 
-    // 成就達成：比一般任務提示更顯眼，同時出現時一般提示往下讓一條，兩個不互相蓋住
+    // 成就達成：比一般任務提示更顯眼，跟一般提示在同一個容器裡上下排，不互相蓋住。
+    // 淡出後清掉文字（:empty 會隱藏），不然看不見的框還佔著位置，之後的一般提示會被往下推
     const showAch = (i: number) => {
       achToastEl.textContent = fill(s.achUnlocked, [achTitles[i]]);
       achToastEl.dataset.tier = i === ACHIEVEMENTS.length - 1 ? 'mythic' : i === ACHIEVEMENTS.length - 2 ? 'legend' : 'normal';
       achToastEl.classList.add('show');
-      toastEl.classList.add('below');
       clearTimeout(achTimer);
       achTimer = window.setTimeout(() => {
         achToastEl.classList.remove('show');
-        toastEl.classList.remove('below');
+        achTimer = window.setTimeout(() => (achToastEl.textContent = ''), 400);
       }, 4000);
     };
 
@@ -608,11 +611,21 @@ const tierOf = (i: number) => (i === ACHIEVEMENTS.length - 1 ? 'mythic' : i === 
   }
 
   /* ── 螢幕上方的任務提示（像魔獸接任務時畫面中間跳出的字） ── */
-  .toast {
+  /* 置中不用 left:50%＋translate：那樣寬度會被縮成視窗的一半，手機上字會擠成好幾行 */
+  .toasts {
     position: fixed;
-    left: 50%;
     top: 1.25rem;
+    left: 0;
+    right: 0;
     z-index: 50;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.6rem;
+    pointer-events: none;
+  }
+
+  .toast {
     max-width: min(92vw, 34rem);
     padding: 0.6rem 1.25rem;
     background: var(--navy);
@@ -622,9 +635,8 @@ const tierOf = (i: number) => (i === ACHIEVEMENTS.length - 1 ? 'mythic' : i === 
     box-shadow: 0 6px 20px rgb(0 0 0 / 0.25);
     font-weight: 700;
     text-align: center;
-    translate: -50% -1rem;
+    translate: 0 -1rem;
     opacity: 0;
-    pointer-events: none;
     transition:
       opacity 0.25s,
       translate 0.25s;
@@ -636,12 +648,7 @@ const tierOf = (i: number) => (i === ACHIEVEMENTS.length - 1 ? 'mythic' : i === 
 
   .toast.show {
     opacity: 1;
-    translate: -50% 0;
-  }
-
-  /* 成就達成時，一般提示往下讓一條 */
-  .toast.below {
-    top: 5.25rem;
+    translate: 0 0;
   }
 
   /* ── 累計完成數與成就牆 ── */
@@ -681,19 +688,22 @@ const tierOf = (i: number) => (i === ACHIEVEMENTS.length - 1 ? 'mythic' : i === 
 
   .ach-list {
     display: grid;
-    /* 手機（375px）一列兩個，桌面一列四個 */
-    grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+    /* 桌面一列四個（八個剛好兩列），窄螢幕一列兩個，見下面的 @media */
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 0.6rem;
     margin: 0 0 0.6rem;
     padding: 0;
     list-style: none;
   }
 
+  /* 星星在上、文字置中：英文長稱號（Seasoned Adventurer）也有整格寬度可用 */
   .badge {
     display: flex;
+    flex-direction: column;
     align-items: center;
-    gap: 0.55rem;
-    padding: 0.5rem 0.65rem;
+    gap: 0.25rem;
+    padding: 0.55rem 0.5rem;
+    text-align: center;
     border: 2px solid var(--rule);
     border-radius: 10px;
     background: var(--paper);
@@ -703,13 +713,14 @@ const tierOf = (i: number) => (i === ACHIEVEMENTS.length - 1 ? 'mythic' : i === 
   .badge-text {
     display: flex;
     flex-direction: column;
-    min-width: 0;
+    align-items: center;
+    max-width: 100%;
     line-height: 1.35;
   }
 
   .badge-title {
     font-weight: 700;
-    overflow-wrap: anywhere; /* 最後防線：長英文字不撐破徽章框 */
+    overflow-wrap: break-word; /* 單字本身放不下才切，不從單字中間亂切 */
   }
 
   .badge-need {
@@ -765,11 +776,8 @@ const tierOf = (i: number) => (i === ACHIEVEMENTS.length - 1 ? 'mythic' : i === 
 
   /* 成就達成：跟任務提示同一組，但更大、橘色外框 */
   .ach-toast {
-    position: fixed;
-    left: 50%;
-    top: 1.25rem;
-    z-index: 51;
     max-width: min(92vw, 34rem);
+    line-height: 1.4;
     padding: 0.75rem 1.5rem;
     background: var(--navy);
     color: #ffe08a;
@@ -781,10 +789,9 @@ const tierOf = (i: number) => (i === ACHIEVEMENTS.length - 1 ? 'mythic' : i === 
     font-size: var(--step-1);
     font-weight: 900;
     text-align: center;
-    translate: -50% -1rem;
+    translate: 0 -1rem;
     scale: 0.9;
     opacity: 0;
-    pointer-events: none;
     transition:
       opacity 0.25s,
       translate 0.25s,
@@ -797,7 +804,7 @@ const tierOf = (i: number) => (i === ACHIEVEMENTS.length - 1 ? 'mythic' : i === 
 
   .ach-toast.show {
     opacity: 1;
-    translate: -50% 0;
+    translate: 0 0;
     scale: 1;
   }
 
@@ -816,7 +823,7 @@ const tierOf = (i: number) => (i === ACHIEVEMENTS.length - 1 ? 'mythic' : i === 
 
     /* 不彈跳、不位移，只淡入淡出 */
     .ach-toast {
-      translate: -50% 0;
+      translate: 0 0;
       scale: 1;
       transition: opacity 0.25s;
     }
@@ -853,16 +860,11 @@ const tierOf = (i: number) => (i === ACHIEVEMENTS.length - 1 ? 'mythic' : i === 
     .daily-title {
       font-size: var(--step-1);
     }
+  }
 
-    /* 一列兩個徽章時寬度不夠並排：星星放上面、文字置中，英文長稱號（Seasoned Adventurer）才放得下 */
-    .badge {
-      flex-direction: column;
-      gap: 0.25rem;
-      text-align: center;
-    }
-
-    .badge-text {
-      align-items: center;
+  @media (max-width: 720px) {
+    .ach-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 </style>
