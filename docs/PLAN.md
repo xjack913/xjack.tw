@@ -131,6 +131,14 @@ XJack 的個性是樂觀、風趣、愛出去闖、二十年魔獸世界玩家�
 
 - 新增里程碑：改 `src/data/milestones.ts`，加一筆、push。
 - 更新「最近在忙」：改 `src/data/now.ts`，順便改更新日期。
+- 今日任務（2026-12-05 加）：首頁角色卡正下方那張卡，每天台灣時間 00:05 由 `.github/workflows/daily-quest.yml` 呼叫 Claude Sonnet 5.5 產生，加進 `src/data/quest-log.json`（新的在最前面），commit 後觸發部署。
+  - 玩法照魔獸接任務：叉傑克頭像當 NPC，頭上黃色「！」→ 接受任務（灰色「？」、進行中 0/1）→ 交付任務（金色「？」、完成 1/1）；接受或完成後出現分享面板（系統分享、Facebook、LINE、Threads、複製連結）。狀態只存在讀者瀏覽器的 localStorage，沒有後端（`src/components/DailyQuest.astro`）。
+  - 每一則都有自己的分享頁 `/quest/<日期>/`、`/en/quest/<日期>/`（`src/views/QuestView.astro`），分享出去的連結永遠打得開；不放進網站地圖。分享預覽圖固定用 `public/og-quest.jpg`（`scripts/og/quest.html`，`npm run og` 重產），任務名和內容走 og:title、og:description。
+  - 只用魔獸的玩法元素（！／？、任務追蹤、交任務），不用暴雪的美術、圖示、音效、字型。
+  - 主題在創業、跟 AI 組隊、家庭、遊戲、跑步、學習之間每天輪替（`scripts/daily-quest/lib.mjs` 的 `THEMES`），不要只出跑步。
+  - 金鑰放 repo 的 Actions Secret `ANTHROPIC_API_KEY`。產生這一步不跑 npm ci、只執行專案自己的腳本，理由同下面「世界頻道」的權杖規則；`tests/daily-quest.test.mjs` 會擋腳本 import 套件。
+  - 產生失敗或回覆不合格（長度、中英文、網址與網域、HTML、emoji、隱藏字元、電話、email、提到叉傑克或家人）就不 commit，網站繼續顯示上一則；要重產當天的任務，手動跑這個 workflow 並勾「重新產生」。
+  - 費用：每天一次，一個月約 0.1～0.3 美元。
 - 新增作品：改 `src/data/projects.ts`。
 - 新寫文章：在 `src/content/blog/` 放一個 `.md`（frontmatter 要有 `title`、`date`、`slug`）。
 - 首頁「世界頻道」（XJack 2026-10-27 定）：

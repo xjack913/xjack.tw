@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=block">
+<style>
+  /* 分享預覽圖 1200×630（每日任務頁）：npm run og 用 headless Chrome 截圖成 public/og-quest.jpg
+     每天的任務名稱和內容由 og:title、og:description 帶，這張圖固定不變 */
+  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; background: #f3f6fa; }
+  body { font-family: 'Noto Sans TC', sans-serif; color: #14263f; position: relative; }
+  .card { position: absolute; inset: 44px 56px 56px 44px; background: #fff; border: 4px solid #1e3a5f; border-radius: 22px; box-shadow: 10px 10px 0 #1e3a5f; }
+  .npc { position: absolute; left: 70px; top: 120px; width: 300px; height: 300px; }
+  .npc img { width: 100%; height: 100%; object-fit: cover; border-radius: 16px; border: 4px solid #1e3a5f; box-sizing: border-box; }
+  .mark { position: absolute; left: 50%; top: -118px; transform: translateX(-50%); font-family: 'Barlow Condensed'; font-weight: 700; font-size: 150px; line-height: 1; color: #ffc83d; -webkit-text-stroke: 6px #1e3a5f; paint-order: stroke fill; }
+  .info { position: absolute; left: 430px; top: 70px; right: 50px; }
+  .kind { display: inline-block; background: #ffe3d6; color: #8c3410; font-weight: 700; font-size: 28px; padding: 2px 16px; border-radius: 8px; }
+  h1 { margin: 22px 0 18px; font-weight: 900; font-size: 74px; line-height: 1.15; color: #1e3a5f; }
+  .bubble { display: inline-block; background: #f3f6fa; border: 3px solid #1e3a5f; border-radius: 14px; padding: 10px 22px; font-weight: 700; font-size: 30px; color: #1e3a5f; }
+  .foot { position: absolute; left: 430px; right: 50px; bottom: 30px; display: flex; justify-content: space-between; align-items: center; }
+  .url { display: flex; align-items: center; gap: 12px; font-family: 'Barlow Condensed'; font-weight: 700; font-size: 38px; color: #1e3a5f; }
+  .tag { font-weight: 700; font-size: 24px; color: #1e3a5f; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="npc"><span class="mark">!</span><img src="../../public/images/xjack-portrait.jpg" alt=""></div>
+    <div class="info">
+      <span class="kind">叉傑克的冒險者公會</span>
+      <h1>今日任務<br>Daily Quest</h1>
+      <span class="bubble">冒險者，有個任務要交給你，接嗎？</span>
+    </div>
+    <div class="foot">
+      <span class="url"><svg width="46" height="46" viewBox="0 0 100 100"><g fill="#1e3a5f"><polygon points="6,6 30,6 94,94 70,94"/><polygon points="11.5,94 20.5,94 32.1,79 23.1,79"/><polygon points="26,73 38.5,73 50.1,58 37.6,58"/><polygon points="48.2,42 64.2,42 75.8,27 59.8,27"/></g><polygon points="62.4,21 82.4,21 94,6 74,6" fill="#ff6b35"/></svg>xjack.tw</span>
+      <span class="tag">#叉傑克 XJack</span>
+    </div>
+  </div>
+</body>
+</html>

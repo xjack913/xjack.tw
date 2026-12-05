@@ -4,6 +4,7 @@
 // 最底下的「有事密我」換成 Work with me（LinkedIn 排第一）。
 import Base from '../layouts/Base.astro';
 import CharacterCard from '../components/CharacterCard.astro';
+import DailyQuest from '../components/DailyQuest.astro';
 import FbFeed from '../components/FbFeed.astro';
 import FbPage from '../components/FbPage.astro';
 import LapChart from '../components/LapChart.astro';
@@ -16,6 +17,7 @@ import { now, nowUpdated } from '../data/now';
 import { projects } from '../data/projects';
 import { getPosts } from '../lib/blog';
 import { achievementStats } from '../lib/milestones';
+import { latestQuest } from '../lib/quests';
 import { localePath, type Lang } from '../i18n/lang';
 import { pick } from '../i18n/localize';
 import { t, tParts } from '../i18n/ui';
@@ -42,6 +44,10 @@ const logParts = tParts(lang, 'homeLogText');
     <div class="wrap">
       <CharacterCard lang={lang} />
       <p class="motto">{en ? person.en.motto : person.motto}</p>
+      <!-- 今日任務緊接在角色卡下面：一進首頁就看到「給你的」任務（2026-12-05 XJack） -->
+      <div class="hero-quest">
+        <DailyQuest lang={lang} quest={latestQuest()} />
+      </div>
     </div>
   </section>
 
@@ -159,6 +165,10 @@ const logParts = tParts(lang, 'homeLogText');
     font-weight: 700;
     color: var(--navy);
     font-size: var(--step-1);
+  }
+
+  .hero-quest {
+    margin-top: 1.75rem;
   }
 
   .big {
