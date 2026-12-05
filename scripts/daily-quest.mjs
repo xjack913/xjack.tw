@@ -31,6 +31,8 @@ async function main(force) {
 
   let lastError = '';
   for (let attempt = 1; attempt <= 2; attempt++) {
+    // 第二次前先等一下：429（太頻繁）、529（服務忙碌）馬上重試多半還是失敗
+    if (attempt > 1) await new Promise((r) => setTimeout(r, 20_000));
     let resp;
     try {
       const res = await fetch('https://api.anthropic.com/v1/messages', {
@@ -43,8 +45,9 @@ async function main(force) {
         body: JSON.stringify(buildRequest(date, theme, recent)),
         signal: AbortSignal.timeout(90_000),
       });
-      resp = await res.json();
-      if (!res.ok) {
+      // 先留下狀態碼：5xx 有時回 HTML，解析 JSON 失敗也要看得到是哪個狀態
+      resp = await res.json().catch(() => null);
+      if (!res.ok || !resp) {
         // 只印錯誤類型與訊息，不印請求內容
         lastError = `HTTP ${res.status} ${resp?.error?.type ?? ''} ${resp?.error?.message ?? ''}`.trim();
         console.error(`第 ${attempt} 次失敗：${lastError}`);

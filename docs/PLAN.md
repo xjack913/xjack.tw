@@ -137,7 +137,7 @@ XJack 的個性是樂觀、風趣、愛出去闖、二十年魔獸世界玩家�
   - 只用魔獸的玩法元素（！／？、任務追蹤、交任務），不用暴雪的美術、圖示、音效、字型。
   - 主題在創業、跟 AI 組隊、家庭、遊戲、跑步、學習之間每天輪替（`scripts/daily-quest/lib.mjs` 的 `THEMES`），不要只出跑步。
   - 金鑰放 repo 的 Actions Secret `ANTHROPIC_API_KEY`。產生這一步不跑 npm ci、只執行專案自己的腳本，理由同下面「世界頻道」的權杖規則；`tests/daily-quest.test.mjs` 會擋腳本 import 套件。
-  - 產生失敗或回覆不合格（長度、中英文、網址、HTML）就不 commit，網站繼續顯示上一則；要重產當天的任務，手動跑這個 workflow 並勾「重新產生」。
+  - 產生失敗或回覆不合格（長度、中英文、網址與網域、HTML、emoji、隱藏字元、電話、email、提到叉傑克或家人）就不 commit，網站繼續顯示上一則；要重產當天的任務，手動跑這個 workflow 並勾「重新產生」。
   - 費用：每天一次，一個月約 0.1～0.3 美元。
 - 新增作品：改 `src/data/projects.ts`。
 - 新寫文章：在 `src/content/blog/` 放一個 `.md`（frontmatter 要有 `title`、`date`、`slug`）。

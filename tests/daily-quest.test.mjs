@@ -69,6 +69,19 @@ test('HTML、網址、換行、emoji 都不接受', () => {
   assert.ok(validateQuest(withField('en', 'reward', 'Intellect +5 🎉')));
 });
 
+test('隱藏字元、網域、email、電話、提到叉傑克或家人都不接受', () => {
+  assert.match(validateQuest(withField('en', 'text', 'Read 10 pages \u202etoday and share')), /隱藏字元/);
+  assert.match(validateQuest(withField('zh', 'text', '讀十頁書，零寬\u200b字元也要擋下來')), /隱藏字元/);
+  assert.match(validateQuest(withField('en', 'text', 'Visit evil.example.com and read ten pages')), /網域/);
+  assert.match(validateQuest(withField('en', 'text', 'Email me at someone@example.org today please')), /網域或 email/);
+  assert.match(validateQuest(withField('zh', 'text', '今天打給 0912-345-678 聊聊天吧')), /電話/);
+  assert.match(validateQuest(withField('zh', 'text', '像叉傑克的太太一樣陪家人吃晚餐')), /叉傑克或家人/);
+  assert.match(validateQuest(withField('en', 'text', 'Run like XJack did last week, easy pace')), /叉傑克或家人/);
+  // 正常的任務照樣接受（獎勵的 +10、「20 分鐘」不會被誤擋）
+  assert.equal(validateQuest(good), null);
+  assert.equal(validateQuest(withField('zh', 'text', '今天挑一段 20 分鐘，讀完 10 頁書，獎勵 +10。')), null);
+});
+
 test('太長、太短都不接受', () => {
   assert.match(validateQuest(withField('zh', 'label', '副本')), /label_zh 長度 2/);
   assert.match(validateQuest(withField('zh', 'text', '跑'.repeat(91))), /text_zh 長度 91/);
@@ -132,10 +145,36 @@ test('任務頁 /quest/<日期>/ 中英文互為對應、canonical 指自己（�
 });
 
 test('產生任務的腳本不 import 任何 npm 套件（拿得到金鑰的 job 不載入第三方程式）', async () => {
-  for (const f of ['../scripts/daily-quest.mjs', '../scripts/daily-quest/lib.mjs']) {
-    const src = await readFile(new URL(f, import.meta.url), 'utf8');
-    for (const m of src.matchAll(/^import\s[^;]*?from\s+'([^']+)'/gm)) {
-      assert.ok(m[1].startsWith('.') || m[1].startsWith('node:'), `${f} import 了 ${m[1]}`);
+  // 從進入點沿著 import 鏈一路往下查（含 lib.mjs 匯入的 src/i18n/cjk.ts），單雙引號、動態 import、export from 都算
+  const SPEC = /(?:\bimport\s*(?:[^'"()]*?\bfrom\s*)?|\bexport\s[^'"]*?\bfrom\s*|\bimport\s*\(\s*)(['"])([^'"]+)\1/g;
+  const seen = new Set();
+  const queue = [new URL('../scripts/daily-quest.mjs', import.meta.url)];
+  while (queue.length) {
+    const file = queue.pop();
+    if (seen.has(file.href)) continue;
+    seen.add(file.href);
+    const src = await readFile(file, 'utf8');
+    for (const [, , spec] of src.matchAll(SPEC)) {
+      if (spec.startsWith('node:')) continue;
+      assert.ok(spec.startsWith('.'), `${file.pathname} import 了 ${spec}`);
+      queue.push(new URL(spec, file));
     }
   }
+  // 確定真的走到了 lib.mjs 和 cjk.ts，不是一個都沒抓到就過關
+  const names = [...seen].map((h) => h.split('/').at(-1));
+  assert.ok(names.includes('lib.mjs') && names.includes('cjk.ts'), names.join(', '));
+});
+
+test('daily-quest.yml：不裝 npm 套件、金鑰只在產生那一步、不接 PR 事件、checkout 不留權杖', async () => {
+  const yml = await readFile(new URL('../.github/workflows/daily-quest.yml', import.meta.url), 'utf8');
+  const code = yml.replace(/^\s*#.*$/gm, '').replace(/\s#.*$/gm, ''); // 去掉註解再檢查
+  assert.ok(!/\bnpm\b|\bnpx\b|\byarn\b|\bpnpm\b/.test(code), '不得執行 npm／npx／yarn／pnpm');
+  assert.ok(!/^\s*cache:/m.test(code), 'setup-node 不得開 cache');
+  assert.ok(!/pull_request/.test(code), '不得接 pull_request／pull_request_target');
+  assert.equal((code.match(/secrets\.ANTHROPIC_API_KEY/g) ?? []).length, 1, '金鑰只能出現一次');
+  // 金鑰那一行的上一層是「產生今日任務」這個 step 的 env
+  assert.match(code, /name: 產生今日任務\s+env:\s+ANTHROPIC_API_KEY: \$\{\{ secrets\.ANTHROPIC_API_KEY \}\}/);
+  assert.match(code, /persist-credentials: false/);
+  // 每個 uses 都要用完整 commit SHA 固定版本
+  for (const [, ref] of code.matchAll(/uses:\s*\S+@(\S+)/g)) assert.match(ref, /^[0-9a-f]{40}$/, `action 沒用 SHA 固定：${ref}`);
 });

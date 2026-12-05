@@ -16,7 +16,8 @@ const { lang, quest } = Astro.props;
 const q = lang === 'en' ? quest.en : quest.zh;
 const isLatest = latestQuest().date === quest.date;
 const oldParts = tParts(lang, 'questPageOld');
-const title = t(lang, 'questPageTitle').replace('{0}', q.label);
+// 用回呼函式：任務名稱是 AI 產生的，裡面若有 $&、$$ 不能被 replace 當成特殊序列
+const title = t(lang, 'questPageTitle').replace('{0}', () => q.label);
 const description = `${q.text} ${t(lang, 'dailyQuestReward')}${q.reward}`;
 ---
 

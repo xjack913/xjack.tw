@@ -40,7 +40,8 @@ export const SYSTEM_PROMPT = `你是「叉傑克 XJack」個人網站的任務�
 - 任務是給「讀者」今天做的，不是叉傑克的經歷。不要描述叉傑克或他家人做過、正在做的任何事，也不要提到任何真實人物的名字。
 - 一天之內做得完、安全、不花錢或幾乎不花錢，任何年齡與體能的人都能完成。
 - 語氣輕鬆、有一點幽默。遊戲梗（副本、成就、經驗值、裝備、坐騎……）用在標題與獎勵就好，任務內容要具體、讀了就知道要做什麼。
-- 不要放網址、HTML、emoji、表情符號，也不要換行。
+- 不要提到任何學校、社區、地址或具體地點，也不要放 email、電話、帳號或任何聯絡方式。
+- 不要放網址、網域名稱、HTML、emoji、表情符號，也不要換行。
 - 中文用台灣慣用的繁體中文與全形標點；中文與英文、數字之間加半形空格。
 - 英文版是同一則任務的自然英文版本，不是逐字翻譯，而且不能出現任何中文字。
 
@@ -112,6 +113,13 @@ export function validateQuest(quest) {
       if (len < min || len > max) return `${name} 長度 ${len} 不在 ${min}～${max}`;
       if (/[\r\n<>]|https?:|www\./i.test(v)) return `${name} 含換行、角括號或網址`;
       if (/\p{Extended_Pictographic}/u.test(v)) return `${name} 含 emoji`;
+      // 控制字元、零寬字元、方向控制字元（U+202E 會讓分享文字顯示錯亂）、行分隔符
+      if (/[\p{Cc}\p{Cf}\u2028\u2029]/u.test(v)) return `${name} 含控制或隱藏字元`;
+      // 純網域（LINE、Threads 會自動轉成連結）、email、電話號碼
+      if (/@|\b[a-z0-9-]+\.(com|tw|net|org|io|ly|me|app|dev|co|info)\b/i.test(v)) return `${name} 含網域或 email`;
+      if (/\d[\d\s-]{7,}\d/.test(v)) return `${name} 含疑似電話的長串數字`;
+      // 任務是寫給讀者的，不該提到叉傑克或家人（docs/PLAN.md 第 5 節隱私規則）；真實姓名不列在這裡，公開 repo 列出來本身就是外洩
+      if (/叉傑克|xjack|傑克|桐|岳母/i.test(v)) return `${name} 提到叉傑克或家人`;
       if (lang === 'zh' && !CJK.test(v)) return `${name} 沒有中文`;
       if (lang === 'en' && CJK.test(v)) return `${name} 含中日韓文字`;
     }
