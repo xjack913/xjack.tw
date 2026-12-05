@@ -43,6 +43,10 @@ const logParts = tParts(lang, 'homeLogText');
     <div class="wrap">
       <CharacterCard lang={lang} />
       <p class="motto">{en ? person.en.motto : person.motto}</p>
+      <!-- 今日任務緊接在角色卡下面：一進首頁就看到「給你的」任務（2026-12-05 XJack） -->
+      <div class="hero-quest">
+        <DailyQuest lang={lang} />
+      </div>
     </div>
   </section>
 
@@ -67,7 +71,6 @@ const logParts = tParts(lang, 'homeLogText');
         <h2>{t(lang, 'homeQuests')}</h2>
         <p class="small">{updatedParts[0]}<span class="num">{nowUpdated}</span>{updatedParts[1]}</p>
       </div>
-      <DailyQuest lang={lang} />
       <ol class="quests">
         {
           now.map((q, i) => (
@@ -161,6 +164,10 @@ const logParts = tParts(lang, 'homeLogText');
     font-weight: 700;
     color: var(--navy);
     font-size: var(--step-1);
+  }
+
+  .hero-quest {
+    margin-top: 1.75rem;
   }
 
   .big {
