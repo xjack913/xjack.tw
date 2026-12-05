@@ -13,6 +13,7 @@ export const EN_PAGES: readonly string[] = [
   '/tools/',
   '/tools/clock/',
   '/tools/pdf-to-png/',
+  '/tools/my-ip/',
 ];
 
 // 每日任務頁 /quest/<日期>/（2026-12-05 加）：中英文各一頁、互為對應，hreflang 成對、canonical 指自己。

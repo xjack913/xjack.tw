@@ -1,0 +1,15 @@
+# 小工具「我的 IP」的後端，部署在 XJack 個人 Cloudflare 帳號。
+# 部署（Git Bash，要切到個人帳號、拿掉 RQ 的 token）：
+#   cd workers/ip-api && env -u CLOUDFLARE_API_TOKEN -u CLOUDFLARE_ACCOUNT_ID -u CLOUDFLARE_EMAIL \
+#     XDG_CONFIG_HOME=C:/Users/XJack/.wrangler-personal npx wrangler deploy
+name = "xjack-ip-api"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+account_id = "f90d1d21e633d2e442a188f2d70b1541"
+workers_dev = false
+preview_urls = false
+routes = [{ pattern = "ip-api.xjack.tw", custom_domain = true }]
+
+# 不開 Workers Logs：這支只回傳呼叫者自己的 IP，不需要、也不該留紀錄
+[observability]
+enabled = false
