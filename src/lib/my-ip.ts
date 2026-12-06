@@ -3,7 +3,7 @@
 // ── IP 格式 ──
 const V4 = /^(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}$/;
 export const isIPv4 = (s: unknown): s is string => typeof s === 'string' && V4.test(s);
-// IPv6 只做寬鬆檢查（十六進位和冒號、最多 39 字、至少兩個冒號），擋掉服務出錯時回來的 HTML 之類就夠了
+// IPv6 只做寬鬆檢查（十六進位、冒號和點、最多 45 字（含 IPv4 結尾的寫法）、至少兩個冒號），擋掉服務出錯時回來的 HTML 之類就夠了
 export const isIPv6 = (s: unknown): s is string =>
   typeof s === 'string' && s.length <= 45 && /^[0-9a-f:.]+$/i.test(s) && (s.match(/:/g) ?? []).length >= 2;
 
@@ -77,9 +77,17 @@ export function normalizeIp(ip: string) {
 }
 
 // WebRTC 拿到的公開 IP 裡，有沒有「一般網頁連線看不到」的：有就是 VPN 外漏了真實 IP
+// 比對用統一後的寫法，回傳照原本的寫法（畫面上才不會出現 0:0:0 這種展開格式）
 export function webrtcLeaks(stunIps: string[], knownIps: (string | null | undefined)[]) {
-  const known = new Set(knownIps.filter((x): x is string => !!x).map(normalizeIp));
-  return [...new Set(stunIps.map(normalizeIp))].filter((ip) => !known.has(ip));
+  const seen = new Set(knownIps.filter((x): x is string => !!x).map(normalizeIp));
+  const out: string[] = [];
+  for (const ip of stunIps) {
+    const key = normalizeIp(ip);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(ip);
+  }
+  return out;
 }
 
 // ── 瀏覽器和作業系統 ──
@@ -99,7 +107,10 @@ const BROWSERS: [string, RegExp][] = [
   ['Safari', /Version\/([\d.]+).*Safari\//],
 ];
 
-export function parseUserAgent(ua: string): UaInfo {
+// 瀏覽器為了隱私把 UA 裡的系統版本凍結了，這些值看不出真正版本，只顯示系統名稱：
+// Mac 一律 10_15_7；Android 的 Chrome 一律「Android 10; K」；iOS 26 起一律 18_6。
+// Chrome 系的真正版本由網頁腳本另外問 userAgentData（osName）。touchPoints 是 navigator.maxTouchPoints，用來認出 iPad。
+export function parseUserAgent(ua: string, touchPoints = 0): UaInfo {
   let browser: string | null = null;
   let version: string | null = null;
   for (const [name, re] of BROWSERS) {
@@ -110,17 +121,36 @@ export function parseUserAgent(ua: string): UaInfo {
       break;
     }
   }
-  if (/\bLine\//.test(ua)) browser = 'LINE';
-  else if (/FBAN|FBAV/.test(ua)) browser = 'Facebook';
+  // App 內建瀏覽器：名稱和版本都換成 App 自己的
+  const app = ua.match(/\bLine\/(\d+)/) ?? ua.match(/FBAV\/(\d+)/);
+  if (app) {
+    browser = app[0].startsWith('Line') ? 'LINE' : 'Facebook';
+    version = app[1];
+  } else if (/FBAN/.test(ua)) {
+    browser = 'Facebook';
+    version = null;
+  }
+
+  // Safari 的 Version/ 主版號和 iOS、iPadOS 同號（Safari 26 = iOS 26）
+  const safariMajor = ua.match(/Version\/(\d+)/)?.[1] ?? null;
+  const apple = (name: string, uaMajor: string | null, uaMinor: string | null) => {
+    if (safariMajor) return `${name} ${safariMajor}`;
+    if (!uaMajor || (uaMajor === '18' && uaMinor === '6')) return name; // 凍結值
+    return `${name} ${uaMajor}`;
+  };
 
   let os: string | null = null;
   let m: RegExpMatchArray | null;
-  if ((m = ua.match(/(?:iPhone|CPU) OS (\d+)[_\d]*/)) && /iPhone|iPod/.test(ua)) os = `iOS ${m[1]}`;
-  else if ((m = ua.match(/CPU OS (\d+)[_\d]*/)) && /iPad/.test(ua)) os = `iPadOS ${m[1]}`;
-  else if ((m = ua.match(/Android (\d+(?:\.\d+)?)/))) os = `Android ${m[1]}`;
+  if (/iPhone|iPod/.test(ua)) {
+    m = ua.match(/OS (\d+)_(\d+)/);
+    os = apple('iOS', m?.[1] ?? null, m?.[2] ?? null);
+  } else if (/iPad/.test(ua) || (/Macintosh/.test(ua) && touchPoints > 1)) {
+    m = ua.match(/CPU OS (\d+)_(\d+)/);
+    os = apple('iPadOS', m?.[1] ?? null, m?.[2] ?? null);
+  } else if ((m = ua.match(/Android (\d+)/))) os = /Android 10; K\)/.test(ua) ? 'Android' : `Android ${m[1]}`;
   else if (/Windows NT 10\.0/.test(ua)) os = 'Windows 10/11'; // UA 分不出 10 和 11，網頁腳本會再用 userAgentData 問
   else if ((m = ua.match(/Windows NT (\d+\.\d+)/))) os = `Windows NT ${m[1]}`;
-  else if ((m = ua.match(/Mac OS X (\d+)[_.](\d+)/))) os = `macOS ${m[1]}${m[1] === '10' ? `.${m[2]}` : ''}`;
+  else if ((m = ua.match(/Mac OS X (\d+)[_.](\d+)/))) os = m[1] === '10' && m[2] === '15' ? 'macOS' : `macOS ${m[1]}${m[1] === '10' ? `.${m[2]}` : ''}`;
   else if (/CrOS/.test(ua)) os = 'ChromeOS';
   else if (/Linux/.test(ua)) os = 'Linux';
   return { browser, version, os };
@@ -131,6 +161,16 @@ export function windowsName(platformVersion: string | undefined) {
   const major = Number((platformVersion ?? '').split('.')[0]);
   if (!Number.isFinite(major) || !platformVersion) return null;
   return major >= 13 ? 'Windows 11' : major > 0 ? 'Windows 10' : null;
+}
+
+// userAgentData 的 platform＋platformVersion 換成系統名稱和版本；問不到或不認得回 null（維持 UA 的結果）
+export function osName(platform: string | undefined, platformVersion: string | undefined) {
+  if (platform === 'Windows') return windowsName(platformVersion);
+  const major = Number((platformVersion ?? '').split('.')[0]);
+  if (!platformVersion || !Number.isFinite(major) || major <= 0) return null;
+  if (platform === 'macOS') return `macOS ${major}`;
+  if (platform === 'Android') return `Android ${major}`;
+  return null;
 }
 
 // ── 地名 ──
