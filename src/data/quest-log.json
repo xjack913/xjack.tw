@@ -1,5 +1,20 @@
 [
   {
+    "date": "2026-12-07",
+    "theme": "running",
+    "model": "claude-sonnet-5-5",
+    "zh": {
+      "label": "新手村暖身跑",
+      "text": "今天找個十分鐘，用你覺得舒服的方式動一動，慢跑、快走、原地踏步或伸展都算，感覺有點喘或身體暖起來就完成了。",
+      "reward": "體力 +10，好心情 +5"
+    },
+    "en": {
+      "label": "Starter Zone Warm-Up",
+      "text": "Pick ten minutes today and move in whatever way feels good: jog, brisk walk, march in place, or stretch. Once you feel warmed up, you're done.",
+      "reward": "Stamina +10, Mood +5"
+    }
+  },
+  {
     "date": "2026-12-06",
     "theme": "gaming",
     "model": "claude-sonnet-5-5",
