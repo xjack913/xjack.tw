@@ -319,7 +319,7 @@ const msgs = en
     org: string | null;
   }
 
-  const API = import.meta.env.PUBLIC_IP_API || 'https://ip-api.xjack.tw/';
+  const API = import.meta.env.PUBLIC_IP_API || 'https://ip-api.xjack.tw/ip';
   const M = readMsgs();
   const lang = document.documentElement.lang.startsWith('en') ? 'en' : 'zh-TW';
   const zh = lang !== 'en';

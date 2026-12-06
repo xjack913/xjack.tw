@@ -172,12 +172,12 @@ test('Worker：回傳 IP、版本、位置與業者；缺的欄位是 null', asy
   assert.equal('postalCode' in d, false);
   assert.equal('colo' in d, false);
 
-  const req = new Request('https://ip-api.xjack.tw/', { headers: { 'CF-Connecting-IP': '203.0.113.7', Origin: 'https://xjack.tw' } });
+  const req = new Request('https://ip-api.xjack.tw/ip', { headers: { 'CF-Connecting-IP': '203.0.113.7', Origin: 'https://xjack.tw' } });
   const res = await worker.fetch(req);
   assert.equal(res.headers.get('Access-Control-Allow-Origin'), 'https://xjack.tw');
   const body = await res.json();
   assert.equal(body.ip, '203.0.113.7');
   assert.equal(body.version, 4);
-  assert.equal((await worker.fetch(new Request('https://ip-api.xjack.tw/x'))).status, 404);
-  assert.equal((await worker.fetch(new Request('https://ip-api.xjack.tw/', { method: 'POST' }))).status, 405);
+  assert.equal((await worker.fetch(new Request('https://ip-api.xjack.tw/'))).status, 404);
+  assert.equal((await worker.fetch(new Request('https://ip-api.xjack.tw/ip', { method: 'POST' }))).status, 405);
 });
