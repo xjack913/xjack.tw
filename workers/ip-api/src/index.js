@@ -12,8 +12,9 @@
 // 注意：這裡看到的是「瀏覽器連到 Cloudflare 走哪一條」，有 IPv6 的網路通常會走 IPv6。
 // 純 IPv4 由網頁另外連 1.1.1.1 取得（Cloudflare 免費方案不能把單一網址設成只有 IPv4）。
 
-// 只在 /ip 回答：Cloudflare 免費方案的速率限制規則只能比對網址路徑、不能比對網域，
-// 用一個 xjack.tw 底下其他服務沒用到的路徑，規則才只擋得到這支（規則：同一 IP 每 10 秒超過 20 次封鎖 10 秒）。
+// 只在 /ip 回答，其他路徑一律 404。
+// 速率限制：xjack.tw 的 Cloudflare 速率限制規則「API rate limit」（免費方案只能一條，和 bet-api、tong-api 共用）
+// 依網域比對，同一 IP 每 10 秒超過 10 次就封鎖 10 秒（2026-12-06 把 ip-api.xjack.tw 加進去）。
 export const PATH = '/ip';
 
 const ALLOWED = [/^https:\/\/xjack\.tw$/, /^http:\/\/localhost:\d+$/, /^https:\/\/[a-z0-9-]+\.xjack913\.workers\.dev$/];
