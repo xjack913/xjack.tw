@@ -1,0 +1,920 @@
+---
+// 我的 IP：版面和前端腳本在這裡，中文 src/pages/tools/my-ip.astro、英文 src/pages/en/tools/my-ip.astro 都只是一行呼叫。
+// 腳本由 Astro 打包成一份中英文共用，所以畫面訊息放在頁面的 #tool-msgs JSON，腳本裡不寫任何語言的字。
+//
+// 資料從哪來（全部在使用者的瀏覽器裡直接查，本站不經手、不記錄）：
+// - 純 IPv4：連 https://1.1.1.1/cdn-cgi/trace。網址直接寫 IPv4 位址，瀏覽器只能走 IPv4，所以有 IPv6 的網路也拿得到 IPv4。
+//   失敗時改用 ipv4.icanhazip.com（同樣是 Cloudflare 的）。純 IPv6 同理連 [2606:4700:4700::1111]。
+//   要這樣繞是因為 Cloudflare 免費方案不能把單一網址設成只有 IPv4，自己的 Worker 在有 IPv6 的網路只會看到 IPv6。
+// - 位置、網路業者、IP 所在時區：本站 Worker（workers/ip-api，https://ip-api.xjack.tw），回 Cloudflare 附在連線上的資料。
+// - WebRTC 外洩檢查：Cloudflare 的 STUN 伺服器 stun.cloudflare.com。
+// - 地圖：OpenStreetMap 的嵌入地圖，查到經緯度才載入。
+// XJack 的主要用途是「到新地點複製 IPv4 貼伺服器白名單」（2026-12-06），所以 IPv4 和複製鈕放最大、最上面。
+import Base from '../layouts/Base.astro';
+import ToolNotes from '../components/ToolNotes.astro';
+import Tx from '../components/Tx.astro';
+import { getTool } from '../data/tools';
+import { type Faq, toolJsonLd, toolText } from '../lib/tools';
+import { msgsJson } from '../lib/tool-msgs';
+import { localePath, type Lang } from '../i18n/lang';
+import { t as tr } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const en = lang === 'en';
+
+const tool = getTool('my-ip');
+const text = toolText(tool, lang);
+
+const faqZh: Faq[] = [
+  {
+    q: '我的 IP 是多少？怎麼查？',
+    a: '打開這頁，最上面那串數字就是你現在連上網路用的對外 IPv4 位址，也就是網站和伺服器看到的「你從哪裡連進來」。下面另外顯示 IPv6（如果你的網路有的話）、大概位置和網路業者。手機和電腦連的網路不同，查到的 IP 也會不同。如果瀏覽器開了 iCloud 私密轉送、瀏覽器內建 VPN 或代理擴充功能，這裡顯示的是代理的 IP，跟 SSH、資料庫實際連線用的不一樣，填白名單前先關掉再查。',
+  },
+  {
+    q: '伺服器白名單要填哪個 IP？「/32」是什麼？',
+    a: '大部分伺服器、資料庫、後台的白名單填 IPv4 就好，按「複製 IP」直接貼上。像 AWS 安全群組這類雲端防火牆要填網段格式，IPv4 後面加 /32 代表「只有這一個 IP」，按「複製 /32」就是這個格式。IPv6 的單一位址則是加 /128。',
+  },
+  {
+    q: '為什麼換個地方 IP 就變了？',
+    a: '家裡、公司、咖啡廳、手機熱點各自有對外的 IP，換網路就換 IP。家用和行動網路大多是浮動 IP，就算待在同一個地方，數據機重開或過一段時間也可能換一個。所以到新地點要連需要白名單的伺服器時，先打開這頁重查一次。',
+  },
+  {
+    q: 'IPv4 和 IPv6 有什麼不一樣？為什麼有兩個？',
+    a: 'IPv4 是舊的位址格式（像 203.0.113.7），已經不夠分；IPv6 是新的格式（像 2001:db8::1），數量幾乎用不完。很多網路兩種都有，連線時會自動挑一種走。白名單如果只填 IPv4，記得要確認那台伺服器是用 IPv4 連；不確定的話兩個都加。',
+  },
+  {
+    q: 'IP 位置準嗎？為什麼顯示在別的城市？',
+    a: 'IP 查到的位置只準到城市，有時只到縣市或國家，地圖上的點是大概位置，不是你的住址。行動網路常會顯示成電信業者機房所在的城市（例如台北），開了 VPN 則會顯示 VPN 伺服器所在的國家。',
+  },
+  {
+    q: '怎麼知道 VPN 有沒有生效？WebRTC 外洩是什麼？',
+    a: '開著 VPN 打開這頁：如果 IP、位置、網路業者都變成 VPN 的，就是有生效；還是顯示你自己的網路業者，就是沒生效。WebRTC 是瀏覽器做視訊通話用的功能，有些 VPN 沒把它擋好，網站就能透過它拿到你原本的 IP，這頁會實際測一次，看有沒有多出一個 IP。另外也會比對 IP 所在時區和你裝置的時區，不一樣通常代表正在用 VPN 或代理。',
+  },
+  {
+    q: '這個網站會記錄我的 IP 嗎？',
+    a: '本站不會另外記錄或保存。查詢都是你的瀏覽器直接連過去：位置和網路業者由本站放在 Cloudflare 的小程式回傳，查完就結束，不存任何資料；IPv4、IPv6 位址和 WebRTC 檢查用的是 Cloudflare 的公開服務（1.1.1.1、icanhazip.com、STUN 伺服器）；地圖是 OpenStreetMap。不過就像所有網站，這頁有 Google Analytics 流量統計，連到的 Cloudflare、OpenStreetMap 也會依它們自己的隱私政策處理連線紀錄。',
+  },
+];
+
+// 英文常見問題：照中文逐題寫，不加中文沒有的事實
+const faqEn: Faq[] = [
+  {
+    q: "What's my IP address? How do I check it?",
+    a: "Open this page. The big number at the top is the public IPv4 address you're using right now, which is what websites and servers see as where you're connecting from. Below it you'll find your IPv6 address (if your network has one), your approximate location and your internet provider. Your phone and computer get different IPs if they're on different networks. If your browser uses iCloud Private Relay, a built-in browser VPN or a proxy extension, this page shows the proxy's IP, which isn't what SSH or your database client uses, so turn it off before checking for an allowlist.",
+  },
+  {
+    q: 'Which IP goes in a server allowlist? What does "/32" mean?',
+    a: 'Most servers, databases and admin panels just need your IPv4 address: press "Copy IP" and paste it in. Cloud firewalls such as AWS security groups want a range format, and adding /32 after an IPv4 address means "just this one IP". "Copy /32" gives you exactly that. For a single IPv6 address, the suffix is /128.',
+  },
+  {
+    q: 'Why does my IP change when I move somewhere else?',
+    a: "Your home, office, a café and your phone's hotspot each have their own public IP, so a new network means a new IP. Most home and mobile connections use dynamic IPs, so even in the same place it can change after a modem restart or over time. Whenever you're somewhere new and need to reach an allowlisted server, open this page and check again.",
+  },
+  {
+    q: "What's the difference between IPv4 and IPv6? Why do I have two?",
+    a: "IPv4 is the older address format (like 203.0.113.7) and the world has run out of them. IPv6 is the newer format (like 2001:db8::1) with practically unlimited addresses. Many networks have both and pick one automatically for each connection. If you only allowlist your IPv4 address, make sure that server is reached over IPv4; if you're not sure, add both.",
+  },
+  {
+    q: 'How accurate is the IP location? Why does it show a different city?',
+    a: "IP location is only accurate to the city, sometimes only to the region or country. The pin on the map is approximate, not your address. Mobile networks often show the city where the carrier's data center is, and with a VPN on you'll see the country of the VPN server.",
+  },
+  {
+    q: 'How do I know if my VPN is working? What is a WebRTC leak?',
+    a: "Open this page with your VPN on. If the IP, location and provider all switch to the VPN's, it's working; if you still see your own provider, it isn't. WebRTC is the browser feature behind video calls, and some VPNs don't block it properly, so a website can use it to get your real IP. This page runs that test to see whether an extra IP shows up. It also compares your IP's time zone with your device's; a mismatch usually means you're on a VPN or proxy.",
+  },
+  {
+    q: 'Does this site log my IP?',
+    a: "This site doesn't log or keep it. Your browser makes every lookup directly. Location and provider come from this site's small program on Cloudflare, which answers and stores nothing. The IPv4 and IPv6 addresses and the WebRTC test use Cloudflare's public services (1.1.1.1, icanhazip.com and its STUN server), and the map is OpenStreetMap. Like most websites, though, this page uses Google Analytics for traffic stats, and Cloudflare and OpenStreetMap handle connection logs under their own privacy policies.",
+  },
+];
+
+const faq = en ? faqEn : faqZh;
+
+const steps = en
+  ? [
+      'Open this page. Your current public IPv4 address is at the top.',
+      'Press "Copy IP" and paste it into your server or database allowlist. If a cloud firewall (like an AWS security group) wants a range, press "Copy /32".',
+      'Moved to another place or network? Press "Check again".',
+    ]
+  : [
+      '打開這頁，最上面就是你現在的對外 IPv4。',
+      '按「複製 IP」貼到伺服器或資料庫的白名單；雲端防火牆（像 AWS 安全群組）要網段格式就按「複製 /32」。',
+      '換了地點或網路，按「重新查詢」再看一次。',
+    ];
+
+// 畫面上的固定文字
+const c = en
+  ? {
+      lead: 'Your public IPv4 address, ready to copy into a server allowlist, plus where it says you are and whether your VPN is doing its job.',
+      v4: 'Your IPv4 address',
+      loading: 'Checking…',
+      copy: 'Copy IP',
+      copyCidr: 'Copy /32',
+      v6: 'IPv6',
+      copyV6: 'Copy',
+      copyV6Label: 'Copy IPv6',
+      again: 'Check again',
+      where: 'Location & provider',
+      place: 'Approximate location',
+      isp: 'Internet provider',
+      ipTz: 'IP time zone',
+      mapNote: 'IP location is only accurate to the city. The pin is approximate, not your address.',
+      vpn: 'VPN check',
+      tzCheck: 'Time zone match',
+      rtcCheck: 'WebRTC leak',
+      vpnNote: "With a VPN on, the IP, location and provider above should all be the VPN's. If you still see your own provider, the VPN isn't working.",
+      device: 'This device',
+      browser: 'Browser',
+      os: 'Operating system',
+      screen: 'Screen',
+      language: 'Language',
+      deviceTz: 'Time zone',
+      note: "I work from all over the place with my laptop, and every new spot means adding its IP to a server allowlist. So I made this page: open it, and your IPv4 is right there, one click to copy.",
+    }
+  : {
+      lead: '打開就是你現在的對外 IPv4，一鍵複製貼到伺服器白名單；順便看 IP 在哪、VPN 有沒有生效。',
+      v4: '你的 IPv4',
+      loading: '查詢中…',
+      copy: '複製 IP',
+      copyCidr: '複製 /32',
+      v6: 'IPv6',
+      copyV6: '複製',
+      copyV6Label: '複製 IPv6',
+      again: '重新查詢',
+      where: '位置與網路業者',
+      place: '大概位置',
+      isp: '網路業者',
+      ipTz: 'IP 所在時區',
+      mapNote: 'IP 位置只準到城市，地圖上的點是大概位置，不是你的住址。',
+      vpn: 'VPN 檢查',
+      tzCheck: '時區是否一致',
+      rtcCheck: 'WebRTC 外洩',
+      vpnNote: '開著 VPN 時，上面的 IP、位置和網路業者都應該變成 VPN 的；還是顯示你自己的網路業者，就是 VPN 沒生效。',
+      device: '這台裝置',
+      browser: '瀏覽器',
+      os: '作業系統',
+      screen: '螢幕',
+      language: '語言',
+      deviceTz: '時區',
+      note: '我常帶著筆電到處工作，每到一個新地方就要把 IP 加進伺服器白名單，所以做了這頁：打開就是 IPv4，一鍵複製。',
+    };
+
+// 前端腳本用的訊息（{0}、{1} 換成值）
+const msgs = en
+  ? {
+      copied: 'Copied',
+      copiedValue: 'Copied: {0}',
+      copyFail: "Couldn't copy. Select the IP and copy it yourself.",
+      noV4: "Couldn't find an IPv4 address. This network may be IPv6 only.",
+      v6None: 'None on this network (IPv4 is all you need)',
+      failed: "Couldn't reach the lookup service. Check your connection and try again.",
+      unknown: 'Unknown',
+      asn: '{0} (AS{1})',
+      tz: '{0} ({1})',
+      tzSame: 'Matches your device: {0}',
+      tzDiff: "The IP is in {0} but your device is set to {1}. You're probably on a VPN or proxy.",
+      tzUnknown: "Can't tell",
+      rtcOff: 'WebRTC is turned off in this browser, so nothing can leak',
+      rtcOk: 'No extra IP showed up',
+      rtcNone: "Didn't get an answer (the network may block it), so can't tell",
+      checkedAt: 'checked at {0}',
+      rtcLeak: 'Another IP showed up: {0}. It may be your real IP without the VPN.',
+      checking: 'Checking…',
+      screen: '{0} × {1}',
+      screenScale: '{0} × {1} ({2}x)',
+      mapTitle: 'Approximate location of this IP',
+      mapLink: 'Open a bigger map',
+    }
+  : {
+      copied: '已複製',
+      copiedValue: '已複製：{0}',
+      copyFail: '複製失敗，請自己選取 IP 複製',
+      noV4: '查不到 IPv4，這個網路可能只有 IPv6',
+      v6None: '這個網路沒有（白名單填 IPv4 就好）',
+      failed: '連不上查詢服務，請確認網路後再試一次',
+      unknown: '查不到',
+      asn: '{0}（AS{1}）',
+      tz: '{0}（{1}）',
+      tzSame: '一致：{0}',
+      tzDiff: 'IP 在 {0}，你的裝置設在 {1}，可能正在用 VPN 或代理',
+      tzUnknown: '無法判斷',
+      rtcOff: '這個瀏覽器關閉了 WebRTC，不會外洩',
+      rtcOk: '沒有多出其他 IP',
+      rtcNone: '沒問到結果（網路可能擋住了），無法判斷',
+      checkedAt: '{0} 查詢',
+      rtcLeak: '多出另一個 IP：{0}，可能是你沒開 VPN 時的真實 IP',
+      checking: '檢查中…',
+      screen: '{0} × {1}',
+      screenScale: '{0} × {1}（{2} 倍）',
+      mapTitle: '這個 IP 的大概位置',
+      mapLink: '開大地圖',
+    };
+---
+
+<Base title={text.title} lang={lang} description={text.description} image={tool.image} jsonLd={toolJsonLd(tool, Astro.site, faq, lang)}>
+  <script type="application/json" id="tool-msgs" data-i18n set:html={msgsJson(msgs)} />
+  <section class="tool section">
+    <div class="wrap">
+      <header class="head">
+        <p class="crumb"><a href={localePath(lang, '/tools/')}>{tr(lang, 'toolsHeading')}</a></p>
+        <h1><Tx v={text.name} field={`tools.${tool.slug}.name`} /></h1>
+        <p class="lead">{c.lead}</p>
+      </header>
+
+      {/* 最重要的一塊：IPv4＋複製 */}
+      <div class="ipcard frame" id="card" data-state="loading">
+        <p class="label">{c.v4}<span class="checked" id="checkedAt"></span></p>
+        <p class="ip num" id="v4" aria-live="polite">{c.loading}</p>
+        <p class="err" id="v4err" role="alert" hidden></p>
+        <div class="actions">
+          <button type="button" class="btn" id="copy" disabled data-label={c.copy}>{c.copy}</button>
+          <button type="button" class="btn ghost" id="copyCidr" disabled data-label={c.copyCidr}>{c.copyCidr}</button>
+          <button type="button" class="btn ghost again" id="again">{c.again}</button>
+        </div>
+        <p class="copymsg" id="copymsg" role="status" aria-live="polite"></p>
+        <div class="v6row">
+          <span class="v6label">{c.v6}</span>
+          <code class="v6" id="v6">{c.loading}</code>
+          <button type="button" class="mini" id="copyV6" hidden data-label={c.copyV6} aria-label={c.copyV6Label}>{c.copyV6}</button>
+        </div>
+      </div>
+
+      <div class="grid">
+        <section class="panel frame" aria-labelledby="where-h">
+          <h2 id="where-h">{c.where}</h2>
+          <dl class="facts">
+            <div><dt>{c.place}</dt><dd id="place">{c.loading}</dd></div>
+            <div><dt>{c.isp}</dt><dd id="isp">{c.loading}</dd></div>
+            <div><dt>{c.ipTz}</dt><dd id="ipTz">{c.loading}</dd></div>
+          </dl>
+          <div class="map" id="map" hidden></div>
+          <p class="small muted" id="mapNote" hidden>{c.mapNote}</p>
+        </section>
+
+        <section class="panel frame" aria-labelledby="vpn-h">
+          <h2 id="vpn-h">{c.vpn}</h2>
+          <ul class="checks">
+            <li data-state="loading" id="tzCheck">
+              <span class="chip" aria-hidden="true"></span>
+              <span><b>{c.tzCheck}</b><span class="val" id="tzVal">{c.loading}</span></span>
+            </li>
+            <li data-state="loading" id="rtcCheck">
+              <span class="chip" aria-hidden="true"></span>
+              <span><b>{c.rtcCheck}</b><span class="val" id="rtcVal">{c.loading}</span></span>
+            </li>
+          </ul>
+          <p class="small muted">{c.vpnNote}</p>
+        </section>
+
+        <section class="panel frame" aria-labelledby="dev-h">
+          <h2 id="dev-h">{c.device}</h2>
+          <dl class="facts">
+            <div><dt>{c.browser}</dt><dd id="browser">—</dd></div>
+            <div><dt>{c.os}</dt><dd id="os">—</dd></div>
+            <div><dt>{c.screen}</dt><dd id="screen">—</dd></div>
+            <div><dt>{c.language}</dt><dd id="language">—</dd></div>
+            <div><dt>{c.deviceTz}</dt><dd id="deviceTz">—</dd></div>
+          </dl>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <ToolNotes steps={steps} faq={faq} current={tool.slug} lang={lang}>
+    <p class="muted">{c.note}</p>
+  </ToolNotes>
+</Base>
+
+<script>
+  import { fill, readMsgs } from '../lib/tool-msgs';
+  import {
+    cidr,
+    compareTimezones,
+    formatOffset,
+    isIPv4,
+    isIPv6,
+    osName,
+    parseTrace,
+    parseUserAgent,
+    placeLine,
+    srflxIp,
+    twPlace,
+    tzOffsetMinutes,
+    webrtcLeaks,
+  } from '../lib/my-ip';
+
+  interface Info {
+    ip: string | null;
+    version: 4 | 6 | null;
+    country: string | null;
+    region: string | null;
+    city: string | null;
+    latitude: number | null;
+    longitude: number | null;
+    timezone: string | null;
+    asn: number | null;
+    org: string | null;
+  }
+
+  const API = import.meta.env.PUBLIC_IP_API || 'https://ip-api.xjack.tw/ip';
+  const M = readMsgs();
+  const lang = document.documentElement.lang.startsWith('en') ? 'en' : 'zh-TW';
+  const zh = lang !== 'en';
+  const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+  const set = (id: string, v: string) => ($(id).textContent = v);
+  const deviceTz = Intl.DateTimeFormat().resolvedOptions().timeZone || null;
+
+  // ── 查詢 ──
+  // AbortSignal.timeout 要 Safari 16 以上，舊 iPhone 用計時器代替
+  function timeout(ms: number) {
+    if ('timeout' in AbortSignal) return AbortSignal.timeout(ms);
+    const c = new AbortController();
+    setTimeout(() => c.abort(), ms);
+    return c.signal;
+  }
+
+  async function get(url: string, ms = 6000) {
+    const r = await fetch(url, { cache: 'no-store', signal: timeout(ms) });
+    if (!r.ok) throw new Error(String(r.status));
+    return r;
+  }
+
+  // 1.1.1.1（網址是 IP 位址，瀏覽器只能走那一種）和 icanhazip 同時問，誰先回對的就用誰
+  async function pureIp(trace: string, plain: string, ok: (s: string) => boolean) {
+    const pick = async (url: string, read: (t: string) => string | undefined) => {
+      const ip = read(await (await get(url, 4000)).text());
+      if (!ip || !ok(ip)) throw new Error('bad');
+      return ip.toLowerCase();
+    };
+    try {
+      return await Promise.any([pick(trace, (t) => parseTrace(t).ip), pick(plain, (t) => t.trim())]);
+    } catch {
+      return null; // 兩個都失敗：這個網路沒有這一種
+    }
+  }
+
+  const getV4 = () => pureIp('https://1.1.1.1/cdn-cgi/trace', 'https://ipv4.icanhazip.com/', isIPv4);
+  const getV6 = () => pureIp('https://[2606:4700:4700::1111]/cdn-cgi/trace', 'https://ipv6.icanhazip.com/', isIPv6);
+  const getInfo = async (): Promise<Info | null> => {
+    try {
+      return await (await get(API)).json();
+    } catch {
+      return null;
+    }
+  };
+
+  // WebRTC：向 STUN 伺服器問「你看到我的公開 IP 是多少」，最多等 4 秒
+  // null＝瀏覽器關了 WebRTC；[]＝沒問到（例如網路擋了 STUN），無法判斷
+  async function stunIps(): Promise<string[] | null> {
+    if (typeof RTCPeerConnection === 'undefined') return null;
+    const found = new Set<string>();
+    let pc: RTCPeerConnection;
+    try {
+      pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.cloudflare.com:3478' }] });
+    } catch {
+      return null;
+    }
+    try {
+      pc.createDataChannel('x');
+      await new Promise<void>((resolve) => {
+        const done = setTimeout(resolve, 4000);
+        pc.onicecandidate = (e) => {
+          if (!e.candidate) {
+            clearTimeout(done);
+            resolve();
+            return;
+          }
+          const ip = srflxIp(e.candidate.candidate);
+          if (ip) found.add(ip);
+        };
+        pc.createOffer().then((o) => pc.setLocalDescription(o)).catch(() => resolve());
+      });
+    } catch {
+      /* 建立連線出錯：當成沒問到 */
+    } finally {
+      pc.close();
+    }
+    return [...found];
+  }
+
+  // ── 複製 ──
+  let v4: string | null = null;
+  let v6: string | null = null;
+
+  async function copy(btn: HTMLButtonElement, value: string | null) {
+    if (!value) return;
+    let ok = false;
+    try {
+      await navigator.clipboard.writeText(value);
+      ok = true;
+    } catch {
+      // 舊瀏覽器或沒有權限：用隱藏文字框複製
+      const ta = document.createElement('textarea');
+      ta.value = value;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.append(ta);
+      ta.select();
+      try {
+        ok = document.execCommand('copy');
+      } catch {
+        ok = false;
+      }
+      ta.remove();
+    }
+    set('copymsg', ok ? fill(M.copiedValue, [value]) : M.copyFail);
+    if (ok) {
+      btn.textContent = M.copied;
+      setTimeout(() => (btn.textContent = btn.dataset.label ?? ''), 1500);
+    }
+  }
+
+  const copyBtn = $<HTMLButtonElement>('copy');
+  const cidrBtn = $<HTMLButtonElement>('copyCidr');
+  const v6Btn = $<HTMLButtonElement>('copyV6');
+  copyBtn.addEventListener('click', () => copy(copyBtn, v4));
+  cidrBtn.addEventListener('click', () => copy(cidrBtn, v4 && cidr(v4)));
+  v6Btn.addEventListener('click', () => copy(v6Btn, v6));
+
+  // ── 畫面 ──
+  function countryName(code: string | null) {
+    if (!code) return null;
+    try {
+      return new Intl.DisplayNames([lang], { type: 'region' }).of(code) ?? code;
+    } catch {
+      return code;
+    }
+  }
+
+  function tzText(tz: string | null) {
+    if (!tz) return null;
+    const off = tzOffsetMinutes(tz);
+    return off === null ? tz : fill(M.tz, [formatOffset(off), tz]);
+  }
+
+  function showMap(lat: number, lon: number) {
+    const d = 0.25; // 大約一個城市的範圍
+    const bbox = [lon - d, lat - d, lon + d, lat + d].map((n) => n.toFixed(4)).join(',');
+    const map = $('map');
+    const src = `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${lat.toFixed(4)},${lon.toFixed(4)}`;
+    const big = `https://www.openstreetmap.org/?mlat=${lat.toFixed(4)}&mlon=${lon.toFixed(4)}#map=11/${lat.toFixed(4)}/${lon.toFixed(4)}`;
+    map.replaceChildren();
+    const frame = document.createElement('iframe');
+    frame.src = src;
+    frame.title = M.mapTitle;
+    frame.loading = 'lazy';
+    frame.referrerPolicy = 'no-referrer';
+    frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-popups');
+    const a = document.createElement('a');
+    a.href = big;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.textContent = M.mapLink;
+    map.append(frame, a);
+    map.hidden = false;
+    $('mapNote').hidden = false;
+  }
+
+  // 重查時查不到位置，就把上一次的地圖收掉，免得地圖和「查不到」對不起來
+  function hideMap() {
+    $('map').replaceChildren();
+    $('map').hidden = true;
+    $('mapNote').hidden = true;
+  }
+
+  function check(id: string, state: 'ok' | 'warn' | 'none' | 'loading', text: string) {
+    $(id).dataset.state = state;
+    set(id === 'tzCheck' ? 'tzVal' : 'rtcVal', text);
+  }
+
+  function showV4(ip: string) {
+    set('v4', ip);
+    $('v4').classList.remove('dim');
+    $('card').dataset.state = 'ok';
+    copyBtn.disabled = cidrBtn.disabled = false;
+  }
+
+  function showV4Fail(text: string) {
+    set('v4', '—');
+    $('v4').classList.remove('dim');
+    $('card').dataset.state = 'fail';
+    set('v4err', text);
+    $('v4err').hidden = false;
+  }
+
+  // 同一時間只跑一輪；跑的中間又被要求重查（按鈕、網路重新連上、回到這頁），跑完再補一輪，不會被吃掉。
+  // WebRTC 檢查比較慢（最多 4 秒），不擋下一輪；round 讓舊一輪的結果不會蓋掉新的。
+  let busy = false;
+  let pending = false;
+  let round = 0;
+  let lastRun = 0;
+
+  async function run() {
+    if (busy) {
+      pending = true;
+      return;
+    }
+    busy = true;
+    const me = ++round;
+    lastRun = Date.now();
+    $('again').setAttribute('aria-busy', 'true');
+    try {
+      await lookup(me);
+    } catch {
+      // 不該發生；萬一中途出錯，至少別讓畫面卡在「查詢中」
+      if (!v4) showV4Fail(M.failed);
+      $('v6').classList.remove('dim');
+    } finally {
+      busy = false;
+      $('again').removeAttribute('aria-busy');
+    }
+    if (pending) {
+      pending = false;
+      run();
+    }
+  }
+
+  async function lookup(me: number) {
+    $('card').dataset.state = 'loading';
+    copyBtn.disabled = cidrBtn.disabled = v6Btn.disabled = true;
+    $('v4').classList.add('dim');
+    $('v6').classList.add('dim');
+    $('v4err').hidden = true;
+    set('copymsg', '');
+    check('tzCheck', 'loading', M.checking);
+    check('rtcCheck', 'loading', M.checking);
+
+    // IPv4 最重要：一查到就先顯示、開放複製，不等 IPv6 和位置
+    const v6Job = getV6();
+    const infoJob = getInfo();
+    v4 = await getV4();
+    if (v4) showV4(v4);
+
+    const [b, info] = await Promise.all([v6Job, infoJob]);
+    if (!v4 && info?.version === 4 && isIPv4(info.ip)) {
+      v4 = info.ip;
+      showV4(v4);
+    }
+    if (!v4) showV4Fail(b || info ? M.noV4 : M.failed);
+    v6 = b ?? (info?.version === 6 && isIPv6(info.ip) ? info.ip : null);
+    set('v6', v6 ?? M.v6None);
+    $('v6').classList.remove('dim');
+    $('v6').classList.toggle('none', !v6);
+    v6Btn.hidden = !v6;
+    v6Btn.disabled = false;
+    set('checkedAt', fill(M.checkedAt, [new Intl.DateTimeFormat(lang, { hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date())]));
+
+    // 位置與業者
+    if (info) {
+      const name = (s: string | null) => (zh ? twPlace(s) : s);
+      const parts = placeLine([name(info.city), name(info.region), countryName(info.country)]);
+      set('place', parts.length ? parts.join(zh ? '，' : ', ') : M.unknown);
+      set('isp', info.org ? (info.asn ? fill(M.asn, [info.org, info.asn]) : info.org) : M.unknown);
+      set('ipTz', tzText(info.timezone) ?? M.unknown);
+    } else {
+      for (const id of ['place', 'isp', 'ipTz']) set(id, M.unknown);
+    }
+    if (typeof info?.latitude === 'number' && typeof info.longitude === 'number') showMap(info.latitude, info.longitude);
+    else hideMap();
+
+    // VPN 檢查：時區
+    const tzState = compareTimezones(deviceTz, info?.timezone);
+    if (tzState === 'same') check('tzCheck', 'ok', fill(M.tzSame, [tzText(deviceTz) ?? '']));
+    else if (tzState === 'diff') check('tzCheck', 'warn', fill(M.tzDiff, [tzText(info!.timezone) ?? '', tzText(deviceTz) ?? '']));
+    else check('tzCheck', 'none', M.tzUnknown);
+
+    // VPN 檢查：WebRTC（要先知道一般連線看到哪些 IP 才能比）；不 await，讓「重新查詢」馬上能按
+    rtcCheck(me, [v4, v6, info?.ip]);
+  }
+
+  async function rtcCheck(me: number, known: (string | null | undefined)[]) {
+    let stun: string[] | null = [];
+    try {
+      stun = await stunIps();
+    } catch {
+      stun = [];
+    }
+    if (me !== round) return; // 已經有新的一輪，舊結果不寫
+    if (stun === null) check('rtcCheck', 'ok', M.rtcOff);
+    else if (stun.length === 0) check('rtcCheck', 'none', M.rtcNone);
+    else {
+      const leaks = webrtcLeaks(stun, known);
+      if (leaks.length) check('rtcCheck', 'warn', fill(M.rtcLeak, [leaks.join(zh ? '、' : ', ')]));
+      else check('rtcCheck', 'ok', M.rtcOk);
+    }
+  }
+
+  // ── 這台裝置（不用連網，直接讀瀏覽器）──
+  async function device() {
+    const ua = parseUserAgent(navigator.userAgent, navigator.maxTouchPoints || 0);
+    set('browser', ua.browser ? `${ua.browser}${ua.version ? ` ${ua.version}` : ''}` : M.unknown);
+    let os = ua.os;
+    // Chrome 系可以問到真正的系統版本（UA 裡的 Windows、Mac、Android 版本都不準）
+    const uad = (navigator as any).userAgentData;
+    if (uad?.getHighEntropyValues) {
+      try {
+        const v = await uad.getHighEntropyValues(['platformVersion']);
+        os = osName(uad.platform, v.platformVersion) ?? os;
+      } catch {
+        /* 問不到就維持 UA 的結果 */
+      }
+    }
+    set('os', os ?? M.unknown);
+    const dpr = Math.round(window.devicePixelRatio * 100) / 100;
+    set('screen', fill(dpr === 1 ? M.screen : M.screenScale, [screen.width, screen.height, dpr]));
+    set('language', (navigator.languages?.length ? navigator.languages : [navigator.language]).slice(0, 3).join(', '));
+    set('deviceTz', tzText(deviceTz) ?? M.unknown);
+  }
+
+  $('again').addEventListener('click', () => run());
+  // 筆電換了 Wi-Fi 會先斷線再連上：連上時自動重查
+  window.addEventListener('online', () => run());
+  // 換地點時常是沿用之前開著的分頁，而且很多換網路的情況不會觸發 online：
+  // 離開超過 1 分鐘再回到這頁就自動重查，免得複製到上一個地點的 IP
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && Date.now() - lastRun > 60_000) run();
+  });
+  device();
+  run();
+</script>
+
+<style>
+  .tool {
+    padding-block: clamp(2rem, 5vw, 3.5rem) clamp(3rem, 6vw, 4.5rem);
+  }
+
+  .head {
+    max-width: var(--read);
+    margin-bottom: 1.75rem;
+  }
+
+  .crumb {
+    margin: 0 0 0.25rem;
+    font-weight: 700;
+  }
+
+  .lead {
+    margin: 0.5rem 0 0;
+    color: var(--slate);
+  }
+
+  /* IPv4 卡片：數字最大、複製鈕緊跟在下面 */
+  .ipcard {
+    padding: clamp(1.25rem, 4vw, 2.25rem);
+    display: grid;
+    gap: 0.75rem;
+    justify-items: start;
+  }
+
+  .label {
+    margin: 0;
+    font-weight: 700;
+    color: var(--slate);
+  }
+
+  .ip {
+    margin: 0;
+    font-weight: 700;
+    font-size: clamp(2.5rem, 1.25rem + 7vw, 5.25rem);
+    line-height: 1;
+    color: var(--navy);
+    letter-spacing: 0.01em;
+    overflow-wrap: anywhere;
+    user-select: all;
+  }
+
+  .ip.dim,
+  .v6.dim {
+    color: var(--slate);
+    opacity: 0.55;
+  }
+
+  /* 「14:05 查詢」：分頁開很久時看得出這是什麼時候的 IP */
+  .checked:not(:empty) {
+    margin-left: 0.6rem;
+    font-weight: 400;
+    font-size: var(--step--1);
+  }
+
+  .checked:not(:empty)::before {
+    content: '·';
+    margin-right: 0.6rem;
+  }
+
+  .ipcard[data-state='fail'] .ip {
+    color: var(--slate);
+  }
+
+  .err {
+    margin: 0;
+    color: var(--ember);
+    font-weight: 700;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 0.25rem;
+  }
+
+  .btn[disabled] {
+    opacity: 0.45;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .copymsg {
+    margin: 0;
+    min-height: 1.6em;
+    font-size: var(--step--1);
+    font-weight: 700;
+    color: var(--navy);
+  }
+
+  .v6row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 2px solid var(--rule);
+    width: 100%;
+  }
+
+  .v6label {
+    font-weight: 700;
+    color: var(--slate);
+  }
+
+  .v6 {
+    font-family: var(--font-num);
+    font-size: var(--step-1);
+    font-weight: 700;
+    color: var(--navy);
+    overflow-wrap: anywhere;
+    background: none;
+    padding: 0;
+  }
+
+  .v6.none {
+    font-family: inherit;
+    font-size: var(--step--1);
+    font-weight: 400;
+    color: var(--slate);
+  }
+
+  .mini {
+    min-height: 40px;
+    padding: 0.2rem 0.9rem;
+    border: 2px solid var(--navy);
+    border-radius: 8px;
+    background: var(--paper);
+    color: var(--navy);
+    font: inherit;
+    font-size: var(--step--1);
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .mini[hidden] {
+    display: none;
+  }
+
+  /* 下面三塊：電腦三欄、平板兩欄、手機一欄 */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    gap: 1.5rem;
+    margin-top: 1.75rem;
+    align-items: start;
+  }
+
+  .panel {
+    padding: clamp(1rem, 3vw, 1.5rem);
+  }
+
+  .panel h2 {
+    font-size: var(--step-1);
+    margin: 0 0 0.75rem;
+  }
+
+  .facts {
+    margin: 0;
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  .facts div {
+    display: grid;
+    gap: 0.1rem;
+  }
+
+  .facts dt {
+    font-size: var(--step--1);
+    color: var(--slate);
+  }
+
+  .facts dd {
+    margin: 0;
+    font-weight: 700;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+  }
+
+  .map {
+    margin-top: 1rem;
+  }
+
+  .map[hidden] {
+    display: none;
+  }
+
+  /* 地圖是腳本建立的元素，沒有 Astro 的樣式標記，要用 :global */
+  .map :global(iframe) {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border: 2px solid var(--navy);
+    border-radius: 8px;
+  }
+
+  .map :global(a) {
+    display: inline-block;
+    margin-top: 0.35rem;
+    font-size: var(--step--1);
+    font-weight: 700;
+  }
+
+  .small {
+    font-size: var(--step--1);
+    margin: 0.75rem 0 0;
+  }
+
+  .checks {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.9rem;
+  }
+
+  .checks li {
+    display: flex;
+    gap: 0.65rem;
+    align-items: flex-start;
+  }
+
+  .checks b {
+    display: block;
+  }
+
+  .checks .val {
+    display: block;
+    color: var(--slate);
+  }
+
+  /* 狀態小圓點：綠＝沒問題、橘＝要注意、灰＝無法判斷 */
+  .chip {
+    flex: none;
+    width: 0.9rem;
+    height: 0.9rem;
+    margin-top: 0.4rem;
+    border-radius: 50%;
+    background: var(--rule);
+  }
+
+  .checks li[data-state='ok'] .chip {
+    background: #1f8a4c;
+  }
+
+  .checks li[data-state='warn'] .chip {
+    background: var(--orange);
+  }
+
+  .checks li[data-state='warn'] .val {
+    color: var(--ember);
+    font-weight: 700;
+  }
+
+  .checks li[data-state='loading'] .chip {
+    animation: blink 1s steps(2, start) infinite;
+    background: var(--orange);
+  }
+
+  @keyframes blink {
+    to {
+      opacity: 0.2;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .checks li[data-state='loading'] .chip {
+      animation: none;
+    }
+  }
+</style>

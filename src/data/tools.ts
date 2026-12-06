@@ -102,6 +102,44 @@ export const tools: Tool[] = [
       ],
     },
   },
+  {
+    // XJack 到處遠端工作，每到新地點要把 IPv4 加進伺服器白名單（2026-12-06 開的工具）
+    slug: 'my-ip',
+    name: '我的 IP',
+    title: '我的 IP 是多少？查詢 IP 位址與位置，IPv4 一鍵複製',
+    description:
+      '免費查詢我的 IP：打開就顯示你現在的對外 IPv4 和 IPv6，一鍵複製貼到伺服器白名單（也能複製 /32 格式）。同時看 IP 所在位置、網路業者，檢查 VPN 有沒有生效、WebRTC 有沒有外洩真實 IP。',
+    blurb: '打開就是你的 IPv4，一鍵複製貼白名單，順便看位置和 VPN 有沒有生效。',
+    features: [
+      '打開就顯示現在的對外 IPv4，有網路支援也顯示 IPv6',
+      '一鍵複製 IP，或複製 /32 格式給雲端防火牆用',
+      'IP 所在城市、網路業者（含 AS 編號）、時區，附地圖',
+      'VPN 檢查：比對 IP 時區和裝置時區、測 WebRTC 有沒有外洩真實 IP',
+      '這台裝置的瀏覽器、作業系統、螢幕、語言',
+      '回到這頁或網路重新連上時自動重查，也能手動重新查詢',
+      '不記錄 IP、免註冊、手機電腦都能用',
+    ],
+    category: 'UtilitiesApplication',
+    image: '/images/tools/my-ip.jpg',
+    published: '2026-12-06',
+    updated: '2026-12-06',
+    en: {
+      name: 'What Is My IP',
+      title: 'What Is My IP Address? IPv4 & IPv6, Location and ISP, One-Click Copy',
+      description:
+        "Free IP lookup: open the page to see your current public IPv4 and IPv6 address, and copy it into a server allowlist with one click (or copy it as /32). It also shows your IP's location and internet provider, and checks whether your VPN is working and whether WebRTC leaks your real IP.",
+      blurb: 'Your IPv4 address right away, one click to copy for an allowlist, plus location and a VPN check.',
+      features: [
+        'Shows your current public IPv4 address, plus IPv6 if your network has it',
+        'Copy the IP with one click, or copy it as /32 for cloud firewalls',
+        "Your IP's city, internet provider (with AS number) and time zone, with a map",
+        "VPN check: compares the IP's time zone with your device's and tests for WebRTC leaks",
+        "This device's browser, operating system, screen and language",
+        'Checks again automatically when you come back to the page or reconnect, or on demand',
+        "Doesn't log your IP, no sign-up, works on phones and computers",
+      ],
+    },
+  },
 ];
 
 // 英文頁傳 lang 'en'，連到 /en/tools/...
