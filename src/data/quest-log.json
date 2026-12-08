@@ -1,5 +1,20 @@
 [
   {
+    "date": "2026-12-08",
+    "theme": "learning",
+    "model": "claude-sonnet-5-5",
+    "zh": {
+      "label": "古籍解讀：三頁經驗值",
+      "text": "找一本你手邊的書，認真讀完三頁，挑出其中一個你覺得最有趣的概念，再用自己的話講給今天遇到的第一個人聽，講不完整也沒關係。",
+      "reward": "智力 +3，口才經驗值 +50"
+    },
+    "en": {
+      "label": "Ancient Tome Quest: Three Pages of XP",
+      "text": "Grab any book nearby and read three pages. Pick one idea that caught your attention and explain it in your own words to the first person you meet today. A messy explanation still counts!",
+      "reward": "Intellect +3, Speech XP +50"
+    }
+  },
+  {
     "date": "2026-12-07",
     "theme": "running",
     "model": "claude-sonnet-5-5",
