@@ -1,5 +1,20 @@
 [
   {
+    "date": "2026-12-09",
+    "theme": "startup",
+    "model": "claude-sonnet-5-5",
+    "zh": {
+      "label": "擊殺拖延副本魔王",
+      "text": "挑出一件你拖了超過一個月的小事，例如回一封信、改一個小錯字或退一件東西，設十五分鐘計時器，現在就把它做完。",
+      "reward": "拖延魔王討伐成就 +1，輕鬆感 +50"
+    },
+    "en": {
+      "label": "Slay the Procrastination Boss",
+      "text": "Pick one small task you've put off for over a month, like replying to a message or fixing a typo. Set a 15-minute timer and finish it right now.",
+      "reward": "Boss Slain +1, Relief +50"
+    }
+  },
+  {
     "date": "2026-12-08",
     "theme": "learning",
     "model": "claude-sonnet-5-5",
