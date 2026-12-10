@@ -1,5 +1,20 @@
 [
   {
+    "date": "2026-12-10",
+    "theme": "ai",
+    "model": "claude-sonnet-5-5",
+    "zh": {
+      "label": "組隊副本：AI 小助手",
+      "text": "打開任何一個 AI 聊天工具，請它用三句話教你一個你一直想懂的小知識，再請它幫你把今天最煩的一件瑣事（例如列購物清單或擬一則訊息）整理好。",
+      "reward": "智慧經驗值 +50，省時 Buff 一小時"
+    },
+    "en": {
+      "label": "Party Up: Your AI Sidekick",
+      "text": "Open any AI chat tool and ask it to teach you something you have always been curious about in three sentences. Then have it handle one annoying chore, like a shopping list or a draft message.",
+      "reward": "+50 Wisdom XP, 1-hour Time Saver buff"
+    }
+  },
+  {
     "date": "2026-12-09",
     "theme": "startup",
     "model": "claude-sonnet-5-5",
