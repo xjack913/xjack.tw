@@ -1,5 +1,20 @@
 [
   {
+    "date": "2026-12-11",
+    "theme": "family",
+    "model": "claude-sonnet-5-5",
+    "zh": {
+      "label": "營火夜話：一起煮一碗宵夜",
+      "text": "今天找一位家人或朋友，一起動手做一道簡單的小點心或熱飲，過程中邊做邊聊聊最近一件開心的小事，做完再一起慢慢吃完。",
+      "reward": "溫暖值 +20，友情經驗 +15"
+    },
+    "en": {
+      "label": "Campfire Chat: Cook a Snack Together",
+      "text": "Invite a family member or friend to make a simple snack or warm drink together today. Chat about one happy little thing from your week while you cook, then enjoy it slowly.",
+      "reward": "Warmth +20, Friendship XP +15"
+    }
+  },
+  {
     "date": "2026-12-10",
     "theme": "ai",
     "model": "claude-sonnet-5-5",
