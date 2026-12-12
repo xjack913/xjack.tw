@@ -1,5 +1,20 @@
 [
   {
+    "date": "2026-12-12",
+    "theme": "gaming",
+    "model": "claude-sonnet-5-5",
+    "zh": {
+      "label": "傳說任務:一杯水的補給",
+      "text": "今天在三個不同時間點各喝一杯完整的水,每喝完一杯就在紙上畫一個勾,晚上睡前看看能不能集滿三個勾。",
+      "reward": "生命值回滿,精力 +15"
+    },
+    "en": {
+      "label": "Legendary Quest: Triple Hydration Run",
+      "text": "Drink three full glasses of water at three different times today, and tick a box on paper after each one. Try to collect all three ticks before bedtime.",
+      "reward": "Full HP restored, Energy +15"
+    }
+  },
+  {
     "date": "2026-12-11",
     "theme": "family",
     "model": "claude-sonnet-5-5",
