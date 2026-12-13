@@ -1,5 +1,20 @@
 [
   {
+    "date": "2026-12-13",
+    "theme": "running",
+    "model": "claude-sonnet-5-5",
+    "zh": {
+      "label": "坐騎養成：腳踝與肩膀暖身",
+      "text": "今天找個空檔，花五分鐘轉轉腳踝、甩甩手臂、伸展小腿與肩膀，動作慢慢來，感覺舒服就好，做完深呼吸三次。",
+      "reward": "柔軟度 +10，僵硬 -5"
+    },
+    "en": {
+      "label": "Mount Training: Stretch and Shake Out",
+      "text": "Take five minutes today to roll your ankles, swing your arms, and stretch your calves and shoulders. Go slow, stop if it feels off, then finish with three deep breaths.",
+      "reward": "Flexibility +10, Stiffness -5"
+    }
+  },
+  {
     "date": "2026-12-12",
     "theme": "gaming",
     "model": "claude-sonnet-5-5",
