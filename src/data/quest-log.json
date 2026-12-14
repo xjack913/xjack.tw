@@ -1,5 +1,20 @@
 [
   {
+    "date": "2026-12-14",
+    "theme": "learning",
+    "model": "claude-sonnet-5-5",
+    "zh": {
+      "label": "傳道授業：五分鐘小講堂",
+      "text": "今天挑一個你剛學到或一直好奇的小概念，用自己的話整理成三句話，講給家人、朋友或對著鏡子聽。對方若能聽懂，就代表你真的學會了。",
+      "reward": "智慧 +10，講師稱號一日體驗"
+    },
+    "en": {
+      "label": "Class Is in Session: The 5-Minute Lecture",
+      "text": "Pick one small idea you just learned or have been curious about, explain it in three sentences, and tell it to a friend, a family member, or your mirror. If they get it, you got it.",
+      "reward": "Intellect +10, Temporary Teacher Title"
+    }
+  },
+  {
     "date": "2026-12-13",
     "theme": "running",
     "model": "claude-sonnet-5-5",
