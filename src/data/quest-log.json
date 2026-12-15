@@ -1,5 +1,20 @@
 [
   {
+    "date": "2026-12-15",
+    "theme": "startup",
+    "model": "claude-sonnet-5-5",
+    "zh": {
+      "label": "使用者訪談：一個好問題",
+      "text": "挑一位用過你作品、服務或點子的人，問他：「上一次你遇到什麼麻煩，是我可以幫上忙的？」問完先別解釋，只把答案記下來。",
+      "reward": "洞察力 +15，好奇心 +10"
+    },
+    "en": {
+      "label": "User Interview: One Good Question",
+      "text": "Pick someone who has used your work, service, or idea and ask: \"What was the last thing that frustrated you that I could help with?\" Don't defend or explain. Just write down the answer.",
+      "reward": "Insight +15, Curiosity +10"
+    }
+  },
+  {
     "date": "2026-12-14",
     "theme": "learning",
     "model": "claude-sonnet-5-5",
