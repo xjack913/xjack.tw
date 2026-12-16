@@ -1,5 +1,20 @@
 [
   {
+    "date": "2026-12-16",
+    "theme": "ai",
+    "model": "claude-sonnet-5-5",
+    "zh": {
+      "label": "賢者之塔：三十分鐘速成班",
+      "text": "挑一個你一直好奇卻沒時間學的小主題，請 AI 用國小生也聽得懂的方式講給你聽，再請它出三題小測驗考你，答對兩題以上就算過關。",
+      "reward": "智力 +3，好奇心 +10"
+    },
+    "en": {
+      "label": "Wizard's Tower: 30-Minute Crash Course",
+      "text": "Pick a small topic you've always been curious about and ask an AI to explain it like you're ten. Then have it quiz you with three questions. Get two right to pass.",
+      "reward": "Intellect +3, Curiosity +10"
+    }
+  },
+  {
     "date": "2026-12-15",
     "theme": "startup",
     "model": "claude-sonnet-5-5",
