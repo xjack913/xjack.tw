@@ -1,5 +1,20 @@
 [
   {
+    "date": "2026-12-17",
+    "theme": "family",
+    "model": "claude-sonnet-5-5",
+    "zh": {
+      "label": "營火夜談：十分鐘無手機時光",
+      "text": "今天挑一個家人或朋友，約好十分鐘，雙方把手機都收進抽屜，然後輪流分享今天最有趣和最累的一件事，聽的人不打斷。",
+      "reward": "默契值 +20，好心情 +10"
+    },
+    "en": {
+      "label": "Campfire Chat: Ten Phone-Free Minutes",
+      "text": "Pick a family member or friend and agree on ten minutes with phones tucked away. Take turns sharing the funniest and the most tiring moment of your day, and no interrupting.",
+      "reward": "Bond +20, Good Mood +10"
+    }
+  },
+  {
     "date": "2026-12-16",
     "theme": "ai",
     "model": "claude-sonnet-5-5",
