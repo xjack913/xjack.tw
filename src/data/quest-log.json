@@ -1,5 +1,20 @@
 [
   {
+    "date": "2026-12-18",
+    "theme": "gaming",
+    "model": "claude-sonnet-5-5",
+    "zh": {
+      "label": "背包大掃除副本",
+      "text": "挑一個抽屜、包包或手機相簿，限時十五分鐘，清出至少五樣不再需要的東西，丟掉、回收或送人都算過關。",
+      "reward": "空間 +5，輕盈感 +10"
+    },
+    "en": {
+      "label": "Dungeon: The Overstuffed Backpack",
+      "text": "Pick one drawer, bag, or photo album and set a 15-minute timer. Clear out at least five things you no longer need by tossing, recycling, or giving them away.",
+      "reward": "+5 Space, +10 Lightness"
+    }
+  },
+  {
     "date": "2026-12-17",
     "theme": "family",
     "model": "claude-sonnet-5-5",
