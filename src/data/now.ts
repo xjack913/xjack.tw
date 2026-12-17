@@ -1,5 +1,5 @@
 // 首頁「任務日誌」（原本的「最近在忙」）。每次有大變化就改這裡，並更新 nowUpdated。
-// kind：主線任務／支線任務／每週任務／長期任務／休閒活動
+// kind：主線任務／裝備製作／支線任務／每週任務／長期任務／休閒活動
 // en：英文首頁用，欄位跟中文一一對應（text 一樣可以放連結）；nowUpdated 中英共用
 
 export interface Quest {
@@ -10,7 +10,7 @@ export interface Quest {
   en?: { kind?: string; label?: string; text?: string; progress?: string };
 }
 
-export const nowUpdated = '2026.10.27';
+export const nowUpdated = '2026.12.17';
 
 export const now: Quest[] = [
   {
@@ -23,6 +23,18 @@ export const now: Quest[] = [
       label: 'RQ RunningQuotient: year 11',
       text: '"Kuo-Feng Hsu × AI," our AI coach, went live for our 10th anniversary. Next up: clearing the 500-plus quests on my to-do list, one at a time.',
       progress: 'In progress',
+    },
+  },
+  {
+    kind: '裝備製作',
+    label: '從一步到一場馬拉松',
+    text: '這次做了兩件跑步裝備。用<a href="/projects/#form-camera">跑姿相機</a>把一步拆成幾十格，再用<a href="/projects/#race-simulator">RQ 賽道模擬器</a>讓分身去跑完 42.195 公里。',
+    progress: '兩件都能玩了',
+    en: {
+      kind: 'Crafting',
+      label: 'From one stride to a marathon',
+      text: 'I made two pieces of running gear. Break down a single stride frame by frame with <a href="/en/projects/#form-camera">RQ Form Camera</a>, then send your avatar out for all 42.195 km with <a href="/en/projects/#race-simulator">RQ Race Simulator</a>.',
+      progress: 'Both ready to try',
     },
   },
   {

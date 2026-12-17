@@ -41,13 +41,17 @@ export interface Project {
   image?: string;
   imageAlt?: string;
   featured?: boolean;
+  related?: string[];
+  /** 其他作品連到這件裝備時，顯示在名稱前的用途。 */
+  use?: string;
   /** 英文版（英文首頁、英文裝備頁用）；period 是年份不用翻，status 走 statusLabelFor */
-  en?: { name?: string; summary?: string; flavor?: string; urlLabel?: string; imageAlt?: string };
+  en?: Partial<Pick<Project, 'name' | 'summary' | 'flavor' | 'url' | 'urlLabel' | 'image' | 'imageAlt' | 'use'>>;
 }
 
 export const projects: Project[] = [
   {
     id: 'rq',
+    related: ['form-camera', 'race-simulator'],
     name: 'RQ 跑力',
     period: '2016 —',
     status: '進行中',
@@ -69,6 +73,55 @@ export const projects: Project[] = [
       urlLabel: 'Visit RQ RunningQuotient (in Chinese)',
       imageAlt:
         'RQ RunningQuotient card: 2013 Runlevel calculator launched, 2016 co-founded, 2019 second-gen real-time Runlevel, 2023 over 100,000 sign-ups, 2026 10th anniversary',
+    },
+  },
+  {
+    id: 'form-camera',
+    name: '跑姿相機',
+    period: '2026 —',
+    status: '進行中',
+    quality: 'epic',
+    use: '回看一步',
+    related: ['race-simulator'],
+    summary: '落地那一刻，腳踝剛好在膝蓋下方嗎？用手機從側面拍一段，逐格回放，停在腳碰到地面的瞬間，自己畫線、量角度。手邊沒影片，也能先玩內建示範。',
+    flavor: '跑一秒，倒帶十幾次。',
+    url: 'https://formcamera.runningquotient.com/zh-tw/',
+    urlLabel: '看跑姿示範、下載 App',
+    image: '/images/projects/form-camera.jpg',
+    imageAlt: '跑姿相機示範停在第 43 格，用手畫線標出小腿角度。',
+    en: {
+      name: 'RQ Form Camera',
+      use: 'One stride',
+      summary: 'Where’s your ankle in relation to your knee when your foot hits the ground? Film a few strides from the side, find that frame and draw lines to measure angles. No footage handy? Try the built-in demo.',
+      flavor: 'One second of running. A dozen replays.',
+      url: 'https://formcamera.runningquotient.com/en/',
+      urlLabel: 'Watch the demo and get the app',
+      image: '/images/projects/form-camera-en.jpg',
+      imageAlt: 'RQ Form Camera paused at frame 43 with a hand-drawn line marking the angle of the lower leg.',
+    },
+  },
+  {
+    id: 'race-simulator',
+    name: 'RQ 賽道模擬器',
+    period: '2026 —',
+    status: '進行中',
+    quality: 'epic',
+    use: '預跑一場',
+    related: ['form-camera'],
+    summary: '臺北馬跑到第 30 公里，前面還有什麼坡？誰都能免費逛賽道。有跑力的 RQ 白金會員還能用自己的訓練資料，照真實時間模擬一場比賽，揪朋友上線加油。',
+    flavor: '分身在跑，真人在加油。',
+    url: 'https://race.runningquotient.com/',
+    urlLabel: '挑一條賽道逛逛',
+    image: '/images/projects/race-simulator.jpg',
+    imageAlt: 'RQ 賽道模擬器的四位跑者在臺北 101 前起跑。',
+    en: {
+      name: 'RQ Race Simulator',
+      use: 'A whole race',
+      summary: 'You’re 30 km into the Taipei Marathon. What hills are still ahead? Anyone can explore the course for free. RQ Premium members with a Runlevel can use their training data to simulate a race in real time and invite friends to cheer them on.',
+      flavor: 'Your avatar does the running. The cheers are real.',
+      url: 'https://race.runningquotient.com/?lang=en',
+      urlLabel: 'Explore a course',
+      imageAlt: 'Four runners in front of Taipei 101 in RQ Race Simulator.',
     },
   },
   {

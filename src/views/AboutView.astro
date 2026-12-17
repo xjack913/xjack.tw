@@ -9,6 +9,7 @@ import WorkWithMe from '../components/WorkWithMe.astro';
 import { person, links, trackRq } from '../data/site';
 import { getPosts, postUrl, tagUrl, topicTags } from '../lib/blog';
 import { profile, story, beliefs, introEn } from '../data/about';
+import { projects } from '../data/projects';
 import { media, mediaKindFor } from '../data/media';
 import { education, publications, patents } from '../data/academic';
 import { localePath, type Lang } from '../i18n/lang';
@@ -63,6 +64,11 @@ const topicParts = tParts(lang, 'aboutTopic');
 // name：主題的顯示名稱（英文缺名時由 Tx 標示），只有 kind 'tag' 有
 type Reading = { href: string; kind: 'post' | 'tag' | 'page'; text: string; label: string; name?: Localized; field?: string };
 const readingLink = (href: string): Reading => {
+  const project = projects.find((p) => href === `/projects/#${p.id}`);
+  if (project) {
+    const label = pick(project, 'name', lang).value;
+    return { href: `${localePath(lang, '/projects/')}#${project.id}`, kind: 'page', text: label, label };
+  }
   const post = posts.find((p) => postUrl(p) === href);
   const tag = tags.find((t) => decodeURI(tagUrl(t)) === href);
   const page = pages[href];

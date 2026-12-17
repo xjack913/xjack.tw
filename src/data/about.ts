@@ -36,7 +36,7 @@ export const profile: ProfileItem[] = [
   },
 ];
 
-// reading：每章底下的「延伸閱讀」，填站內網址（文章、主題頁、桐爸日記），標題建置時自動帶出；網址打錯建置會失敗。
+// reading：每章底下的「延伸閱讀」，填站內網址（文章、主題頁、裝備、桐爸日記），標題建置時自動帶出；網址打錯建置會失敗。
 // 讓搜尋引擎和 AI 從這頁順著連到對應的文章（2026-11-09 SEO／GEO 檢查）
 // en.heading 的章名照遊戲關卡：新手村 Starting Zone、轉職 Class Change、解鎖新職業 New Class Unlocked；
 // en.paragraphs 段數不必跟中文一樣
@@ -70,11 +70,14 @@ export const story: Chapter[] = [
       '/blog/tag/全馬PB班/',
       '/blog/b-201702-garminpb-2017/',
       '/blog/b-201711-2017pb-15301/',
+      '/projects/#form-camera',
+      '/projects/#race-simulator',
     ],
     paragraphs: [
       '2013 年底，我跟國峰一起做了「跑力計算器」；2014 年，我從博士班休學去創業。那時候的我，是連操場一圈都跑不完、400 公尺就喘到懷疑人生的工程師宅宅。',
       '2016 年 3 月 15 日，我跟徐國峰、羅譽寅兩位教練一起創立 RQ 跑力。當年只是想幫國峰寫個程式算跑力，沒想到這功能寫成了一家公司。後來辦了 Garmin 全馬 PB 班、獨家代理 STRYD、把訓練營搬到線上，一路打到十週年，十幾萬跑者用過。',
       '搞懂科學化訓練之後，我的半馬從第一場的 3 小時 15 分，進步到 1 小時 53 分。人生第一場全馬是 2017 年的渣打，5 小時 09 分，在寒流裡跑完。',
+      '跑了五個多小時，每一步踩在地上的時間卻只有零點幾秒。後來我做了兩件跑步裝備，剛好一件看一步，一件看一場。用跑姿相機，可以停在腳落地的那一格。換成 RQ 賽道模擬器，就讓分身照著我的跑力，花上好幾個小時跑完一場馬拉松。',
     ],
     en: {
       heading: 'Class Change: Leaving the PhD to Start a Company',
@@ -82,6 +85,7 @@ export const story: Chapter[] = [
         "At the end of 2013, Kuo-Feng and I built the Runlevel calculator. In 2014 I took leave from my PhD program to start a company. Back then I was a nerdy engineer who couldn't run a single lap of the track. 400 meters and I was gasping and questioning my life choices.",
         'On March 15, 2016, I co-founded RQ RunningQuotient with Coach Kuo-Feng Hsu and Coach Lo U Ian. I just wanted to write Kuo-Feng a program to calculate Runlevel, and that one feature turned into a company. Then came the Garmin Marathon PB Class, the exclusive STRYD distributorship, and our training camps moving online. We fought our way to our 10th anniversary, and well over 100,000 runners have used RQ.',
         'Once I figured out science-based training, my half marathon went from 3 hours 15 minutes in my first race to 1 hour 53 minutes. My first full marathon was the 2017 Taipei Standard Chartered Marathon: 5 hours 9 minutes, run in the middle of a cold snap.',
+        'Over five hours of running, yet each foot spent only a fraction of a second on the ground per step. I’ve since built two pieces of running gear, one for a single stride and one for a whole race. With RQ Form Camera I can freeze the frame where my foot touches down. With RQ Race Simulator I can watch my avatar spend hours running a marathon at my Runlevel.',
       ],
     },
   },
