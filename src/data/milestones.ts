@@ -22,6 +22,8 @@ export interface Milestone {
   short?: string;
   text?: string;
   link?: string;
+  /** 作品首次上線時填裝備 id，時間軸和裝備卡用它互連、共用日期。 */
+  launchOf?: string;
   linkLabel?: string;
   major?: boolean;
   lap?: boolean;
@@ -1746,6 +1748,34 @@ export const milestones: Milestone[] = [
       title: 'My personal site moved out',
       text: 'xjack.tw moved off the RQ website system and became a standalone personal site, with all my old posts moving along with it.',
       linkLabel: "You're here",
+    },
+  },
+  // 台灣 App Store 版本紀錄（id6842426719）1.0 與 Google Play（com.runningquotient.formcamera）商店列出的發行日。
+  {
+    date: '2026-12-05',
+    cat: 'rq',
+    title: '跑姿相機上架',
+    text: '跑過鏡頭只要一秒，想看清楚腳怎麼落地，這一秒可有得看了。用跑姿相機把影片放慢，一格一格往回找，跑者跟教練就能對著同一個畫面畫線、量角度。',
+    launchOf: 'form-camera',
+    linkLabel: '回看一步｜跑姿相機',
+    en: {
+      title: 'RQ Form Camera launches',
+      text: 'It takes a second to run past a camera. There’s a lot to see in that second. I built slow motion, frame-by-frame playback and angle measurements into RQ Form Camera so a runner and coach can pause on the same frame and talk through the landing.',
+      linkLabel: 'One stride · RQ Form Camera',
+    },
+  },
+  // 依 RQ「正式上線版本紀錄」2026-12-15 第 7 項及當日開跑紀錄。12/13 是獨立站開始部署的日期。
+  {
+    date: '2026-12-15',
+    cat: 'rq',
+    title: 'RQ 賽道模擬器上線',
+    text: '十天前，我把一步拆成一格一格。這次想讓世界各地的跑者都能跑一次臺北馬，就做了 21 種語言的賽道模擬器。分身照著你的跑力，一公里一公里跑，朋友還能在線上幫你加油。',
+    launchOf: 'race-simulator',
+    linkLabel: '預跑一場｜RQ 賽道模擬器',
+    en: {
+      title: 'RQ Race Simulator goes live',
+      text: 'Ten days earlier I’d broken a single stride down into frames. This time I wanted runners around the world to experience the Taipei Marathon, so I built a race simulator in 21 languages. Your avatar runs the course in real time using your Runlevel, and friends can cheer you on online.',
+      linkLabel: 'A whole race · RQ Race Simulator',
     },
   },
 ];

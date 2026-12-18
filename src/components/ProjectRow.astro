@@ -2,6 +2,8 @@
 // 裝備卡：像魔獸世界的物品說明框（品質標籤、取得時間、說明、最底下一行小字）
 import Tx from './Tx.astro';
 import { projects, qualityLabelFor, statusLabelFor, type Project } from '../data/projects';
+import { milestones } from '../data/milestones';
+import { formatMilestoneDate } from '../lib/milestones';
 import { trackRq } from '../data/site';
 import { localePath, type Lang } from '../i18n/lang';
 import { isZhTarget, pick } from '../i18n/localize';
@@ -16,6 +18,7 @@ interface Props {
 }
 const { project: p, compact = false, level = 3, lang = 'zh' } = Astro.props;
 const en = lang === 'en';
+const launch = milestones.find((m) => m.launchOf === p.id);
 // 英文缺值時退回中文並標 data-missing-en（check-i18n 會列出來）
 const f = (key: 'name' | 'summary' | 'flavor' | 'urlLabel') => pick(p, key, lang);
 const field = (key: string) => `projects[${p.id}].${key}`;
@@ -57,7 +60,11 @@ const hreflang = url && isZhTarget(lang, urlLabel, href) ? 'zh-Hant-TW' : undefi
   <div class="text">
     <p class="meta">
       <span class:list={['quality', p.quality]}>{qualityLabelFor(lang)[p.quality]}</span>
-      <span class="num period">{p.period}</span>
+      {launch ? (
+        <a class="launch" href={`${localePath(lang, '/timeline/')}#${p.id}`}>
+          {t(lang, 'gearLaunch')} <time class="num" datetime={launch.date}>{formatMilestoneDate(launch.date)}</time>
+        </a>
+      ) : <span class="num period">{p.period}</span>}
       <span class="status">{statusLabelFor(lang, p.status)}</span>
     </p>
     <Heading class="name"><Tx v={f('name')} field={field('name')} /></Heading>
@@ -149,6 +156,11 @@ const hreflang = url && isZhTarget(lang, urlLabel, href) ? 'zh-Hant-TW' : undefi
     font-size: 1.3rem;
     font-weight: 700;
     color: var(--navy);
+  }
+
+  .launch {
+    font-size: var(--step--1);
+    font-weight: 700;
   }
 
   .status {

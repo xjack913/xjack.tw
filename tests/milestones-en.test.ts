@@ -24,7 +24,7 @@ test('有 short 的都有 en.short', () => {
 });
 
 test('有 linkLabel 的都有 en.linkLabel', () => {
-  for (const m of scope) if (m.link && m.linkLabel) assert.ok(m.en?.linkLabel, `${m.date}「${m.title}」缺 en.linkLabel`);
+  for (const m of scope) if (m.linkLabel) assert.ok(m.en?.linkLabel, `${m.date}「${m.title}」缺 en.linkLabel`);
 });
 
 test('en 各欄位不含中日韓文字', () => {

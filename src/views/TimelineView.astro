@@ -29,6 +29,7 @@ const filters = Object.entries(categories).filter(([k]) => used.has(k as Milesto
 const resolve = await legacyLinkMap();
 // 站內連結有英文版的換成英文網址（首頁；第二期起冒險日誌文章也有英文介面，內文仍是中文）
 const hrefOf = (m: Milestone) => {
+  if (m.launchOf) return `${localePath(lang, '/projects/')}#${m.launchOf}`;
   if (!m.link) return undefined;
   const href = trackRq(resolve(m.link)!);
   return href.startsWith('/') ? localePath(lang, href) : href;
@@ -81,13 +82,13 @@ const field = (m: Milestone, key: string) => `milestones[${m.date}].${key}`;
                 // （連到 /en/blog/… 英文介面的不標，見 isZhTarget）
                 const zhTarget = isZhTarget(lang, label, href);
                 return (
-                  <li class:list={['ach', { major: m.major }]} data-cat={m.cat}>
+                  <li id={m.launchOf} class:list={['ach', { major: m.major }]} data-cat={m.cat}>
                     <span class="badge" aria-hidden="true">
                       <AchIcon cat={m.cat} />
                     </span>
                     <div class="body">
                       <p class="meta">
-                        <time class="num">{formatMilestoneDate(m.date)}</time>
+                        <time class="num" datetime={m.date}>{formatMilestoneDate(m.date)}</time>
                         <span class="cat">{categories[m.cat]}</span>
                         {m.major && <span class="quality legendary">{t(lang, 'timelineLegendary')}</span>}
                       </p>
