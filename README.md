@@ -22,11 +22,14 @@ push 到 `main` 之後，GitHub Actions 會自動建置並部署到 GitHub Pages
 ## 本機開發
 
 ```bash
-npm install
+npm ci --ignore-scripts
+npm test
 npm run dev
 ```
 
-需要 Node.js 22.23 以上。
+需要 Node.js 22.23.4 以上，部署使用 Node.js 24。開發伺服器僅供本機使用。
+
+SVGO 4.1.0 仍指定 css-what 7，暫時用 `overrides` 把 SVGO 及其相依套件用的 css-what 固定在 8.1.0。等上游支援修補版後，移除這項設定並用 `npm ls css-what --all`、`npm test` 和 `npm run build` 確認。
 
 ## 文章搬家
 
