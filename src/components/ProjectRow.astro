@@ -3,6 +3,8 @@
 import Tx from './Tx.astro';
 import { projects, qualityLabelFor, statusLabelFor, type Project } from '../data/projects';
 import { milestones } from '../data/milestones';
+import { stories } from '../data/stories';
+import { getComics } from '../lib/tongdad';
 import { formatMilestoneDate } from '../lib/milestones';
 import { trackRq } from '../data/site';
 import { localePath, type Lang } from '../i18n/lang';
@@ -19,8 +21,12 @@ interface Props {
 const { project: p, compact = false, level = 3, lang = 'zh' } = Astro.props;
 const en = lang === 'en';
 const launch = milestones.find((m) => m.launchOf === p.id);
+const history = compact ? [] : milestones.filter((m) => m.gear === p.id);
+const story = !compact && stories.find((s) => s.projects.includes(p.id));
 // 英文缺值時退回中文並標 data-missing-en（check-i18n 會列出來）
 const f = (key: 'name' | 'summary' | 'flavor' | 'urlLabel') => pick(p, key, lang);
+const summary = f('summary');
+if (summary.value.includes('{count}')) summary.value = summary.value.replace('{count}', String((await getComics()).length));
 const field = (key: string) => `projects[${p.id}].${key}`;
 const related = p.related?.map((id) => {
   const target = projects.find((project) => project.id === id);
@@ -34,8 +40,13 @@ const urlLabel = p.urlLabel ? f('urlLabel') : { value: t(lang, 'gearGo'), fallba
 const Heading = `h${level}`;
 const url = (en && p.en?.url) || p.url;
 const external = url && !url.startsWith('/');
-// 站內的冒險日誌、桐爸日記有英文介面（文章、漫畫仍是中文），英文頁改連 /en/blog/、/en/tongdad/；其他網址照原樣
-const href = url?.startsWith('/blog/') || url?.startsWith('/tongdad/') ? localePath(lang, url) : trackRq(url);
+// 先取對應語言的路徑，再接上頁內錨點（例如首頁的今日任務）。
+const projectUrl = (url: string) => {
+  if (!url.startsWith('/')) return trackRq(url);
+  const [path, hash] = url.split('#');
+  return localePath(lang, path) + (hash ? '#' + hash : '');
+};
+const href = url && projectUrl(url);
 // 英文頁連到中文網站（英文 urlLabel 以「(in Chinese)」結尾，或缺英文退回中文）：連結標 hreflang，跟成就頁同一套規則；
 // 連到英文介面（/en/…）的不標
 const hreflang = url && isZhTarget(lang, urlLabel, href) ? 'zh-Hant-TW' : undefined;
@@ -68,7 +79,7 @@ const hreflang = url && isZhTarget(lang, urlLabel, href) ? 'zh-Hant-TW' : undefi
       <span class="status">{statusLabelFor(lang, p.status)}</span>
     </p>
     <Heading class="name"><Tx v={f('name')} field={field('name')} /></Heading>
-    <p class="summary"><Tx v={f('summary')} field={field('summary')} /></p>
+    <p class="summary"><Tx v={summary} field={field('summary')} /></p>
     {
       p.flavor && !compact && (
         <p class="flavor">
@@ -87,13 +98,19 @@ const hreflang = url && isZhTarget(lang, urlLabel, href) ? 'zh-Hant-TW' : undefi
           >
             <Tx v={urlLabel} field={field('urlLabel')} />
           </a>
+          {p.links?.map((link) => {
+            const linkHref = projectUrl(link.url);
+            const outside = !linkHref.startsWith('/');
+            return <a href={linkHref} target={outside ? '_blank' : undefined} rel={outside ? 'noopener' : undefined}
+              hreflang={outside && en && link.en.endsWith('(in Chinese)') ? 'zh-Hant-TW' : undefined}>{link[lang]}</a>;
+          })}
         </p>
       )
     }
     {
-      related && related.length > 0 && (
+      (related?.length || history.length || story) && (
         <ul class="related">
-          {related.map((target) => (
+          {related?.map((target) => (
             <li>
               {target.use && <Tx v={pick(target, 'use', lang)} field={`projects[${target.id}].use`} />}
               <a href={`${localePath(lang, '/projects/')}#${target.id}`}>
@@ -101,6 +118,10 @@ const hreflang = url && isZhTarget(lang, urlLabel, href) ? 'zh-Hant-TW' : undefi
               </a>
             </li>
           ))}
+          {history.map((m) => (
+            <li>{t(lang, 'gearHistory')}<a href={`${localePath(lang, '/timeline/')}#${m.id}`}>{pick(m, 'title', lang).value}</a></li>
+          ))}
+          {story && <li>{t(lang, 'storyLink')}<a href={`${localePath(lang, '/timeline/')}#${story.id}`}>{story[lang]}</a></li>}
         </ul>
       )
     }
@@ -144,6 +165,8 @@ const hreflang = url && isZhTarget(lang, urlLabel, href) ? 'zh-Hant-TW' : undefi
     background: var(--mist);
   }
 
+  #free-tools .shot img { aspect-ratio: 1200 / 750; }
+
   .meta {
     display: flex;
     flex-wrap: wrap;
@@ -180,6 +203,9 @@ const hreflang = url && isZhTarget(lang, urlLabel, href) ? 'zh-Hant-TW' : undefi
   }
 
   .go {
+    display: flex;
+    gap: 0.45rem 1.2rem;
+    flex-wrap: wrap;
     font-weight: 700;
     margin: 0;
   }
@@ -199,7 +225,7 @@ const hreflang = url && isZhTarget(lang, urlLabel, href) ? 'zh-Hant-TW' : undefi
   .related a {
     margin-inline-start: 0.5em;
     font-weight: 700;
-    display: inline-block;
+    overflow-wrap: anywhere;
   }
 
   @media (max-width: 760px) {

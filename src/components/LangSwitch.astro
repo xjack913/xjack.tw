@@ -29,6 +29,18 @@ const target = switchTarget(Astro.url.pathname);
   }
 </div>
 
+<script>
+  // 時間軸和裝備的中英文錨點一致，切換語言時保留所在的故事或作品。
+  if (/^\/(en\/)?(timeline|projects)\/$/.test(location.pathname)) {
+    const links = document.querySelectorAll<HTMLAnchorElement>('.lang-switch a');
+    const syncHash = () => {
+      for (const link of links) link.hash = location.hash;
+    };
+    syncHash();
+    window.addEventListener('hashchange', syncHash);
+  }
+</script>
+
 <style>
   .lang-switch {
     display: inline-flex;

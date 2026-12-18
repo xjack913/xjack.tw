@@ -111,6 +111,8 @@ export const ui = {
     // ── 裝備卡 ──
     gearGo: '看看',
     gearLaunch: '上線成就',
+    storyLink: '故事',
+    gearHistory: '成就',
     // ── 裝備頁（Task 7）：中文值就是 /projects/ 現在的字，改了中文頁就會變 ──
     gearHeading: '裝備欄',
     gearIntro: '這些是我一路打造出來、你現在就點得到的東西。有工作做的、陪家人做的，也有純粹自己好玩做的。品質是我自己評的，傳說級只有一件。',
@@ -310,6 +312,8 @@ export const ui = {
     fbFollow: 'Follow',
     gearGo: 'Take a look',
     gearLaunch: 'Launch milestone',
+    storyLink: 'Story',
+    gearHistory: 'Milestones',
     gearHeading: 'Gear',
     gearIntro: "Everything here is something I crafted along the way, and you can click on all of it right now. Some I built for work, some with my family, and some purely for fun. I rated the quality myself, and there's only one Legendary.",
     gearNote: 'Most of the sites these link to are in Chinese.',

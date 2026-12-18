@@ -1,0 +1,71 @@
+---
+import AchIcon from './AchIcon.astro';
+import { stories, storySteps } from '../data/stories';
+import { localePath, type Lang } from '../i18n/lang';
+import { formatMilestoneDate } from '../lib/milestones';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+---
+
+<section class="stories">
+  <h2>{lang === 'en' ? 'Stories behind the achievements' : '成就背後的故事'}</h2>
+  <div class="paths">
+    {stories.map((story) => {
+      const steps = storySteps(story);
+      return (
+        <details id={story.id}>
+          <summary>
+            <span class="symbol"><AchIcon cat={story.icon} size={22} /></span>
+            <span>
+              <span class="num">{steps[0].date.slice(0, 4)} — {steps.at(-1)!.date.slice(0, 4)}</span>
+              {story[lang]}
+            </span>
+          </summary>
+          <ol>
+            {steps.map((step) => (
+              <li>
+                <time class="num" datetime={step.date}>{formatMilestoneDate(step.date)}</time>
+                <a href={step.href.startsWith('#') ? step.href : localePath(lang, step.href)}>{step[lang]}</a>
+              </li>
+            ))}
+          </ol>
+        </details>
+      );
+    })}
+  </div>
+</section>
+
+<style>
+  .stories { margin-bottom: 1.75rem; }
+  h2 { font-size: var(--step-1); margin-bottom: 0.7rem; }
+  .paths { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.85rem; align-items: start; }
+  details { border: var(--frame); border-radius: 12px; color: var(--navy); font-size: var(--step--1); }
+  summary {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 0.7rem;
+    align-items: center;
+    cursor: pointer;
+    padding: 0.85rem 1rem;
+    font-weight: 700;
+    line-height: 1.5;
+    border-radius: 10px;
+    list-style: none;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary:hover, details[open] summary { background: var(--mist); }
+  summary::after { content: ''; width: 8px; height: 8px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+  details[open] summary::after { transform: rotate(225deg); }
+  .symbol { background: var(--orange-soft); border-radius: 50%; padding: 0.45rem; }
+  .num { display: block; font-weight: 700; color: var(--ember); }
+  ol { list-style: none; margin: 1rem 1.5rem; padding: 0; line-height: 1.55; }
+  li { position: relative; padding: 0 0 0.85rem 1.1rem; border-left: 2px solid var(--rule); }
+  li:last-child { border-color: transparent; padding-bottom: 0; }
+  li::before { content: ''; position: absolute; left: -6px; top: 0.45rem; border-radius: 50%; width: 10px; height: 10px; background: var(--navy); }
+  li:last-child::before { background: var(--orange); }
+  @media (max-width: 960px) {
+    .paths { grid-template-columns: 1fr; gap: 0.5rem; }
+    summary { padding: 0.55rem 0.8rem; }
+  }
+</style>

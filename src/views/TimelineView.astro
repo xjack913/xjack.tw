@@ -5,6 +5,9 @@
 // 加 hreflang="zh-Hant-TW"；說明段落下多一行「連結多半是中文」；連到本站首頁的換成英文首頁。
 import Base from '../layouts/Base.astro';
 import AchIcon from '../components/AchIcon.astro';
+import StoryPaths from '../components/StoryPaths.astro';
+import { storyForMilestone } from '../data/stories';
+import { projects } from '../data/projects';
 import Tx from '../components/Tx.astro';
 import { achievementStats, byYear, categoriesFor, formatMilestoneDate, pointsOf } from '../lib/milestones';
 import type { Milestone, MilestoneCategory } from '../data/milestones';
@@ -55,6 +58,7 @@ const field = (m: Milestone, key: string) => `milestones[${m.date}].${key}`;
         </dl>
       </header>
 
+      <StoryPaths lang={lang} />
       <div class="filters" role="group" aria-label={t(lang, 'timelineFilterAria')}>
         <button type="button" data-filter="all" aria-pressed="true">{t(lang, 'timelineFilterAll')}</button>
         {
@@ -76,13 +80,16 @@ const field = (m: Milestone, key: string) => `milestones[${m.date}].${key}`;
             <ol class="achs">
               {list.map((m) => {
                 const href = hrefOf(m);
+                const id = m.id ?? m.launchOf;
+                const story = storyForMilestone(id);
+                const gear = m.gear && projects.find((p) => p.id === m.gear);
                 const external = href && !href.startsWith('/');
                 const label = linkLabelOf(m);
                 // 英文頁連到中文內容：英文連結文字標了 (in Chinese)，連到中文頁的連結也標 hreflang
                 // （連到 /en/blog/… 英文介面的不標，見 isZhTarget）
                 const zhTarget = isZhTarget(lang, label, href);
                 return (
-                  <li id={m.launchOf} class:list={['ach', { major: m.major }]} data-cat={m.cat}>
+                  <li id={id} class:list={['ach', { major: m.major }]} data-cat={m.cat}>
                     <span class="badge" aria-hidden="true">
                       <AchIcon cat={m.cat} />
                     </span>
@@ -100,17 +107,20 @@ const field = (m: Milestone, key: string) => `milestones[${m.date}].${key}`;
                           <Tx v={pick(m as Milestone & { text: string }, 'text', lang)} html field={field(m, 'text')} />
                         </p>
                       )}
-                      {href && (
-                        <p class="link">
-                          <a
+                      {(href || story || gear) && (
+                        <div class="link">
+                          {href && <a
                             href={href}
                             hreflang={zhTarget ? 'zh-Hant-TW' : undefined}
                             target={external ? '_blank' : undefined}
                             rel={external ? 'noopener' : undefined}
                           >
                             <Tx v={label} field={field(m, 'linkLabel')} />
-                          </a>
-                        </p>
+                          </a>}
+                          {m.launchOf && m.link && <a href={localePath(lang, m.link)}>{en ? 'The first quest' : '看第一個任務'}</a>}
+                          {gear && <a href={`${localePath(lang, '/projects/')}#${gear.id}`}>{t(lang, 'navGear')} · {pick(gear, 'name', lang).value}</a>}
+                          {story && <a class="story-link" href={`#${story.id}`}>{t(lang, 'storyLink')} · {story[lang]}</a>}
+                        </div>
                       )}
                     </div>
                     <span class="pts num" aria-label={t(lang, 'timelinePts').replace('{0}', String(pointsOf(m)))}>
@@ -150,6 +160,18 @@ const field = (m: Milestone, key: string) => `milestones[${m.date}].${key}`;
   }
 
   for (const b of buttons) b.addEventListener('click', () => apply(b.dataset.filter ?? 'all'));
+
+  // 從故事跳到被分類篩掉的成就，先恢復全部再讓瀏覽器捲動。
+  function reveal(hash: string) {
+    const target = document.getElementById(hash.slice(1));
+    if (target?.matches('.ach[hidden]')) apply('all');
+    if (target instanceof HTMLDetailsElement) target.open = true;
+  }
+  for (const a of document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')) {
+    a.addEventListener('click', () => reveal(a.hash));
+  }
+  window.addEventListener('hashchange', () => reveal(location.hash));
+  reveal(location.hash);
 </script>
 
 <style>
@@ -332,7 +354,14 @@ const field = (m: Milestone, key: string) => `milestones[${m.date}].${key}`;
   .link {
     font-weight: 700;
     margin: 0;
+    display: flex;
+    gap: 0.4rem 1.3rem;
+    flex-wrap: wrap;
+    overflow-wrap: anywhere;
   }
+
+  .story-link { font-weight: 500; font-size: var(--step--1); }
+  .ach:target { border-color: var(--navy); box-shadow: 4px 4px 0 var(--orange); }
 
   .pts {
     font-size: 1.3rem;

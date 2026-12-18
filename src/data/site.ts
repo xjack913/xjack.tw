@@ -112,16 +112,16 @@ export const analyticsId = 'G-5XDRZB704V';
 // 各頁在搜尋結果的描述；llms.txt 也用同一句
 export const pageDescriptions = {
   timeline: '叉傑克 XJack 從東華新手村、創立 RQ 跑力、當上桐爸到今天解鎖的每一個成就。',
-  projects: '叉傑克 XJack 的作品有 RQ 跑力、跑姿相機、RQ 賽道模擬器、跟岳母的十年之約、桐桐貓貓島和桐爸日記。',
+  projects: '叉傑克 XJack 的裝備欄，從 RQ 跑力計算器、賽前大體檢、跑姿相機和賽道模擬器，到桐桐貓貓島、桐爸日記、十年之約、AI 今日任務和免費小工具。',
   blog: '叉傑克 XJack 十年來寫的訓練日誌、比賽心得、馬拉松數據分析、創業、育兒與投資文章。',
   tongdad: '桐爸日記：叉傑克 XJack 把女兒桐桐的童言童語和家裡的小事畫成漫畫，每週一、四連載。',
-  tools: '叉傑克 XJack 自己常用的免費線上小工具：PDF 轉圖片（高解析 PNG）、對準中原標準時間的搶票大時鐘。免註冊、檔案不上傳。',
+  tools: '叉傑克 XJack 自己常用的免費線上小工具，包含 PDF 轉圖片、對準中原標準時間的搶票大時鐘和我的 IP。免註冊，檔案不上傳。',
 };
 
 // 英文頁的描述（有英文版的頁面才放，其他頁沒有英文版）
 export const pageDescriptionsEn: Partial<Record<keyof typeof pageDescriptions, string>> = {
-  projects: "Explore XJack’s projects including RQ RunningQuotient, RQ Form Camera, RQ Race Simulator, a ten-year bet with his mother-in-law, Tongtong’s Cat Island and Tong Dad’s Diary.",
-  tools: "XJack's free online tools: a PDF to PNG converter (high-res images) and a ticket drop clock synced to Taiwan time (UTC+8). No sign-up, and your files are never uploaded.",
+  projects: "Explore XJack’s RQ Runlevel Calculator, Pre-race Checkup, Form Camera and Race Simulator, plus Cat Island, Tong Dad’s Diary, the Ten-Year Bet, AI Daily Quest and free tools.",
+  tools: "XJack’s free tools include a PDF to PNG converter, a clock synced to Taiwan time and My IP. No sign-up, and your files are never uploaded.",
   timeline: 'Every achievement XJack has unlocked, from the NDHU starting zone to co-founding RQ RunningQuotient, becoming Tong Dad, and today.',
   // 冒險日誌的文章是中文，描述要講清楚
   blog: 'Training logs, race reports, marathon data analysis, startup life, parenting and investing: ten years of posts by XJack, in Chinese.',

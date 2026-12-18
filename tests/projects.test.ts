@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { projects } from '../src/data/projects.ts';
 import { milestones } from '../src/data/milestones.ts';
+import { stories, storyForMilestone, storySteps } from '../src/data/stories.ts';
+import { hasCjk } from '../src/i18n/cjk.ts';
 import { now } from '../src/data/now.ts';
 import { trackRq } from '../src/data/site.ts';
 
@@ -19,6 +21,57 @@ test('上線成就一對一連回裝備，採商店與正式上線紀錄的日�
   }
   assert.equal(dates.get('form-camera'), '2026-12-05');
   assert.equal(dates.get('race-simulator'), '2026-12-15');
+  assert.equal(dates.get('race-checkup'), '2026-11-15');
+  assert.equal(dates.get('free-tools'), '2026-11-28');
+  assert.equal(dates.get('runlevel-calculator'), '2026-11-29');
+  assert.equal(dates.get('daily-quest'), '2026-12-05');
+});
+
+test('成就錨點唯一，作品改版可從裝備卡連回時間軸', () => {
+  const ids = new Set<string>();
+  for (const m of milestones) {
+    if (m.gear) {
+      assert.ok(m.id && projects.some((p) => p.id === m.gear), m.title);
+    }
+    const id = m.id ?? m.launchOf;
+    if (!id) continue;
+    assert.ok(!(m.id && m.launchOf));
+    assert.ok(!ids.has(id), id);
+    ids.add(id);
+  }
+  for (const story of stories) {
+    assert.ok(!ids.has(story.id), story.id);
+    ids.add(story.id);
+    for (const id of story.projects) assert.ok(projects.some((p) => p.id === id), id);
+  }
+});
+
+test('圍棋、跑力和玩家故事依日期排列，連到成就後可循原路返回', () => {
+  for (const id of ['story-go', 'story-rq', 'story-npc']) {
+    const story = stories.find((s) => s.id === id);
+    assert.ok(story);
+    const steps = storySteps(story);
+    assert.ok(steps.length >= 3);
+    const dates = steps.map((step) => step.date);
+    assert.deepEqual(dates, [...dates].sort());
+    for (const step of steps) {
+      assert.ok(step.zh && step.en && !hasCjk(step.en));
+      if (step.href.startsWith('#')) {
+        assert.equal(storyForMilestone(step.href.slice(1)), story);
+      } else {
+        assert.ok(step.href.startsWith('/blog/'));
+      }
+    }
+  }
+});
+
+test('新裝備與額外連結均提供中英文文案', () => {
+  for (const p of projects) {
+    for (const field of ['name', 'summary', 'imageAlt', 'urlLabel'] as const) {
+      assert.ok(p[field] && p.en?.[field] && !hasCjk(p.en[field]), p.id);
+    }
+    for (const link of p.links ?? []) assert.ok(link.zh && link.en && !hasCjk(link.en));
+  }
 });
 
 test('裝備與首頁任務連到存在的作品，相關作品有中英文名稱及用途', () => {

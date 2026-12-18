@@ -45,7 +45,7 @@ const logParts = tParts(lang, 'homeLogText');
       <CharacterCard lang={lang} />
       <p class="motto">{en ? person.en.motto : person.motto}</p>
       <!-- 今日任務緊接在角色卡下面：一進首頁就看到「給你的」任務（2026-12-05 XJack） -->
-      <div class="hero-quest">
+      <div class="hero-quest" id="daily-quest">
         <DailyQuest lang={lang} quest={latestQuest()} />
       </div>
     </div>

@@ -15,6 +15,10 @@ export type MilestoneCategory =
   | 'life';
 
 export interface Milestone {
+  /** 可直接連到這一筆成就。作品首次上線時直接沿用 launchOf 作為錨點。 */
+  id?: string;
+  /** 已有作品的後續里程碑，保留自己的出處。 */
+  gear?: string;
   date: string;
   cat: MilestoneCategory;
   title: string;
@@ -54,6 +58,7 @@ export const milestones: Milestone[] = [
   {
     date: '2007',
     cat: 'study',
+    id: 'gamelab',
     title: '進戴文凱教授的 GAMELab',
     text: '取得東華資工學士，進戴文凱教授的 GAMELab 唸碩士。實驗室研究的是電腦繪圖學，拿遊戲當應用。',
     link: fb('1551364220338130'),
@@ -109,6 +114,7 @@ export const milestones: Milestone[] = [
   {
     date: '2009-11',
     cat: 'creative',
+    id: 'go-online',
     title: '帶隊做圍棋教學遊戲 GO online',
     text: '以東華 Online 為基礎的教育研究型線上遊戲，可以和 AI 下圍棋。帶 7 人程式團隊，負責遊戲架構（C++／OGRE）。',
     en: {
@@ -190,6 +196,7 @@ export const milestones: Milestone[] = [
   {
     date: '2012-03-02',
     cat: 'media',
+    id: 'gamer-on-pts',
     title: '以電玩高手身分上公視《有話好說》',
     text: '「有話網講」單元〈打怪玩 Game 出頭天？〉請我當電玩高手來賓：八歲開始玩紅白機，RF、魔獸世界都當過「高玩」，聊從打電動到做遊戲。',
     link: 'https://www.youtube.com/watch?v=A0zd3Ivd_V8',
@@ -245,6 +252,7 @@ export const milestones: Milestone[] = [
   {
     date: '2013-12-10',
     cat: 'rq',
+    id: 'first-calculator',
     title: '「跑力計算器」上線',
     short: '跑力計算器',
     text: '和徐國峰、曾奕穎一起做的跑力計算器，輸入成績就能算出跑力、五種強度配速和心率區間。這是 RQ 的起點。',
@@ -387,6 +395,8 @@ export const milestones: Milestone[] = [
   {
     date: '2016-03-15',
     cat: 'rq',
+    id: 'rq-founded',
+    gear: 'rq',
     title: '共同創立 RQ 跑力',
     short: '創立 RQ 跑力',
     text: '與徐國峰、羅譽寅兩位教練共同創立 RQ（RunningQuotient）。起點只是想幫國峰寫個程式算跑力，沒想到這功能寫成了一家公司。',
@@ -632,6 +642,7 @@ export const milestones: Milestone[] = [
   {
     date: '2019-05-24',
     cat: 'rq',
+    id: 'runlevel-v2',
     title: '第二代即時跑力演算法上線',
     text: '幫國峰建測試平台、熬夜更新，RQ 換上第二代即時跑力演算法。',
     link: 'http://rocky549.blogspot.com/2019/05/rq.html',
@@ -1727,6 +1738,7 @@ export const milestones: Milestone[] = [
   {
     date: '2026-10-26',
     cat: 'creative',
+    id: 'cat-island',
     title: '桐桐貓貓島上線',
     text: '把桐桐親手畫的設計圖做成 3D 貓貓島：50 隻貓跳高、表演、寫日記，還有附注音的數學課。',
     link: 'https://tong.xjack.tw/',
@@ -1750,6 +1762,120 @@ export const milestones: Milestone[] = [
       linkLabel: "You're here",
     },
   },
+  // 站內作品依 GitHub Pages 正式部署日期，原文發表日期另見連結。
+  {
+    date: '2026-11-02',
+    id: 'comic-reader',
+    gear: 'tongba-diary',
+    cat: 'creative',
+    title: '桐爸日記，從粉專畫進自己的漫畫網站',
+    text: '以前想找桐桐講過的某句話，得回粉專一直往下滑。現在把漫畫收進自己的網站，手機上就能一話接一話翻。從第一話開始看，還可以觀察爸爸在家裡的地位怎麼一路往下掉。',
+    link: '/tongdad/read/',
+    linkLabel: '連續閱讀桐爸日記',
+    en: {
+      title: "Tong Dad's Diary gets a comic reader of its own",
+      text: 'I used to scroll through Facebook forever to find a particular Tongtong quote. Now you can flip through the comics on your phone, one episode at a time. Start at the beginning and watch Dad slide down the family rankings.',
+      linkLabel: 'Read the comics (in Chinese)',
+    },
+  },
+  {
+    date: '2026-11-06',
+    id: 'mythic-3600',
+    cat: 'life',
+    title: '魔獸世界 M+ 突破 3,600 分',
+    text: '跟桐媽一起拚 3,600 分，我先達標了！打了二十年魔獸，進副本前還得翻自己做的小抄，複習哪一隻怪要斷法、什麼時候開嗜血。',
+    link: '/blog/fb-1631063642368187/',
+    linkLabel: '看四個副本的小抄',
+    en: {
+      title: 'Hit 3,600 in World of Warcraft Mythic+',
+      text: 'My wife and I were both chasing a 3,600 rating. I got there first! Twenty years into WoW, I still check my homemade cheat sheets before a dungeon to remember which casts to interrupt and when to pop Bloodlust.',
+      linkLabel: 'My four dungeon cheat sheets (in Chinese)',
+    },
+  },
+  {
+    date: '2026-11-14',
+    id: 'cat-shop',
+    gear: 'tong-cat-island',
+    cat: 'family',
+    title: '六歲女兒寫需求，爸爸負責開發',
+    text: '桐桐用注音寫了十條遊戲規則，連小魚金幣長什麼樣子都畫好了。我照著做了貓貓商店。島主跳高、跑步會沒電，得買水果、喝果汁，或乖乖回家睡覺。',
+    link: '/blog/fb-1652840896857128/',
+    linkLabel: '看桐桐設計的商店',
+    en: {
+      title: 'My six-year-old wrote the specs. Dad built the shop.',
+      text: "Tongtong wrote ten game rules in Zhuyin, Taiwan's phonetic script, and even drew the fish coins. I built her Cat Shop. Running and high jumping drain your energy, so you can buy fruit, sip juice or just go home and sleep.",
+      linkLabel: "Visit Tongtong's shop in the story (in Chinese)",
+    },
+  },
+  // RQ 正式上線版本紀錄 11/15，11/20 在粉專介紹。
+  {
+    date: '2026-11-15',
+    launchOf: 'race-checkup',
+    cat: 'rq',
+    title: 'RQ 賽前大體檢上線',
+    text: '同樣半馬跑兩小時，有人 10K 飛快，有人距離愈長愈吃香。我們把兩種距離的成績擺在一起，讓跑者看懂自己偏速度型、耐力型，還是兩邊差不多。',
+    linkLabel: '看裝備｜RQ 賽前大體檢',
+    en: {
+      title: 'RQ Pre-race Checkup goes live',
+      text: 'Two runners can both finish a half marathon in two hours. One might fly through a 10K while the other shines over longer distances. We built a way to compare two race results and see whether speed, endurance or a balance of both is your strength.',
+      linkLabel: 'View gear · RQ Pre-race Checkup',
+    },
+  },
+  {
+    date: '2026-11-28',
+    launchOf: 'free-tools',
+    cat: 'creative',
+    title: '個人網站開設免費小工具區',
+    text: '想把 PDF 其中幾頁存成圖片，還想知道搶票時電腦的時鐘慢了幾秒。乾脆自己寫兩個小工具，放上來讓大家免費用。12 月 6 日又加了「我的 IP」。',
+    linkLabel: '打開小工具箱',
+    en: {
+      title: 'Free tools get a home on my site',
+      text: 'I wanted to save a few PDF pages as images and find out how far my computer clock was off before tickets went on sale. I wrote both tools and put them online for free. On December 6 I added My IP.',
+      linkLabel: 'View the toolkit',
+    },
+  },
+  // 11/28 競賽跑力 v4，11/29 新版公開計算器。原版是 2013/12/10。
+  {
+    date: '2026-11-29',
+    launchOf: 'runlevel-calculator',
+    cat: 'rq',
+    title: '十三年後，重新打造跑力計算器',
+    text: '2013 年幫國峰寫的那個小程式，後來變成了 RQ。昨天競賽跑力換算更新到 v4，今天新版計算器也上線了。免登入，輸入一筆成績就能看六個訓練區間的配速。',
+    linkLabel: '看裝備｜RQ 跑力計算器',
+    en: {
+      title: 'Thirteen years later, we rebuilt the Runlevel Calculator',
+      text: 'The little program I wrote for Coach Kuo-Feng Hsu in 2013 grew into RQ. We rolled out Runlevel v4 for race results yesterday. Today the new calculator went live. One race result gets you paces for six training zones without signing in.',
+      linkLabel: 'View gear · RQ Runlevel Calculator',
+    },
+  },
+  {
+    date: '2026-12-04',
+    id: 'english-site',
+    cat: 'creative',
+    title: '叉傑克進軍國際',
+    text: '翻譯一下，我的個人官網多了英文版。角色檔案、成就、裝備和小工具都有英文了。冒險日誌跟桐爸日記也能用英文逛，文章和漫畫保留中文原版。',
+    link: '/en/',
+    linkLabel: '逛英文首頁',
+    en: {
+      title: 'XJack goes international',
+      text: 'Translation: my site is now available in English! You can read my profile, browse my achievements and gear, and use the tools in English. The blog and comics have English navigation, with the original stories in Chinese.',
+      linkLabel: 'Visit the English homepage',
+    },
+  },
+  {
+    date: '2026-12-05',
+    launchOf: 'daily-quest',
+    cat: 'creative',
+    title: '玩了二十年魔獸，終於輪到我當 NPC',
+    text: '以前上線找頭頂有驚嘆號的 NPC 接任務，現在驚嘆號在我頭上。每天請 AI 出一道現實世界的任務。第一題就請你把手機收起來，跟家人或朋友聊十分鐘。',
+    link: '/quest/2026-12-05/',
+    linkLabel: '看裝備｜AI 今日任務',
+    en: {
+      title: "Twenty years of WoW, and now I'm the NPC",
+      text: "I used to look for an NPC with an exclamation mark overhead. Now it's above my head. AI writes a real-world quest every day. For the first one, put your phone away and spend ten minutes talking to a friend or family member.",
+      linkLabel: 'View gear · AI Daily Quest',
+    },
+  },
   // 台灣 App Store 版本紀錄（id6842426719）1.0 與 Google Play（com.runningquotient.formcamera）商店列出的發行日。
   {
     date: '2026-12-05',
@@ -1762,6 +1888,36 @@ export const milestones: Milestone[] = [
       title: 'RQ Form Camera launches',
       text: 'It takes a second to run past a camera. There’s a lot to see in that second. I built slow motion, frame-by-frame playback and angle measurements into RQ Form Camera so a runner and coach can pause on the same frame and talk through the landing.',
       linkLabel: 'One stride · RQ Form Camera',
+    },
+  },
+  {
+    date: '2026-12-08',
+    id: 'go-island',
+    gear: 'tong-cat-island',
+    cat: 'family',
+    major: true,
+    title: '十七年後，我又做了一次圍棋遊戲',
+    text: '2009 年在東華，我帶七個人的程式團隊做 GO online。十七年後，才學幾堂圍棋的桐桐，第一局就吃掉爸爸一大串棋子。這次把我們玩的「吃五子」搬進貓貓島，換貓咪陪她下九路圍棋。',
+    link: '/blog/fb-1634544622020089/',
+    linkLabel: '看爸爸怎麼輸的',
+    en: {
+      title: 'Seventeen years later, I made another Go game',
+      text: 'In 2009 I led a team of seven programmers at NDHU building GO online. Seventeen years later, a few lessons were all Tongtong needed to capture a whole string of my stones in our first game. I brought our game to Cat Island. Now she can play a cat on a 9×9 board, racing to capture five stones.',
+      linkLabel: 'How Dad lost (in Chinese)',
+    },
+  },
+  {
+    date: '2026-12-11',
+    id: 'one-year-writing',
+    cat: 'fanpage',
+    title: '原本只想寫一百天，結果寫了一年',
+    text: '本來想每天寫一篇，倒數 RQ 十歲生日。今天回頭算，粉專十二個月的內容分潤約新台幣 4 萬 2 千元，沒算業配。更開心的是，我把每週一、四的位置留給了桐桐的故事。',
+    link: '/blog/fb-1671005575040660/',
+    linkLabel: '讀我的粉專週年心得',
+    en: {
+      title: 'I planned to write for 100 days. I kept going for a year.',
+      text: "I started with a daily countdown to RQ's tenth birthday. Looking back today, the Facebook page earned about NT$42,000 in content revenue over twelve months, excluding sponsorships. My favorite part is that Mondays and Thursdays now belong to Tongtong's stories.",
+      linkLabel: 'Read my first-year recap (in Chinese)',
     },
   },
   // 依 RQ「正式上線版本紀錄」2026-12-15 第 7 項及當日開跑紀錄。12/13 是獨立站開始部署的日期。

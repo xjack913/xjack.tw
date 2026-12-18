@@ -42,6 +42,7 @@ export interface Project {
   imageAlt?: string;
   featured?: boolean;
   related?: string[];
+  links?: { url: string; zh: string; en: string }[];
   /** 其他作品連到這件裝備時，顯示在名稱前的用途。 */
   use?: string;
   /** 英文版（英文首頁、英文裝備頁用）；period 是年份不用翻，status 走 statusLabelFor */
@@ -51,12 +52,12 @@ export interface Project {
 export const projects: Project[] = [
   {
     id: 'rq',
-    related: ['form-camera', 'race-simulator'],
+    related: ['runlevel-calculator', 'race-checkup', 'form-camera', 'race-simulator'],
     name: 'RQ 跑力',
     period: '2016 —',
     status: '進行中',
     quality: 'legendary',
-    summary: '幫跑者把手錶數據翻譯成看得懂的訓練：跑力、課表、訓練負荷，十幾萬跑者用過。現在還有「徐國峰 × AI」AI 教練陪你練。',
+    summary: '十幾萬跑者用過 RQ。從跑力 v4 到「徐國峰 × AI」教練，我們把手錶數據翻譯成看得懂的訓練。首頁已有 20 種語言，白金會員與一對一學員也能同步 Garmin 自行車、游泳和重訓紀錄。',
     flavor: '當年只是想幫國峰寫個程式算跑力，沒想到寫成一家公司。',
     url: 'https://www.runningquotient.com/',
     urlLabel: '前往 RQ 跑力',
@@ -67,12 +68,61 @@ export const projects: Project[] = [
     en: {
       name: 'RQ RunningQuotient',
       summary:
-        'Turns the data on your watch into training you can actually understand: Runlevel, workouts, training load. Over 100,000 runners have used it, and now "Kuo-Feng Hsu × AI," our AI coach, trains with you.',
+        "Over 100,000 runners have used RQ to make sense of their watch data. We've built Runlevel v4 and our AI coach, Kuo-Feng Hsu × AI. Our homepage is available in 20 languages, and Premium and one-on-one coaching members can sync Garmin rides, swims and strength sessions.",
       flavor: 'I just wanted to write Coach Kuo-Feng Hsu a little program to calculate Runlevel. It turned into a company.',
-      // 官網是中文（html lang="zh-TW"，2026-12-04 查過），所以標 (in Chinese)
-      urlLabel: 'Visit RQ RunningQuotient (in Chinese)',
+      url: 'https://www.runningquotient.com/?lang=en',
+      urlLabel: 'Visit RQ RunningQuotient',
       imageAlt:
         'RQ RunningQuotient card: 2013 Runlevel calculator launched, 2016 co-founded, 2019 second-gen real-time Runlevel, 2023 over 100,000 sign-ups, 2026 10th anniversary',
+    },
+  },
+  {
+    id: 'runlevel-calculator',
+    name: 'RQ 跑力計算器',
+    period: '2026 —',
+    status: '進行中',
+    quality: 'epic',
+    use: '算配速',
+    related: ['race-checkup'],
+    summary: '半馬剛跑完，下一次輕鬆跑該跑多快？輸入一筆比賽成績，就能算出競賽跑力、六個訓練區間的配速，以及換個距離大約能跑多久。免登入。',
+    flavor: '2013 年寫了第一版，十三年後還在算。',
+    url: 'https://www.runningquotient.com/tools/runlevel-calculator',
+    urlLabel: '用一筆成績算跑力',
+    image: '/images/projects/runlevel-calculator.jpg',
+    imageAlt: 'RQ 跑力計算器，跑者在田徑場上查看跑錶。',
+    en: {
+      name: 'RQ Runlevel Calculator',
+      use: 'Find your pace',
+      summary: 'Just finished a half marathon? Find your pace for the next easy run. Enter one race result to get your Runlevel, paces for six training zones and equivalent times at other distances. No sign-in needed.',
+      flavor: 'I wrote the first version in 2013. Thirteen years later, still doing the math.',
+      url: 'https://www.runningquotient.com/tools/runlevel-calculator?lang=en',
+      urlLabel: 'Calculate your Runlevel',
+      imageAlt: 'RQ Runlevel Calculator with a runner checking a watch at the track.',
+    },
+  },
+  {
+    id: 'race-checkup',
+    name: 'RQ 賽前大體檢',
+    period: '2026 —',
+    status: '進行中',
+    quality: 'rare',
+    use: '看強項',
+    related: ['runlevel-calculator'],
+    summary: '拿兩場不同距離的比賽成績來比一比，看看你偏速度型、耐力型，還是均衡型。沒跑過全馬也能玩，10K 加半馬就夠了。',
+    flavor: '距離一拉長，你開始超車，還是開始跟自己對話？',
+    url: 'https://www.runningquotient.com/campaign/precheck',
+    urlLabel: '免費測看看',
+    image: '/images/projects/precheck.png',
+    imageAlt: 'RQ 賽前大體檢，速度派還是耐力派？',
+    en: {
+      name: 'RQ Pre-race Checkup',
+      use: 'Find your strengths',
+      summary: 'Compare two results at different distances to see whether you lean toward speed, endurance or a balance of both. A 10K and a half marathon are enough to get started.',
+      flavor: 'When the distance goes up, do you start passing people or talking to yourself?',
+      url: 'https://www.runningquotient.com/campaign/precheck?lang=en',
+      urlLabel: 'Try the free checkup',
+      image: '/images/projects/precheck-en.png',
+      imageAlt: 'RQ Pre-race Checkup asks what type of runner you are.',
     },
   },
   {
@@ -108,7 +158,8 @@ export const projects: Project[] = [
     quality: 'epic',
     use: '預跑一場',
     related: ['form-camera'],
-    summary: '臺北馬跑到第 30 公里，前面還有什麼坡？誰都能免費逛賽道。有跑力的 RQ 白金會員還能用自己的訓練資料，照真實時間模擬一場比賽，揪朋友上線加油。',
+    summary: '臺北馬第 30 公里以後還有什麼坡？臺北馬和渣打臺北公益馬拉松的賽道都能免費逛。有跑力的 RQ 白金會員還能在開放模擬的賽道用自己的訓練資料跑一場，揪朋友上線加油。下一條想跑哪裡？會員可以到許願池提議或投票。',
+    links: [{ url: 'https://race.runningquotient.com/wishes', zh: '賽道許願池', en: 'Course wishlist (in Chinese)' }],
     flavor: '分身在跑，真人在加油。',
     url: 'https://race.runningquotient.com/',
     urlLabel: '挑一條賽道逛逛',
@@ -117,7 +168,7 @@ export const projects: Project[] = [
     en: {
       name: 'RQ Race Simulator',
       use: 'A whole race',
-      summary: 'You’re 30 km into the Taipei Marathon. What hills are still ahead? Anyone can explore the course for free. RQ Premium members with a Runlevel can use their training data to simulate a race in real time and invite friends to cheer them on.',
+      summary: 'Explore the Taipei Marathon and Standard Chartered Taipei Charity Marathon courses for free. RQ Premium members with a Runlevel can simulate a race in real time on supported courses and invite friends to cheer. Members can suggest a course or vote for one on the wishlist.',
       flavor: 'Your avatar does the running. The cheers are real.',
       url: 'https://race.runningquotient.com/?lang=en',
       urlLabel: 'Explore a course',
@@ -152,7 +203,7 @@ export const projects: Project[] = [
     period: '2026',
     status: '進行中',
     quality: 'epic',
-    summary: '桐桐自己畫設計圖、我把它做成可以玩的 3D 貓貓島：50 隻貓跳高、表演、寫日記，還有附注音的數學課。',
+    summary: '桐桐畫設計圖、寫遊戲規則，我把島蓋出來。初版有 50 隻貓，現在從領養開始，最多能照顧 100 隻。你可以跟貓賽跑、下圍棋、改牠們的數學作業，沒電了就去貓貓商店買果汁。天氣還會跟著你選的城市變。',
     flavor: '島主：桐桐。工程師：爸爸。',
     url: 'https://tong.xjack.tw/',
     urlLabel: '上島玩玩看',
@@ -162,7 +213,7 @@ export const projects: Project[] = [
     en: {
       name: "Tongtong's Cat Island",
       summary:
-        'Tongtong drew the design and I turned it into a playable 3D cat island: 50 cats doing high jumps, putting on shows and writing diaries, plus math lessons with Zhuyin (Taiwanese phonetic symbols).',
+        'Tongtong drew the plans and wrote the rules. I built the island. We started with 50 cats. Now you can adopt up to 100, race them on the track, grade their math homework and play Go. Out of energy? Grab juice at the Cat Shop. Even the weather can follow a city you pick.',
       flavor: 'Island owner: Tongtong. Engineer: Dad.',
       urlLabel: 'Visit the island (in Chinese)',
       imageAlt: "Tongtong's pencil drawing of her cat island design",
@@ -174,7 +225,8 @@ export const projects: Project[] = [
     period: '2025 —',
     status: '連載中',
     quality: 'rare',
-    summary: '把桐桐每天冒出來的金句和家裡的小事畫成多格漫畫，每週一、四在粉絲專頁連載。',
+    summary: '把桐桐的金句和家裡的小事畫成多格漫畫，每週一、四在粉絲專頁連載。現在有了自己的漫畫網站，已收錄 {count} 話，手機上就能一話接一話翻。',
+    links: [{ url: '/tongdad/read/', zh: '連續閱讀', en: 'Read in sequence (in Chinese)' }],
     flavor: '素材由桐桐無償提供，爸爸負責被吐槽。',
     url: '/tongdad/',
     urlLabel: '看全部漫畫',
@@ -184,11 +236,51 @@ export const projects: Project[] = [
     en: {
       name: "Tong Dad's Diary",
       summary:
-        'I turn the one-liners Tongtong comes up with every day and the little things at home into multi-panel comics, posted on my Facebook page every Monday and Thursday.',
+        "I turn Tongtong's one-liners and family moments into comics every Monday and Thursday on Facebook. The series now has its own reader with {count} episodes to flip through on your phone.",
       flavor: "Material provided by Tongtong, royalty-free. Dad's job is getting roasted.",
       urlLabel: 'Read all the comics (in Chinese)',
       imageAlt:
         'Three Tong Dad\'s Diary comics: "Just 2,396 Steps to Level Up," "Tongtong\'s Life Priorities," and "Guardian of the Men\'s Restroom"',
+    },
+  },
+  {
+    id: 'daily-quest',
+    name: 'AI 今日任務',
+    period: '2026 —',
+    status: '進行中',
+    quality: 'epic',
+    summary: '我當 NPC，AI 每天出一題。今天可能是出門散步，明天可能是關掉手機陪家人聊天。接下任務，在現實世界做完，回來交任務、解鎖稱號，還能分享給隊友。',
+    flavor: '冒險者，我這裡有個任務要交給你。',
+    url: '/#daily-quest',
+    urlLabel: '找叉傑克接任務',
+    image: '/og-quest.jpg',
+    imageAlt: '頭頂有黃色驚嘆號的叉傑克，正在派發今日任務。',
+    en: {
+      name: 'AI Daily Quest',
+      summary: "I'm the NPC. AI writes a new quest each day. It might be a walk or a phone-free chat with family. Accept your quest, complete it in real life, then come back to turn it in, unlock titles and share with your party.",
+      flavor: 'Adventurer, I have a quest for you.',
+      urlLabel: "Get today's quest from XJack",
+      imageAlt: 'XJack handing out a daily quest with a yellow exclamation mark over his head.',
+    },
+  },
+  {
+    id: 'free-tools',
+    name: '叉傑克的免費小工具',
+    period: '2026 —',
+    status: '進行中',
+    quality: 'rare',
+    summary: '想把幾頁 PDF 存成圖片、對準開賣時間搶票，或查自己的公開 IP？這三個小工具打開就能用，免註冊、沒有廣告。轉檔時 PDF 會留在你的瀏覽器裡。',
+    flavor: '自己用得到，就順手做給大家用。',
+    url: '/tools/',
+    urlLabel: '打開小工具箱',
+    image: '/images/tools/clock.jpg',
+    imageAlt: '免費小工具之一，搶票大時鐘可以對準台灣標準時間。',
+    en: {
+      name: "XJack's Free Tools",
+      summary: 'Save PDF pages as images, check the time before ticket sales open or look up your public IP. No registration or ads. Your PDF stays in your browser during conversion.',
+      flavor: 'I needed them myself. You might too.',
+      urlLabel: 'Open the toolbox',
+      imageAlt: 'The ticket clock, one of the free tools, shows Taiwan Standard Time.',
     },
   },
   {
