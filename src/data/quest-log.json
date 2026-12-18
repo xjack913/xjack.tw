@@ -1,5 +1,20 @@
 [
   {
+    "date": "2026-12-19",
+    "theme": "running",
+    "model": "claude-sonnet-5-5",
+    "zh": {
+      "label": "新手村繞圈跑",
+      "text": "今天找個舒服的時間，慢跑或快走十分鐘都可以，中間想停下來喘口氣也沒問題。重點是讓身體動起來，走完回來記得補一口水。",
+      "reward": "經驗值 +50，心情 +10"
+    },
+    "en": {
+      "label": "Lap Around the Starter Village",
+      "text": "Today, jog or brisk-walk for ten minutes at whatever pace feels comfortable. Stop to catch your breath whenever you like, then grab a sip of water when you're done.",
+      "reward": "+50 XP, Mood +10"
+    }
+  },
+  {
     "date": "2026-12-18",
     "theme": "gaming",
     "model": "claude-sonnet-5-5",
