@@ -14,12 +14,13 @@ test('鎖檔中的套件都從 npm 官方 HTTPS 來源取得，並附 SHA-512 �
 });
 
 // 只防止這批已修補的版本回退。新的公告仍由 Dependabot 追蹤。
-test('包含巢狀相依套件在內，保留八項 Dependabot 警告的修補版本', () => {
+test('包含巢狀相依套件在內，保留已處理的 Dependabot 警告修補版本', () => {
   const minimum = new Map([
     ['astro', [7, 4, 7]],             // #3、#5
     ['vite', [8, 3, 7]],              // #9
     ['fast-xml-parser', [5, 12, 1]],  // #1、#6
     ['css-what', [8, 1, 0]],          // #7、#8、#10
+    ['semver', [7, 8, 6]],            // #11
   ]);
   for (const [path, pkg] of packages) {
     const min = minimum.get(pkg.name ?? path.split('/').at(-1));
