@@ -1,5 +1,20 @@
 [
   {
+    "date": "2026-12-20",
+    "theme": "learning",
+    "model": "claude-sonnet-5-5",
+    "zh": {
+      "label": "古卷殘頁：讀十頁就收工",
+      "text": "挑一本你一直沒翻完的書，讀十頁，然後在書籤或便條紙上寫下一句最有感覺的句子。讀完就可以闔上書，不用逼自己多讀。",
+      "reward": "智力 +2，書籤技能解鎖"
+    },
+    "en": {
+      "label": "Ancient Scroll: Ten Pages and Done",
+      "text": "Pick a book you never finished and read ten pages. Jot down your favorite sentence on a bookmark or sticky note, then close it guilt-free.",
+      "reward": "Intelligence +2, Bookmark skill unlocked"
+    }
+  },
+  {
     "date": "2026-12-19",
     "theme": "running",
     "model": "claude-sonnet-5-5",
