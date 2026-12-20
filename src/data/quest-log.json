@@ -1,5 +1,20 @@
 [
   {
+    "date": "2026-12-21",
+    "theme": "startup",
+    "model": "claude-sonnet-5-5",
+    "zh": {
+      "label": "拖延魔王討伐戰",
+      "text": "挑一件拖了超過一個月的小事，像是回一則訊息、取消一個不用的訂閱或填一張表單，現在就動手，十五分鐘內把它做完並打勾。",
+      "reward": "拖延魔王擊破，經驗值 +50"
+    },
+    "en": {
+      "label": "Slay the Procrastination Boss",
+      "text": "Pick one small task you have put off for over a month, like replying to a message, canceling an unused subscription, or filling out a form. Finish it within fifteen minutes and check it off.",
+      "reward": "Boss defeated! XP +50"
+    }
+  },
+  {
     "date": "2026-12-20",
     "theme": "learning",
     "model": "claude-sonnet-5-5",
