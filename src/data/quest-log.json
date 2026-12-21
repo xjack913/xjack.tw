@@ -1,5 +1,20 @@
 [
   {
+    "date": "2026-12-22",
+    "theme": "ai",
+    "model": "claude-sonnet-5-5",
+    "zh": {
+      "label": "召喚 AI 隊友：瑣事外包",
+      "text": "挑一件今天要做的小瑣事，例如整理待辦清單、擬一則訊息草稿或把一堆筆記濃縮成三行重點，交給 AI 處理，再自己檢查一遍、修到滿意為止。",
+      "reward": "效率經驗值 +50，空閒時間 +15 分鐘"
+    },
+    "en": {
+      "label": "Summon Your AI Party Member",
+      "text": "Pick one small chore on today's list, like sorting a to-do list, drafting a message, or shrinking notes into three bullet points. Hand it to an AI, then review and polish the result yourself.",
+      "reward": "+50 Efficiency XP, +15 min of free time"
+    }
+  },
+  {
     "date": "2026-12-21",
     "theme": "startup",
     "model": "claude-sonnet-5-5",
