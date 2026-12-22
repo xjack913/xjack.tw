@@ -1,5 +1,20 @@
 [
   {
+    "date": "2026-12-23",
+    "theme": "family",
+    "model": "claude-sonnet-5-5",
+    "zh": {
+      "label": "公會料理課：合作煮一道菜",
+      "text": "找一位家人或朋友，一起用手邊現有的食材做一道簡單的點心或小菜，分工合作，做完再一起吃掉，並說說今天最好笑的一件事。",
+      "reward": "好心情 +15、羈絆值 +10"
+    },
+    "en": {
+      "label": "Guild Cooking Class: Cook Together",
+      "text": "Pick a family member or friend and make a simple snack or dish together with whatever you have at home. Split the jobs, eat it together, and swap your funniest moment of the day.",
+      "reward": "Mood +15, Bond +10"
+    }
+  },
+  {
     "date": "2026-12-22",
     "theme": "ai",
     "model": "claude-sonnet-5-5",
