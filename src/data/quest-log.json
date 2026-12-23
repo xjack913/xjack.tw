@@ -1,5 +1,20 @@
 [
   {
+    "date": "2026-12-24",
+    "theme": "gaming",
+    "model": "claude-sonnet-5-5",
+    "zh": {
+      "label": "聖誕前夕：補給官成就",
+      "text": "今天挑一位朋友或家人，寫一張手寫小卡片，內容只要一句具體的感謝，例如「謝謝你上次幫我……」，然後親手交給對方或放在他看得到的地方。",
+      "reward": "溫暖光環 +10，人緣經驗值 +50"
+    },
+    "en": {
+      "label": "Holiday Eve Quest: Supply Officer",
+      "text": "Pick one friend or family member and write a small handwritten card with one specific thank-you, like \"Thanks for helping me with...\". Hand it over or leave it where they will find it today.",
+      "reward": "Warm Aura +10, Friendship XP +50"
+    }
+  },
+  {
     "date": "2026-12-23",
     "theme": "family",
     "model": "claude-sonnet-5-5",
