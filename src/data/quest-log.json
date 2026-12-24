@@ -1,5 +1,20 @@
 [
   {
+    "date": "2026-12-25",
+    "theme": "running",
+    "model": "claude-sonnet-5-5",
+    "zh": {
+      "label": "聖誕節輕量暖身任務",
+      "text": "今天找一段十分鐘的空檔，用自己舒服的方式動一動，散步、慢跑、拉筋或原地踏步都算。只要心跳稍微變快一點、身體暖起來就算完成。",
+      "reward": "體力 +10，好心情 +10"
+    },
+    "en": {
+      "label": "Christmas Light Warm-Up Quest",
+      "text": "Find a ten-minute window today and move in whatever way feels good: walk, jog, stretch, or march in place. If your heart rate ticks up a bit and you warm up, you've cleared it.",
+      "reward": "Stamina +10, Good Mood +10"
+    }
+  },
+  {
     "date": "2026-12-24",
     "theme": "gaming",
     "model": "claude-sonnet-5-5",
