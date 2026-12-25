@@ -1,5 +1,20 @@
 [
   {
+    "date": "2026-12-26",
+    "theme": "learning",
+    "model": "claude-sonnet-5-5",
+    "zh": {
+      "label": "教學相長：三分鐘小講堂",
+      "text": "今天挑一個你剛學到或一直好奇的小概念，用三句話整理重點，再講給一個朋友或家人聽。對方聽完能複述一句，就算任務完成。",
+      "reward": "智慧 +5，口才經驗值 +20"
+    },
+    "en": {
+      "label": "Teach-Back: The Three-Minute Lecture",
+      "text": "Pick one small concept you just learned or have been curious about, sum it up in three sentences, and explain it to a friend or family member. If they can repeat one point back, you win.",
+      "reward": "Wisdom +5, Speech XP +20"
+    }
+  },
+  {
     "date": "2026-12-25",
     "theme": "running",
     "model": "claude-sonnet-5-5",
