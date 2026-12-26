@@ -1,5 +1,20 @@
 [
   {
+    "date": "2026-12-27",
+    "theme": "startup",
+    "model": "claude-sonnet-5-5",
+    "zh": {
+      "label": "使用者訪談：一問見真章",
+      "text": "挑一個你常用的產品或服務，想一個「上次你為什麼用它」的開放式問題，找一位朋友或家人問問看，聽完先別辯解，只把答案記下一句話。",
+      "reward": "洞察力 +15，同理心 +5"
+    },
+    "en": {
+      "label": "User Interview: One Good Question",
+      "text": "Pick a product or service someone you know uses, ask them one open question like \"What made you start using it last time?\", then just listen and jot down their answer in one sentence.",
+      "reward": "Insight +15, Empathy +5"
+    }
+  },
+  {
     "date": "2026-12-26",
     "theme": "learning",
     "model": "claude-sonnet-5-5",
