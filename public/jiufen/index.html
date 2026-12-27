@@ -27,9 +27,9 @@
     <meta property="og:url" content="https://xjack.tw/jiufen/" />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="stylesheet" href="./style.css?v=2" />
+    <link rel="stylesheet" href="./style.css?v=3" />
     <script src="./boot.js" defer></script>
-    <script src="./game.js?v=2" defer></script>
+    <script src="./game.js?v=3" defer></script>
   </head>
   <body>
     <svg width="0" height="0" class="defs">
@@ -101,6 +101,13 @@
         </div>
         <div id="record"></div>
       </section>
+      <button id="albumButton" type="button">
+        <svg viewBox="0 0 26 19" aria-hidden="true" fill="none">
+          <rect x="1" y="1" width="24" height="17" rx="2" />
+          <path d="m2 3 11 8 11-8M2 16l8-7m6 0 8 7" />
+        </svg>
+        明信片 <span id="albumCount">0 / 10</span>
+      </button>
       <button id="credits" class="quiet" type="button">公開測試版 · 製作資訊</button>
     </div>
     <div id="hud" hidden>
@@ -158,14 +165,52 @@
         <div class="actions"></div>
       </article>
     </div>
+    <dialog id="postbox" aria-labelledby="albumTitle">
+      <header>
+        <div>
+          <small>JIUFEN　/　MIDNIGHT MEOW</small>
+          <h2 id="albumTitle">九份明信片</h2>
+        </div>
+        <button type="button" id="closePost" aria-label="關閉明信片">×</button>
+      </header>
+      <div id="albumGrid">
+        <p id="stampCount"></p>
+        <div id="cardGrid"></div>
+        <p id="nextCard"></p>
+        <p class="postalNote">收藏保存在此瀏覽器，清除網站資料會移除收藏。</p>
+      </div>
+      <div id="cardView" hidden>
+        <div id="letterPreview">
+          <img id="printPreview" alt="" />
+          <p id="artStatus" role="status"></p>
+        </div>
+        <label for="dedication">寫給收件人 <small>可改寫卡面短句，最多 32 字</small></label>
+        <input
+          type="text"
+          id="dedication"
+          maxlength="32"
+          autocomplete="off"
+          placeholder="留空使用原來的短句"
+        />
+        <div id="sendActions">
+          <button type="button" id="toGrid">回收藏</button>
+          <button type="button" id="saveCard">下載圖片</button>
+          <button type="button" id="sendCard">分享明信片</button>
+        </div>
+        <p id="mailStatus" class="postalNote" role="status"></p>
+      </div>
+    </dialog>
     <dialog id="about" aria-labelledby="aboutTitle">
       <form method="dialog">
         <h2 id="aboutTitle">小橘的深夜快遞</h2>
-        <p>公開測試版 1.1 · Midnight Meow</p>
+        <p>公開測試版 1.2 · Midnight Meow</p>
         <p>
           主角小橘來自《桐桐貓貓島》。遊戲沿著九份豎崎路取景，街屋與燈光依照片重建，劇情與送件任務為虛構。
         </p>
-        <p>進度和成績保存在這個瀏覽器，換裝置不會同步。</p>
+        <p>
+          進度、成績和明信片收藏保存在這個瀏覽器，換裝置不會同步。明信片為 AI
+          繪製的九份故事插畫，留言只印在你選擇分享或下載的圖片上。
+        </p>
         <p>
           街道路線
           <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer"

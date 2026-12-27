@@ -831,3 +831,319 @@ p {
     top: calc(var(--top) + 73px);
   }
 }
+
+#albumButton {
+  position: absolute;
+  right: var(--pad);
+  bottom: var(--safe);
+  pointer-events: auto;
+  border: 1px solid #ffc18477;
+  background: #211a19dc;
+  color: #ffdb9b;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 15px;
+  font-size: 15px;
+}
+#albumButton svg {
+  width: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+#albumCount {
+  font:
+    600 14px Georgia,
+    serif;
+  color: #ffeed6;
+}
+#gift {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  margin: 6px 0 14px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  color: #492714;
+  background: #fae7c6;
+  font: 600 15px/1.45 system-ui;
+  letter-spacing: 0;
+}
+#gift img {
+  width: 23%;
+  aspect-ratio: 1.5;
+  transform: rotate(-4deg);
+  border: 3px solid ivory;
+  box-shadow: 0 2px 5px #29130466;
+}
+#gift small {
+  display: block;
+  color: #953e26;
+  font-size: 13px;
+}
+#postbox {
+  width: min(850px, 94vw);
+  max-width: none;
+  max-height: calc(100dvh - var(--top) - var(--safe));
+  padding: 0 clamp(14px, 3vw, 32px) 20px;
+  border-radius: 12px;
+  color: #442b23;
+  background: #fcf2df;
+  box-shadow: 0 16px 64px #03070bd4;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid #fff6eb;
+}
+#postbox::backdrop {
+  background: #020812da;
+}
+#postbox header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  padding: 14px 0 12px;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #fcf2df;
+  border-bottom: 1px solid #b57d5155;
+}
+#postbox header small {
+  font:
+    700 11px/1.1 Georgia,
+    serif;
+  letter-spacing: 0.16em;
+  color: #945032;
+}
+#postbox h2 {
+  font: 700 clamp(20px, 4vw, 30px) / 1.28 var(--serif);
+  margin: 4px 0 0;
+  color: #37261c;
+}
+#postbox button {
+  min-height: 42px;
+  padding: 8px 14px;
+  font-size: 15px;
+  color: #603528;
+  background: transparent;
+  border: 1px solid #ad7d63a3;
+  letter-spacing: 0.02em;
+}
+#postbox button:focus-visible,
+#postbox input:focus-visible {
+  outline: 3px solid #a04322;
+  outline-offset: 2px;
+}
+#postbox #closePost {
+  font: 26px Georgia;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  flex-shrink: 0;
+}
+#postbox p {
+  color: #5d3523;
+  font-size: 15px;
+  line-height: 1.55;
+  margin: 14px 0 8px;
+}
+#postbox .postalNote {
+  font-size: 13px;
+  color: #775641;
+  margin: 9px 0 0;
+}
+#cardGrid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 15px 12px;
+  padding: 10px 0;
+}
+#cardGrid button {
+  display: flex;
+  flex-direction: column;
+  padding: 4px;
+  border-radius: 2px;
+  color: #452415;
+  border: none;
+  background: #fffcf4;
+  box-shadow: 0 2px 6px #60321338;
+  justify-content: center;
+  align-items: center;
+  min-width: 0;
+}
+#cardGrid img {
+  width: 100%;
+  aspect-ratio: 1.5;
+  display: block;
+}
+#cardGrid span {
+  font: 600 13px/1.6 var(--serif);
+  padding: 3px 0;
+}
+#cardGrid button:disabled {
+  aspect-ratio: 1.2;
+  width: 100%;
+  background:
+    linear-gradient(33deg, transparent 49.5%, #bd986961 50%, transparent 50.5%) left top/50% 48% no-repeat,
+    linear-gradient(-33deg, transparent 49.5%, #bd986961 50%, transparent 50.5%) right top/50% 48% no-repeat,
+    #eadac1;
+  box-shadow: none;
+  border: 1px solid #d6bfa3;
+  cursor: default;
+}
+#cardGrid button:disabled span {
+  border: 1px dashed #a06c4e;
+  color: #885638;
+  background: #f8ead3;
+  font: italic bold 18px Georgia;
+  border-radius: 50%;
+  padding: 10px;
+  transform: rotate(-10deg);
+}
+#letterPreview {
+  margin: 14px auto;
+  width: min(100%, 65dvh);
+  aspect-ratio: 1616/1296;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 5px 17px #5a321c3b;
+}
+#printPreview {
+  width: 100%;
+  display: block;
+  user-select: auto;
+  -webkit-user-select: auto;
+}
+#cardView label {
+  display: block;
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 5px;
+}
+#cardView label small {
+  font-size: 12px;
+  font-weight: 500;
+  color: #8c5036;
+}
+#cardView input {
+  width: 100%;
+  border-radius: 4px;
+  padding: 10px;
+  font: 16px/1.5 var(--serif);
+  background: #fffaf0;
+  color: #40281f;
+  border: 1px solid #a77755;
+  user-select: text;
+  -webkit-user-select: text;
+}
+#sendActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+#sendActions #sendCard,
+#sendActions:has(#sendCard[hidden]) #saveCard {
+  background: #953b23;
+  border-color: transparent;
+  color: #fffcf4;
+}
+#sendActions button:disabled {
+  opacity: 0.54;
+}
+#toGrid {
+  margin-right: auto;
+}
+@media (orientation: portrait) {
+  #albumButton {
+    inset: var(--top) auto auto var(--pad);
+    min-height: 40px;
+    padding: 6px 11px;
+    font-size: 14px;
+    gap: 7px;
+  }
+  #stage > section {
+    margin-top: calc(var(--top) + 46px);
+  }
+}
+@media (orientation: portrait) and (max-height: 725px) {
+  #tag {
+    display: none;
+  }
+}
+@media (max-width: 730px) {
+  #cardGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  #sendActions {
+    gap: 6px;
+  }
+  #sendActions button {
+    font-size: 14px;
+    padding: 8px 10px;
+  }
+}
+@media (max-width: 490px) {
+  #cardGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #postbox header {
+    padding-top: 6px;
+  }
+}
+@media (max-width: 360px) {
+  #sendActions button {
+    padding: 7px;
+    font-size: 13px;
+  }
+  #albumButton {
+    gap: 5px;
+    font-size: 13px;
+  }
+}
+@media (orientation: landscape) and (max-height: 530px) {
+  #cardView {
+    display: grid;
+    grid-template-columns: min(46%, 78dvh) minmax(0, 1fr);
+    gap: 6px 14px;
+    align-content: start;
+    align-items: start;
+  }
+  #letterPreview {
+    width: 100%;
+    grid-column: 1;
+    grid-row: 1/5;
+    margin: 10px 0 0;
+  }
+  #cardView label {
+    padding-top: 10px;
+  }
+  #postbox header {
+    position: static;
+    padding-top: 3px;
+  }
+  #postbox h2 {
+    font-size: 20px;
+  }
+  #sendActions {
+    margin-top: 2px;
+    gap: 5px;
+  }
+  #sendActions button {
+    padding: 6px 8px;
+    font-size: 14px;
+  }
+  #postbox #mailStatus {
+    margin-top: 3px;
+  }
+}
+@media (orientation: landscape) and (max-height: 535px) {
+  #albumButton {
+    bottom: 48px;
+  }
+}
