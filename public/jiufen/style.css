@@ -778,3 +778,56 @@ p {
 #body .spaced {
   margin-top: 14px;
 }
+
+#pace {
+  position: absolute;
+  right: var(--pad);
+  top: calc(var(--top) + 49px);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #ffe3ae;
+  font: 700 14px/1.2 system-ui;
+  font-variant-numeric: tabular-nums;
+}
+#pace i {
+  display: block;
+  width: 44px;
+  height: 8px;
+  background: #eadfbe44;
+  transform: skew(-20deg);
+  mask-image: repeating-linear-gradient(90deg, black 0 10%, transparent 10% 12.5%);
+}
+#boost {
+  display: block;
+  height: 100%;
+  background: currentColor;
+  transform-origin: left;
+}
+#pace.sprinting {
+  color: #ffbb49;
+  text-shadow:
+    0 0 8px #ff862d,
+    0 1px 2px #000;
+}
+#pace.slowed {
+  color: #ff8f79;
+}
+#notice #warning {
+  color: #fff2c2;
+  background: #761e15ee;
+  border: 1px solid #ffbd81;
+}
+#notice #warning.filmHint {
+  color: #a7fff5;
+  background: #05393ef5;
+  border-color: #46b9ba;
+}
+#warning:not([hidden]) ~ span {
+  display: none;
+}
+@media (max-height: 450px) {
+  #notice {
+    top: calc(var(--top) + 73px);
+  }
+}

@@ -27,9 +27,9 @@
     <meta property="og:url" content="https://xjack.tw/jiufen/" />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./style.css?v=2" />
     <script src="./boot.js" defer></script>
-    <script src="./game.js" defer></script>
+    <script src="./game.js?v=2" defer></script>
   </head>
   <body>
     <svg width="0" height="0" class="defs">
@@ -104,6 +104,9 @@
       <button id="credits" class="quiet" type="button">公開測試版 · 製作資訊</button>
     </div>
     <div id="hud" hidden>
+      <div id="pace" aria-label="本趟速度倍率">
+        <i><b id="boost"></b></i><span id="paceValue">×1.00</span>
+      </div>
       <div id="distance">
         <div id="status">
           <span><small id="chapter"></small> <span id="dest"></span></span><span id="meters"></span>
@@ -129,7 +132,10 @@
         <svg class="flip"><use href="#move" /></svg></button
       ><button id="jump">跳躍</button>
     </div>
-    <div id="notice"><span hidden id="tip"></span><span hidden id="message" role="status"></span></div>
+    <div id="notice">
+      <span id="warning" hidden></span><span hidden id="tip"></span
+      ><span hidden id="message" role="status"></span>
+    </div>
     <div id="tools" hidden>
       <button id="sound" aria-label="切換雨聲與音效">
         <svg><use href="#muted" /></svg></button
@@ -155,7 +161,7 @@
     <dialog id="about" aria-labelledby="aboutTitle">
       <form method="dialog">
         <h2 id="aboutTitle">小橘的深夜快遞</h2>
-        <p>公開測試版 · Midnight Meow</p>
+        <p>公開測試版 1.1 · Midnight Meow</p>
         <p>
           主角小橘來自《桐桐貓貓島》。遊戲沿著九份豎崎路取景，街屋與燈光依照片重建，劇情與送件任務為虛構。
         </p>
