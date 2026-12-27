@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <link rel="canonical" href="https://xjack.tw/jiufen/" />
+    <meta property="og:locale" content="zh_TW" />
+    <meta property="og:image:alt" content="九份豎崎路的雨夜，小橘背著郵包跑過紅燈籠下的石階。" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#101620" />
+    <link rel="icon" href="data:," />
+    <title>九份實景 3D｜小橘的深夜快遞 Midnight Meow</title>
+    <meta
+      name="description"
+      content="從昇平戲院出發，沿著燈籠照亮的豎崎路，陪小橘把三件快遞送到。雨夜裡，還有三格底片等你找回。"
+    />
+    <meta property="og:title" content="九份實景 3D｜小橘的深夜快遞 Midnight Meow" />
+    <meta
+      property="og:description"
+      content="從昇平戲院出發，沿著燈籠照亮的豎崎路，陪小橘把三件快遞送到。雨夜裡，還有三格底片等你找回。"
+    />
+    <meta property="og:image" content="https://xjack.tw/jiufen/cover.jpg" />
+    <meta property="og:url" content="https://xjack.tw/jiufen/" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="./style.css" />
+    <script src="./boot.js" defer></script>
+    <script src="./game.js" defer></script>
+  </head>
+  <body>
+    <svg width="0" height="0" class="defs">
+      <defs>
+        <symbol id="paw" viewBox="0 0 32 32">
+          <ellipse cx="5" cy="12" rx="3.4" ry="4.7" transform="rotate(-24 5 12)" />
+          <ellipse cx="12" cy="7" rx="3.4" ry="4.7" />
+          <ellipse cx="21" cy="7" rx="3.4" ry="4.7" />
+          <ellipse cx="27" cy="13" rx="3.4" ry="4.7" transform="rotate(24 27 13)" />
+          <path d="M16 13C11 13 3 23 6 27S13 28 16 28 24 31 26 26 21 13 16 13" />
+        </symbol>
+        <symbol id="fish" viewBox="0 0 32 32">
+          <path
+            fill-rule="evenodd"
+            d="M8 16Q20 1 32 16Q20 31 8 16L1 23V9ZM22 14a2 2 0 1 0 4 0 2 2 0 1 0-4 0"
+          />
+        </symbol>
+        <symbol id="film" viewBox="0 0 32 32">
+          <path
+            fill-rule="evenodd"
+            d="M2 4H30V28H2ZM8 10V22H24V10ZM5 6v2h4V6Zm9 0v2h4V6Zm9 0v2h4V6ZM5 24v2h4v-2Zm9 0v2h4v-2Zm9 0v2h4v-2Z"
+          />
+        </symbol>
+        <symbol id="speaker" viewBox="0 0 24 24">
+          <path d="M3 9v6h4l6 5V4L7 9z" />
+          <path
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            d="M16 9q3 3 0 6m3-9q6 6 0 12"
+          />
+        </symbol>
+        <symbol id="muted" viewBox="0 0 24 24">
+          <path d="M3 9v6h4l6 5V4L7 9z" />
+          <path
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            d="m16 9 6 6m0-6-6 6"
+          />
+        </symbol>
+        <symbol id="pauseIcon" viewBox="0 0 24 24"><path d="M5 4h5v16H5Zm9 0h5v16h-5Z" /></symbol>
+        <symbol id="move" viewBox="0 0 24 24">
+          <path
+            d="M15 5L8 12L15 19"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="3"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+        </symbol>
+      </defs>
+    </svg>
+    <canvas id="world" aria-label="小橘的九份快遞路線"></canvas>
+    <div id="veil"></div>
+    <div id="stage" hidden>
+      <section>
+        <div id="tag">九份實景 3D・豎崎路</div>
+        <h1><span>小橘</span>的<br />深夜快遞</h1>
+        <div class="english">MIDNIGHT MEOW</div>
+        <div id="titleText">雨停之前，送一場電影上山。</div>
+        <div id="titleActions">
+          <button class="primary" id="play">
+            <svg><use href="#paw" /></svg> 開始送件</button
+          ><button class="quiet" id="guide">怎麼玩</button>
+        </div>
+        <div id="record"></div>
+      </section>
+      <button id="credits" class="quiet" type="button">公開測試版 · 製作資訊</button>
+    </div>
+    <div id="hud" hidden>
+      <div id="distance">
+        <div id="status">
+          <span><small id="chapter"></small> <span id="dest"></span></span><span id="meters"></span>
+        </div>
+        <div id="track">
+          <div id="progress"></div>
+          <i id="mark"></i>
+        </div>
+        <div id="stats">
+          <span id="life"></span
+          ><span id="catch"
+            ><svg><use href="#fish" /></svg> <span id="total"></span></span
+          ><span id="reels"
+            ><svg><use href="#film" /></svg> <span id="found"></span></span
+          ><span id="points"></span>
+        </div>
+      </div>
+    </div>
+    <div id="steering" hidden>
+      <button id="left" aria-label="向左">
+        <svg><use href="#move" /></svg></button
+      ><button id="right" aria-label="向右">
+        <svg class="flip"><use href="#move" /></svg></button
+      ><button id="jump">跳躍</button>
+    </div>
+    <div id="notice"><span hidden id="tip"></span><span hidden id="message" role="status"></span></div>
+    <div id="tools" hidden>
+      <button id="sound" aria-label="切換雨聲與音效">
+        <svg><use href="#muted" /></svg></button
+      ><button id="pause" aria-label="暫停">
+        <svg><use href="#pauseIcon" /></svg>
+      </button>
+    </div>
+    <div id="curtain" hidden>
+      <article>
+        <div id="receipt">
+          <svg><use href="#paw" /></svg>已簽收
+        </div>
+        <div id="eyebrow"></div>
+        <h2></h2>
+        <div id="body"></div>
+        <div id="meter" hidden>
+          <div id="target"></div>
+          <div id="needle"></div>
+        </div>
+        <div class="actions"></div>
+      </article>
+    </div>
+    <dialog id="about" aria-labelledby="aboutTitle">
+      <form method="dialog">
+        <h2 id="aboutTitle">小橘的深夜快遞</h2>
+        <p>公開測試版 · Midnight Meow</p>
+        <p>
+          主角小橘來自《桐桐貓貓島》。遊戲沿著九份豎崎路取景，街屋與燈光依照片重建，劇情與送件任務為虛構。
+        </p>
+        <p>進度和成績保存在這個瀏覽器，換裝置不會同步。</p>
+        <p>
+          街道路線
+          <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer"
+            >© OpenStreetMap contributors</a
+          >，依 ODbL 1.0 使用。高程採內政部
+          <a href="https://data.gov.tw/dataset/178729" target="_blank" rel="noopener noreferrer"
+            >20 公尺數值地形模型</a
+          >，依政府資料開放授權條款第 1 版使用。
+        </p>
+        <p>
+          3D 引擎
+          <a href="./THREE-LICENSE.txt" target="_blank" rel="noopener noreferrer">Three.js</a>　·　材質與天空
+          <a href="https://polyhaven.com/license" target="_blank" rel="noopener noreferrer"
+            >Poly Haven（CC0）</a
+          >
+        </p>
+        <button class="primary">回到遊戲</button>
+      </form>
+    </dialog>
+    <div id="splash">
+      <div>
+        <svg><use href="#paw" /></svg><span id="loading">小橘正在收拾郵包…</span>
+      </div>
+    </div>
+  </body>
+</html>
