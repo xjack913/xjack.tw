@@ -21,6 +21,7 @@ test('包含巢狀相依套件在內，保留已處理的 Dependabot 警告修�
     ['fast-xml-parser', [5, 12, 1]],  // #1、#6
     ['css-what', [8, 1, 0]],          // #7、#8、#10
     ['semver', [7, 8, 6]],            // #11
+    ['domutils', [4, 1, 2]],          // #12、#13
   ]);
   for (const [path, pkg] of packages) {
     const min = minimum.get(pkg.name ?? path.split('/').at(-1));
@@ -30,6 +31,14 @@ test('包含巢狀相依套件在內，保留已處理的 Dependabot 警告修�
     const diff = parts.findIndex((part, i) => part !== min[i]);
     assert.ok(diff === -1 || parts[diff] > min[diff], `${path}@${pkg.version} 需要 >= ${min.join('.')}`);
   }
+});
+
+test('SVGO 更新 CSS 選擇器後仍能將巢狀圖形的樣式正確寫入元素', async () => {
+  const { optimize } = await import('svgo');
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg"><style>g > rect.a { fill: red; }</style><g><rect class="a" width="50" height="30"/></g></svg>';
+  const { data } = optimize(svg, { plugins: ['inlineStyles'] });
+  assert.match(data, /<rect\b[^>]*style="fill:\s*red;?"/);
+  assert.doesNotMatch(data, /<style\b/);
 });
 
 test('部署建置不保留 checkout 權杖，安裝時停用套件腳本，測試通過才建置', () => {
