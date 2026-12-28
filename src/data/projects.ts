@@ -1,4 +1,4 @@
-// 裝備欄（作品）：自己做出來、別人點得到的東西。首頁取 featured，裝備頁全部列出。
+// 裝備欄（作品）：首頁取精選裝備，附屬工具在主卡內直接連出，保留原 ID 供成就與舊連結使用。
 // quality 借魔獸世界的物品品質：legendary 傳說（橘）、epic 史詩（紫）、rare 稀有（藍）。
 // flavor 是物品說明底下那行小字，放一句好玩的話。
 import type { Lang } from '../i18n/lang';
@@ -41,6 +41,7 @@ export interface Project {
   image?: string;
   imageAlt?: string;
   featured?: boolean;
+  partOf?: string;
   related?: string[];
   links?: { url: string; zh: string; en: string }[];
   /** 其他作品連到這件裝備時，顯示在名稱前的用途。 */
@@ -52,7 +53,7 @@ export interface Project {
 export const projects: Project[] = [
   {
     id: 'rq',
-    related: ['runlevel-calculator', 'race-checkup', 'form-camera', 'race-simulator'],
+    related: ['form-camera', 'race-simulator'],
     name: 'RQ 跑力',
     period: '2016 —',
     status: '進行中',
@@ -83,7 +84,7 @@ export const projects: Project[] = [
     status: '進行中',
     quality: 'epic',
     use: '算配速',
-    related: ['race-checkup'],
+    partOf: 'rq',
     summary: '半馬剛跑完，下一次輕鬆跑該跑多快？輸入一筆比賽成績，就能算出競賽跑力、六個訓練區間的配速，以及換個距離大約能跑多久。免登入。',
     flavor: '2013 年寫了第一版，十三年後還在算。',
     url: 'https://www.runningquotient.com/tools/runlevel-calculator',
@@ -107,7 +108,7 @@ export const projects: Project[] = [
     status: '進行中',
     quality: 'rare',
     use: '看強項',
-    related: ['runlevel-calculator'],
+    partOf: 'rq',
     summary: '拿兩場不同距離的比賽成績來比一比，看看你偏速度型、耐力型，還是均衡型。沒跑過全馬也能玩，10K 加半馬就夠了。',
     flavor: '距離一拉長，你開始超車，還是開始跟自己對話？',
     url: 'https://www.runningquotient.com/campaign/precheck',
@@ -354,3 +355,6 @@ export const projects: Project[] = [
     },
   },
 ];
+
+export const gearProjects = projects.filter((p) => !p.partOf);
+export const toolsFor = (id: string) => projects.filter((p) => p.partOf === id);

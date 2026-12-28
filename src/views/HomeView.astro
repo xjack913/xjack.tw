@@ -14,7 +14,7 @@ import Tx from '../components/Tx.astro';
 import WorkWithMe from '../components/WorkWithMe.astro';
 import { links, person } from '../data/site';
 import { now, nowUpdated } from '../data/now';
-import { projects } from '../data/projects';
+import { gearProjects } from '../data/projects';
 import { getPosts } from '../lib/blog';
 import { achievementStats } from '../lib/milestones';
 import { latestQuest } from '../lib/quests';
@@ -30,7 +30,7 @@ const en = lang === 'en';
 
 const allPosts = await getPosts();
 const posts = allPosts.slice(0, 4);
-const featured = projects.filter((p) => p.featured);
+const featured = gearProjects.filter((p) => p.featured);
 const ach = achievementStats();
 // 英文頁點數加千分位（1,560）；中文頁照舊直接輸出數字
 const achPoints = en ? ach.points.toLocaleString('en-US') : ach.points;

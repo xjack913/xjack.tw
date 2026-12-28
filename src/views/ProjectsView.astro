@@ -4,7 +4,7 @@
 // 連到中文網站的卡片（英文 urlLabel 以「(in Chinese)」結尾）由 ProjectRow 加 hreflang。
 import Base from '../layouts/Base.astro';
 import ProjectRow from '../components/ProjectRow.astro';
-import { projects } from '../data/projects';
+import { gearProjects } from '../data/projects';
 import { pageDescriptions, pageDescriptionsEn } from '../data/site';
 import type { Lang } from '../i18n/lang';
 import { t } from '../i18n/ui';
@@ -27,7 +27,7 @@ const en = lang === 'en';
         {en && <p class="muted">{t(lang, 'gearNote')}</p>}
       </header>
       <div class="list">
-        {projects.map((p) => <ProjectRow project={p} level={2} lang={lang} />)}
+        {gearProjects.map((p) => <ProjectRow project={p} level={2} lang={lang} />)}
       </div>
     </div>
   </section>

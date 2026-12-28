@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { projects } from '../src/data/projects.ts';
+import { projects, gearProjects, toolsFor } from '../src/data/projects.ts';
 import { milestones } from '../src/data/milestones.ts';
 import { stories, storyForMilestone, storySteps } from '../src/data/stories.ts';
 import { hasCjk } from '../src/i18n/cjk.ts';
@@ -97,8 +97,20 @@ test('裝備與首頁任務連到存在的作品，相關作品有中英文名�
   }
 });
 
+test('RQ 兩個工具只在主卡列出，所有裝備舊錨點各保留一次', () => {
+  const rq = gearProjects.find((p) => p.id === 'rq');
+  assert.ok(rq?.featured && rq.url);
+  assert.deepEqual(toolsFor('rq').map((p) => p.id), ['runlevel-calculator', 'race-checkup']);
+  assert.deepEqual(rq.related, ['form-camera', 'race-simulator']);
+  for (const id of [...rq.related, 'midnight-meow']) {
+    assert.ok(gearProjects.some((p) => p.id === id), id);
+  }
+  const anchors = gearProjects.flatMap((p) => [p.id, ...toolsFor(p.id).map((tool) => tool.id)]);
+  assert.deepEqual(anchors.sort(), projects.map((p) => p.id).sort());
+});
+
 test('RQ 作品保留語言參數，來源只加一次', () => {
-  for (const id of ['form-camera', 'race-simulator']) {
+  for (const id of ['form-camera', 'race-simulator', 'runlevel-calculator', 'race-checkup']) {
     const project = projects.find((p) => p.id === id);
     assert.ok(project?.url && project.en?.url);
     for (const url of [project.url, project.en.url]) {

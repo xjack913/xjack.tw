@@ -1,7 +1,7 @@
 ---
 // 裝備卡：像魔獸世界的物品說明框（品質標籤、取得時間、說明、最底下一行小字）
 import Tx from './Tx.astro';
-import { projects, qualityLabelFor, statusLabelFor, type Project } from '../data/projects';
+import { projects, toolsFor, qualityLabelFor, statusLabelFor, type Project } from '../data/projects';
 import { milestones } from '../data/milestones';
 import { stories } from '../data/stories';
 import { getComics } from '../lib/tongdad';
@@ -98,6 +98,15 @@ const hreflang = url && isZhTarget(lang, urlLabel, href) ? 'zh-Hant-TW' : undefi
           >
             <Tx v={urlLabel} field={field('urlLabel')} />
           </a>
+          {toolsFor(p.id).map((tool) => {
+            const toolUrl = (en && tool.en?.url) || tool.url;
+            if (!toolUrl) throw new Error(`工具 ${tool.id} 缺少網址`);
+            return (
+              <a id={tool.id} href={projectUrl(toolUrl)} target="_blank" rel="noopener">
+                <Tx v={pick(tool, 'name', lang)} field={`projects[${tool.id}].name`} />
+              </a>
+            );
+          })}
           {p.links?.map((link) => {
             const linkHref = projectUrl(link.url);
             const outside = !linkHref.startsWith('/');
@@ -208,6 +217,13 @@ const hreflang = url && isZhTarget(lang, urlLabel, href) ? 'zh-Hant-TW' : undefi
     flex-wrap: wrap;
     font-weight: 700;
     margin: 0;
+  }
+
+  .go a:target {
+    background: var(--orange-soft);
+    outline: 2px solid var(--orange);
+    outline-offset: 3px;
+    border-radius: 4px;
   }
 
   .related {
