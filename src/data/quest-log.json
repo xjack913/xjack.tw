@@ -1,5 +1,20 @@
 [
   {
+    "date": "2026-12-30",
+    "theme": "gaming",
+    "model": "claude-sonnet-5-5",
+    "zh": {
+      "label": "背包大整理成就",
+      "text": "今天挑一個最亂的抽屜、包包或錢包，把裡面的東西全部倒出來，丟掉過期收據和壞掉的筆，剩下的按類別放回去。十分鐘內完成就算過關。",
+      "reward": "背包空間 +10，整潔感 +5"
+    },
+    "en": {
+      "label": "Achievement: Inventory Cleanup",
+      "text": "Pick the messiest drawer, bag, or wallet you own and dump everything out. Toss expired receipts and dead pens, then sort the rest back in by type. Finish in ten minutes to clear it.",
+      "reward": "+10 Bag Slots, +5 Tidiness"
+    }
+  },
+  {
     "date": "2026-12-29",
     "theme": "family",
     "model": "claude-sonnet-5-5",
