@@ -1,5 +1,20 @@
 [
   {
+    "date": "2026-12-29",
+    "theme": "family",
+    "model": "claude-sonnet-5-5",
+    "zh": {
+      "label": "圍爐聊天副本：手機禁入",
+      "text": "挑一段十五分鐘，把手機調成勿擾模式放到另一個房間，和家人或朋友面對面聊天，輪流分享今年最開心的一件小事，對方說話時只專心聽。",
+      "reward": "羈絆值 +15，好心情 +10"
+    },
+    "en": {
+      "label": "Phone-Free Campfire Chat",
+      "text": "Pick a 15-minute window, put your phone in another room on do-not-disturb, and chat with a family member or friend. Take turns sharing one small happy moment from this year, and just listen while the other talks.",
+      "reward": "Bond +15, Good Mood +10"
+    }
+  },
+  {
     "date": "2026-12-28",
     "theme": "ai",
     "model": "claude-sonnet-5-5",
