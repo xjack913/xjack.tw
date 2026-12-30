@@ -1,5 +1,20 @@
 [
   {
+    "date": "2026-12-31",
+    "theme": "running",
+    "model": "claude-sonnet-5-5",
+    "zh": {
+      "label": "年終收官:慢走暖身跑",
+      "text": "今天找個十分鐘，穿上舒服的鞋出門慢慢動一動，用走的、慢跑或原地踏步都可以，覺得喘就放慢，覺得舒服就收工。",
+      "reward": "體力 +10，年尾好心情 +20"
+    },
+    "en": {
+      "label": "Year-End Finale: The Gentle Warm-Up Run",
+      "text": "Find ten minutes today, lace up comfy shoes and move at your own pace. Walk, jog, or march in place. If you get winded, slow down; when it feels good, call it done.",
+      "reward": "Stamina +10, New Year Mood +20"
+    }
+  },
+  {
     "date": "2026-12-30",
     "theme": "gaming",
     "model": "claude-sonnet-5-5",
