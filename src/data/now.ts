@@ -10,7 +10,7 @@ export interface Quest {
   en?: { kind?: string; label?: string; text?: string; progress?: string };
 }
 
-export const nowUpdated = '2026.12.17';
+export const nowUpdated = '2027.01.01';
 
 export const now: Quest[] = [
   {
@@ -64,13 +64,13 @@ export const now: Quest[] = [
   {
     kind: '長期任務',
     label: '跟岳母的十年之約',
-    text: '大盤市值仔對上波段操作派，各拿 100 萬比十年。第一局 12 月 31 日結算。<a href="https://bet.xjack.tw/" target="_blank" rel="noopener">看比數</a>',
-    progress: '第 1 局／共 20 局',
+    text: '岳母和我這半年各自從 0% 起跑。第二局，你壓誰贏？<a href="https://bet.xjack.tw/" target="_blank" rel="noopener">看比數</a>',
+    progress: '第 2 局／共 21 局',
     en: {
       kind: 'Long-term quest',
       label: 'Ten-year bet with my mother-in-law',
-      text: 'Index investor vs. swing trader: we each put in NT$1 million and see who wins after ten years. Round 1 settles on December 31. <a href="https://bet.xjack.tw/" target="_blank" rel="noopener">See the score</a>',
-      progress: 'Round 1 of 20',
+      text: 'We both start this round at 0%. Who will earn the higher return over the next six months? <a href="https://bet.xjack.tw/" target="_blank" rel="noopener">See the score</a>',
+      progress: 'Round 2 of 21',
     },
   },
   {
