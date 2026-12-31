@@ -1,5 +1,20 @@
 [
   {
+    "date": "2027-01-01",
+    "theme": "learning",
+    "model": "claude-sonnet-5-5",
+    "zh": {
+      "label": "新年首頁:翻開新書第一章",
+      "text": "今天挑一本還沒讀過的書，或家裡任何一本舊書，翻到隨機一頁讀完。接著用紙筆寫下一個你覺得最有趣的字詞或句子，並在旁邊寫一句自己的想法。",
+      "reward": "智力 +5，專注力 +10"
+    },
+    "en": {
+      "label": "New Year, New Page: Random Page Quest",
+      "text": "Pick any book you have not finished, open it to a random page, and read it through. Then jot down one word or sentence that grabs you, plus a one-line thought of your own.",
+      "reward": "Intellect +5, Focus +10"
+    }
+  },
+  {
     "date": "2026-12-31",
     "theme": "running",
     "model": "claude-sonnet-5-5",
