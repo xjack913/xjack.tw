@@ -1,5 +1,20 @@
 [
   {
+    "date": "2027-01-02",
+    "theme": "startup",
+    "model": "claude-sonnet-5-5",
+    "zh": {
+      "label": "拖延支線任務：終結清算",
+      "text": "挑一件拖了至少一個月的小事，像是回一封信、取消不用的訂閱或修好一個小問題，設定十五分鐘倒數，今天就把它做完並劃掉。",
+      "reward": "經驗值 +50，拖延詛咒解除"
+    },
+    "en": {
+      "label": "Side Quest: Slay the Procrastination Boss",
+      "text": "Pick one small task you have put off for a month or more, like replying to a message or canceling an unused subscription. Set a 15-minute timer, finish it today, and cross it off.",
+      "reward": "+50 XP, Procrastination Curse removed"
+    }
+  },
+  {
     "date": "2027-01-01",
     "theme": "learning",
     "model": "claude-sonnet-5-5",
